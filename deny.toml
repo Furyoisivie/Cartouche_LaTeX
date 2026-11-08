@@ -2,6 +2,8 @@
 # cargo deny check (4.4) : licences compatibles GPL-3.0-or-later uniquement.
 [graph]
 all-features = false
+# Cible distribuée (MVP Windows) et cible de développement.
+targets = ["x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"]
 
 [licenses]
 allow = [
@@ -10,11 +12,13 @@ allow = [
   "GPL-3.0-or-later", "CDLA-Permissive-2.0",
 ]
 confidence-threshold = 0.9
+# OFL-1.1 et Unicode-DFS-2016 servent aux polices et à d'anciennes versions de crates Unicode.
+unused-allowed-license = "allow"
 
-[[licenses.clarify]]
-crate = "ring"
-expression = "ISC AND MIT AND OpenSSL"
-license-files = []
+# Pas de clarification pour `ring` : la 0.17.14 déclare « Apache-2.0 AND ISC » (ses fichiers
+# LICENSE, LICENSE-BoringSSL et LICENSE-other-bits ne contiennent plus de code sous licence OpenSSL),
+# deux licences de la liste ci-dessus. L'ancienne clarification « ISC AND MIT AND OpenSSL » était
+# fausse et hors liste blanche (M-11, B-3 de la revue).
 
 [bans]
 multiple-versions = "allow"

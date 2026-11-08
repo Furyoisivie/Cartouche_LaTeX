@@ -88,3 +88,40 @@ fn opener_urls_are_scoped() {
         || v == "opener:default"
         || v == "opener:allow-default-urls"));
 }
+
+/// B-3 de la revue : l'installeur embarque la GPL, les avis de tiers et la licence OFL des polices,
+/// par des chemins explicites (une ressource absente fait échouer `tauri build`), et la page de licence
+/// NSIS affiche la GPL. Les fichiers existent et sont à jour (`node scripts/gen-notices.mjs --check`
+/// dans la CI ; ici, présence et contenu minimal).
+#[test]
+fn licenses_are_bundled() {
+    let c = conf();
+    let b = &c["bundle"];
+    assert_eq!(b["license"], "GPL-3.0-or-later");
+    assert_eq!(b["licenseFile"], "../LICENSE");
+    let res = b["resources"].as_object().unwrap();
+    let base = env!("CARGO_MANIFEST_DIR");
+    for (src, needle) in [
+        (
+            "resources/licenses/LICENSE.txt",
+            "GNU GENERAL PUBLIC LICENSE",
+        ),
+        (
+            "resources/licenses/THIRD_PARTY_NOTICES.md",
+            "# Avis de tiers",
+        ),
+        (
+            "resources/licenses/OFL-IBM-Plex.txt",
+            "SIL OPEN FONT LICENSE Version 1.1",
+        ),
+    ] {
+        assert!(res.contains_key(src), "ressource manquante : {src}");
+        let text = std::fs::read_to_string(format!("{base}/{src}")).unwrap();
+        assert!(text.contains(needle), "{src}");
+    }
+    let lic = std::fs::read_to_string(format!("{base}/../LICENSE")).unwrap();
+    assert!(lic.contains("Version 3, 29 June 2007"));
+    let ofl =
+        std::fs::read_to_string(format!("{base}/resources/licenses/OFL-IBM-Plex.txt")).unwrap();
+    assert!(ofl.contains("Copyright 2017 IBM Corp."));
+}
