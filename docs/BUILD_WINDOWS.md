@@ -2,7 +2,7 @@
 
 Guide pas à pas pour Windows 11 (ou Windows 10 22H2), x64. Compter environ 45 minutes la première fois, dont l'essentiel en téléchargements et en première compilation Rust.
 
-> Le code propre à Windows (Job Objects, `ReplaceFileW`, DXGI, Snap Layouts, options WebView2) n'a pas pu être compilé dans l'environnement de développement Linux : la première compilation sous Windows est aussi sa première vérification. En cas d'erreur de compilation Rust, copier le message complet : il s'agira d'une correction de quelques lignes.
+> Le code propre à Windows (Job Objects, `ReplaceFileW`, DXGI, Snap Layouts, options WebView2, ConPTY) n'a pas pu être compilé dans l'environnement de développement Linux. Il est vérifié par le job `windows` de la CI (`.github/workflows/ci.yml` : `cargo check`, `clippy`, `cargo test`, installeur NSIS) ; sur une machine personnelle, la première compilation reste aussi une vérification. En cas d'erreur de compilation Rust, copier le message complet : il s'agira d'une correction de quelques lignes.
 
 ## 1. Prérequis
 
@@ -13,6 +13,8 @@ Installer, dans cet ordre, en acceptant les options par défaut sauf mention con
 1. Télécharger « Build Tools for Visual Studio 2022 » sur <https://visualstudio.microsoft.com/fr/downloads/> (section « Outils pour Visual Studio »).
 2. Dans l'installeur, cocher la charge de travail **« Développement Desktop en C++ »**. Vérifier dans le volet de droite que sont cochés : « MSVC v143 - VS 2022 C++ x64/x86 build tools » et « Windows 11 SDK » (la version la plus récente).
 3. Installer, puis redémarrer si demandé.
+
+Cette charge de travail est **indispensable** : outre l'éditeur de liens, elle fournit le compilateur C utilisé par la crate `aws-lc-sys` (bibliothèque cryptographique de `rustls`, pour les téléchargements HTTPS de Tectonic et d'Ollama). Ni **NASM** ni **CMake** ne sont à installer : `rustls` active l'option `prebuilt-nasm`, qui fournit les objets assembleur précompilés. La compilation de `aws-lc-sys` est la plus longue de la première construction (plusieurs minutes, surtout en release).
 
 ### 1.2 Rust (chaîne MSVC)
 
@@ -45,7 +47,13 @@ Déjà présent sur Windows 11 et sur Windows 10 à jour (il est livré avec Edg
 
 ### 1.5 Git
 
-<https://git-scm.com/download/win>, options par défaut. Recommandé : laisser Git convertir les fins de ligne (« Checkout Windows-style, commit Unix-style »).
+<https://git-scm.com/download/win>, options par défaut, **sauf** les fins de ligne : choisir « Checkout as-is, commit as-is », ou, après installation :
+
+```powershell
+git config --global core.autocrlf false
+```
+
+Le dépôt n'a pas encore de `.gitattributes` racine (point M-12 de la revue) : avec la conversion CRLF de Git, scripts, instantanés de tests et sources passeraient en CRLF. Seules les fixtures sont protégées (`* -text` dans leurs dossiers), et les tests octet pour octet échoueraient sinon.
 
 ### 1.6 Distribution TeX (une au choix)
 
@@ -67,6 +75,12 @@ cd cartouche
 
 Éviter un chemin très long ou synchronisé par OneDrive pour le dépôt lui-même (la compilation Rust crée des dizaines de milliers de fichiers dans `target\`).
 
+**Microsoft Defender** : l'analyse en temps réel de chaque fichier écrit dans `target\` ralentit fortement la compilation (temps divisé par deux ou plus une fois exclu). Dans Sécurité Windows > Protection contre les virus et menaces > Gérer les paramètres > Exclusions, ajouter le dossier du dépôt (ou au moins `target\`), et éventuellement `%USERPROFILE%\.cargo`. Ou, dans un PowerShell administrateur :
+
+```powershell
+Add-MpPreference -ExclusionPath "$HOME\Documents\cartouche"
+```
+
 ## 3. Installer les dépendances JavaScript
 
 ```powershell
@@ -82,7 +96,7 @@ npm run typecheck
 npm test
 ```
 
-Résultat attendu : `tsc` sans message, Vitest « 70 passed ».
+Résultat attendu : `tsc` sans message, Vitest « 79 passed ».
 
 ## 4. Lancer en mode développement
 
@@ -95,13 +109,22 @@ npm run tauri dev
 - Les modifications du frontend (`src\`) sont rechargées à chaud ; une modification de `src-tauri\` recompile et relance l'application.
 - Les outils de développement du WebView s'ouvrent avec F12 (build de débogage uniquement).
 
-Mode simulé sans Rust (pour l'interface seule) : `npm run dev:mock`, puis ouvrir <http://localhost:1420> dans Edge.
+Mode simulé sans Rust (pour l'interface seule) : `npm run dev:mock`, puis ouvrir <http://localhost:1420> dans Edge. Les scripts `dev:mock` et `build:mock` passent par `cross-env` (dépendance de développement) et fonctionnent donc sous `cmd.exe`, l'interpréteur des scripts npm sous Windows.
 
 Si la compilation Rust échoue, lancer d'abord, pour un message plus lisible :
 
 ```powershell
-cargo check -p cartouche
+cargo check -p cartouche --all-targets
 ```
+
+### 4.1 Vérifier le cœur sous Windows
+
+```powershell
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+Résultat attendu : aucun échec. Ce sont les seuls tests qui exécutent réellement le code `cfg(windows)` : `pty_smoke` (ConPTY, `cmd /c chcp 65001 & echo é€` ; avant correction de I-7, le test omettait `chcp 65001` et échouait en page de code 850), chemins de plus de 260 caractères et `ReplaceFileW` (`files::paths`), profils `.cmd` (`proc::spawn`). Les tests marqués « nécessite une distribution TeX » sont ignorés par défaut ; avec TeX Live ou MiKTeX installé : `cargo test --workspace -- --include-ignored --skip perf_`.
 
 ## 5. Construire l'installeur
 
@@ -109,7 +132,15 @@ cargo check -p cartouche
 npm run tauri build
 ```
 
-Cette commande exécute `npm run build` (frontend, avec contrôle du budget de taille), puis compile le cœur en mode release (`lto = "fat"`, compter 5 à 10 minutes), puis produit les installeurs.
+Cette commande exécute `npm run build` (frontend, avec contrôle du budget de taille et contrôle `freezePrototype` dans Edge ou Chrome), puis compile le cœur en mode release (`lto = "fat"`, compter 5 à 10 minutes, davantage la première fois à cause de `aws-lc-sys`), puis produit les installeurs.
+
+**Avant de construire un installeur à diffuser**, régénérer les avis de licence (la GPL, `THIRD_PARTY_NOTICES.md` et la licence OFL des polices IBM Plex sont embarqués dans le dossier `licenses` de l'installation ; `tauri build` échoue si l'un d'eux manque) :
+
+```powershell
+npm run notices
+```
+
+La commande lit `cargo metadata` et `package-lock.json` ; la CI vérifie qu'ils sont à jour (`node scripts/gen-notices.mjs --check`). La page de licence de l'installeur NSIS affiche `LICENSE`.
 
 Les fichiers produits :
 
@@ -128,6 +159,7 @@ npm run tauri build -- --bundles nsis
 Remarques :
 - La première construction MSI télécharge WiX 3 automatiquement ; si le téléchargement est bloqué, utiliser `--bundles nsis`.
 - Les installeurs ne sont pas signés : SmartScreen affiche « Windows a protégé votre ordinateur ». Cliquer sur « Informations complémentaires » puis « Exécuter quand même ».
+- Les icônes de `src-tauri\icons\` sont provisoires.
 
 ### Installer
 

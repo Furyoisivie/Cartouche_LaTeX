@@ -32,7 +32,7 @@ Les clics passent par le DOM, les frappes par les actions W3C de WebDriver (vrai
 
 ## 2. Liste de contrôle du §8.5
 
-Légende : **[x]** vérifié ici dans l'application réelle ; **[~]** vérifié en partie (le reste demande Windows ou un outil absent) ; **[ ]** non vérifiable ici, à faire sur le PC Windows (voir `docs/BUILD_WINDOWS.md` §7).
+Légende : **[x]** vérifié ici dans l'application réelle ; **[~]** vérifié en partie (le reste demande Windows ou un outil absent) ; **[ ]** non vérifiable ici, à faire sur le PC Windows (voir `docs/BUILD_WINDOWS.md` §8).
 
 | # | État | Preuve |
 |---|---|---|
@@ -126,6 +126,6 @@ Vérifiés conformes sans changement : forme `{ req }` des 64 commandes, canaux 
 
 ## 6. Reste à faire (hors bac à sable)
 
-1. Sur Windows : `cargo check`, `npm run tauri build`, recette `docs/BUILD_WINDOWS.md` §7 (ConPTY, Claude Code, MiKTeX, Snap Layouts, accélérateurs, budgets PERF, installeur).
+1. Sur Windows : `cargo check`, `npm run tauri build`, recette `docs/BUILD_WINDOWS.md` §8 (ConPTY, Claude Code, MiKTeX, Snap Layouts, accélérateurs, budgets PERF, installeur).
 2. Fichiers partagés manquants : `LICENSE` (texte GPL-3.0), `THIRD_PARTY_NOTICES.md` (`cargo about`), `.github/workflows/ci.yml` et `release.yml`, `docs/ipc.md`.
 3. E2E WebdriverIO Windows (§7.6) : `scripts/integration-real.mjs` et `tests/e2e/fake-ollama.mjs` peuvent servir de base.

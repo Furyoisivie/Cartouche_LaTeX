@@ -23,10 +23,12 @@ Dans [`docs/screenshots/`](docs/screenshots/) : les fichiers `real-*` viennent d
 
 - Windows (cible principale) : guide pas à pas dans [`docs/BUILD_WINDOWS.md`](docs/BUILD_WINDOWS.md) (prérequis, `npm ci`, `npm run tauri dev`, `npm run tauri build`, Ollama, recette).
 - Développement de l'interface sans Rust : `npm ci` puis `npm run dev:mock`.
-- Tests : `cargo test --workspace`, `npm test`, `node scripts/smoke-mock.mjs`.
+- Tests : `cargo test --workspace`, `npm test`, `npm run build:mock` puis `node scripts/smoke-mock.mjs` (le script démarre lui-même `vite preview` et trouve Chrome ou Edge ; `CHROME=` pour un autre chemin).
+- CI : `.github/workflows/ci.yml` (Linux et Windows) ; E2E de l'application réelle sous Windows : `.github/workflows/e2e-windows.yml` (lancement manuel).
+- Avis de licence : `npm run notices` régénère `THIRD_PARTY_NOTICES.md` et `src-tauri/resources/licenses/`.
 
 Documentation de projet : [`docs/integration_report.md`](docs/integration_report.md) (état de l'intégration), [`docs/recette.md`](docs/recette.md) (recette manuelle), [`docs/track_a_report.md`](docs/track_a_report.md) et [`docs/track_b_report.md`](docs/track_b_report.md).
 
 ## Licence
 
-GPL-3.0-or-later (voir `license` dans `Cargo.toml` et `package.json`). Le texte complet de la licence (`LICENSE`) reste à ajouter au dépôt.
+GPL-3.0-or-later : texte complet dans [`LICENSE`](LICENSE). Composants tiers et polices IBM Plex (SIL Open Font License 1.1) : [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), généré par `npm run notices` et embarqué dans l'installeur.
