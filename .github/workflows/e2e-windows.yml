@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# E2E facultatif sur l'application réelle sous Windows (WebView2) : tauri-driver + msedgedriver.
+# Lancement manuel (Actions > E2E Windows > Run workflow) ; non bloquant pour les PR.
+# Couvre : démarrage, contrat IPC, F5 sans rechargement (WIN-04), projet hostile en mode restreint.
+name: E2E Windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build de débogage (frontend embarqué)
+        run: npm run tauri build -- --debug --no-bundle
+      - name: tauri-driver et msedgedriver de la version de WebView2
+        run: |
+          cargo install tauri-driver --locked
+          $v = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}').pv
+          "WebView2 $v"
+          Invoke-WebRequest "https://msedgedriver.microsoft.com/$v/edgedriver_win64.zip" -OutFile edgedriver.zip
+          Expand-Archive edgedriver.zip -DestinationPath $env:RUNNER_TEMP\edgedriver
+          "$env:RUNNER_TEMP\edgedriver" | Out-File -FilePath $env:GITHUB_PATH -Append
+      - name: Fumée réelle et projet hostile
+        env:
+          CARTOUCHE_CONFIG_DIR: ${{ runner.temp }}\cartouche-config
+          SHOTS: ${{ runner.temp }}\shots
+        run: |
+          New-Item -ItemType Directory -Force $env:SHOTS | Out-Null
+          Copy-Item -Recurse src-tauri\tests\fixtures\projects\hostile $env:RUNNER_TEMP\hostile
+          $env:HOSTILE = "$env:RUNNER_TEMP\hostile"
+          $drv = Start-Process tauri-driver -ArgumentList '--port','4444' -PassThru
+          Start-Sleep -Seconds 3
+          try { node scripts/wd-real.mjs tests/e2e/smoke-real.mjs } finally { Stop-Process -Id $drv.Id -Force }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-captures
+          path: ${{ runner.temp }}/shots

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Pilotage de la VRAIE application (Linux, WebKitGTK) par WebDriver : tauri-driver + WebKitWebDriver.
+// Pilotage de la VRAIE application par WebDriver : tauri-driver + WebKitWebDriver (Linux) ou
+// msedgedriver (Windows, CARTOUCHE_BIN=target\debug\cartouche.exe par défaut).
 // Usage : Xvfb :99 & ; tauri-driver --port 4444 & ; DISPLAY=:99 node scripts/wd-real.mjs <script.mjs> [args]
 // Le script importé exporte `default async (wd) => {}` ; `wd` expose exec(js), execAsync(js), shot(file), sleep(ms).
 import { writeFileSync } from 'node:fs';
@@ -7,7 +8,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const BASE = process.env.WD_URL ?? 'http://127.0.0.1:4444';
-const APP = resolve(process.env.CARTOUCHE_BIN ?? 'target/debug/cartouche');
+const APP = resolve(process.env.CARTOUCHE_BIN ?? (process.platform === 'win32' ? 'target/debug/cartouche.exe' : 'target/debug/cartouche'));
 
 async function http(method, path, body) {
   const r = await fetch(BASE + path, {
