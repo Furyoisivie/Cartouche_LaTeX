@@ -1,0 +1,57 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Volet PDF : barre d'outils, règles (canvas), zone de rendu, pages, repère SyncTeX, recherche, états. */
+
+.dock { overflow: hidden; }
+.dock.fullscreen { position: fixed; inset: 0; z-index: 800; }
+.dock .phead .dtab { border-top: 0; border-bottom: 0; border-left: 0; background: none; cursor: default; }
+.dock .phead .dtab.on { background: var(--bg-pdf); }
+.dock-body { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+.dock-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.dock-view > .chat, .dock-view > .term-panel { flex: 1; }
+.pdfpane { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+
+.ptools .field { color: var(--fg); font: inherit; }
+.ptools .page-in { width: 38px; text-align: center; outline: none; }
+.ptools .page-in:focus { border-color: var(--accent); }
+.ptools button.field { cursor: default; }
+.ptools .ibtn:disabled { opacity: .35; }
+@container (max-width: 380px) { .ptools .opt-narrow { display: none; } }
+.pdfpane { container-type: inline-size; }
+
+.busy-band { position: absolute; left: 0; right: 0; top: calc(var(--h-bar)); height: 2px; overflow: hidden; z-index: 6; pointer-events: none; }
+.busy-band::after { content: ""; position: absolute; top: 0; bottom: 0; width: 30%; background: var(--accent); animation: indet 1.1s linear infinite; }
+
+.viewer { flex: 1; min-height: 0; display: grid; grid-template-columns: 16px minmax(0, 1fr); grid-template-rows: 16px minmax(0, 1fr); }
+.pdfpane.no-rulers .viewer { grid-template-columns: 0 minmax(0, 1fr); grid-template-rows: 0 minmax(0, 1fr); }
+.pdfpane.no-rulers .ruler, .pdfpane.no-rulers .corner { display: none; }
+canvas.ruler { display: block; width: 100%; height: 100%; background: var(--bg-panel); }
+canvas.ruler.h { border-bottom: 1px solid var(--line-strong); box-sizing: border-box; }
+canvas.ruler.v { border-right: 1px solid var(--line-strong); box-sizing: border-box; }
+.pages { overflow: auto; position: relative; outline: none; background: var(--bg-pdf); }
+.pages:focus-visible { box-shadow: inset 0 0 0 1px var(--accent); }
+.pages.snap { scroll-snap-type: y mandatory; }
+.pages.snap .pdf-page { scroll-snap-align: start; }
+.pdf-inner { position: relative; }
+.pdf-page { position: absolute; background: #fff; outline: 1px solid var(--line-strong); }
+.pdf-page canvas { position: absolute; left: 0; top: 0; display: block; }
+.pdf-overlay { position: absolute; inset: 0; pointer-events: none; }
+.pdf-pageno { position: absolute; left: 0; right: 0; bottom: -16px; text-align: center; font: 500 10px/14px var(--f-cond); color: var(--fg-3); font-variant-numeric: tabular-nums; }
+
+/* Repère SyncTeX : cote de dessin technique (SYN-08) */
+.pdf-overlay .sync { position: absolute; outline: 1px solid var(--sync-ink); background: var(--sync-wash); animation: none; }
+.pdf-overlay .sync.fading { opacity: 0; transition: opacity 400ms linear; }
+.pdf-overlay .sync .lh { position: absolute; right: 100%; top: -1px; border-top: 1px dashed var(--sync-ink); opacity: .75; }
+.pdf-overlay .sync .lv { position: absolute; bottom: 100%; left: -1px; height: 4000px; border-left: 1px dashed var(--sync-ink); opacity: .75; }
+.pdf-overlay .sync .tag { position: absolute; right: 0; bottom: calc(100% + 2px); font: 500 9px/12px var(--f-mono); color: #fff; background: var(--sync-ink); padding: 0 4px; white-space: nowrap; }
+.pdf-overlay .pdf-hit { position: absolute; background: rgba(224, 174, 74, .35); outline: 1px solid rgba(128, 86, 0, .5); }
+.pdf-overlay .pdf-hit.cur { background: rgba(11, 114, 133, .28); outline: 1px solid var(--sync-ink); }
+
+.pdf-find { display: flex; align-items: center; gap: 4px; padding: 3px 8px; background: var(--bg-panel); border-bottom: 1px solid var(--line); flex: none; }
+.pdf-find .field-in { width: 220px; }
+.find-count { color: var(--fg-3); font-size: 11px; min-width: 70px; }
+
+/* Pas encore de PDF : rectangle A4 en filet pointillé */
+.nopdf { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding: 24px; overflow: auto; background: var(--bg-pdf); }
+.nopdf-page { width: min(78%, 420px); aspect-ratio: 210 / 297; border: 1px dashed var(--line-strong); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--fg-2); font-size: 12.5px; text-align: center; padding: 16px; }
+.nopdf-page p { margin: 0; }
+.pages .notex { position: absolute; left: 0; right: 0; top: 0; }

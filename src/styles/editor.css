@@ -1,0 +1,68 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Éditeur : onglets, fil d'Ariane, hôte CodeMirror, gouttière agent, repères de défilement, infobulle. */
+
+.editor { position: relative; }
+.tabs { position: relative; }
+.tab-strip { display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; min-width: 0; }
+.tab-strip::-webkit-scrollbar { display: none; }
+.tab { cursor: default; flex: none; user-select: none; height: 100%; }
+.tab.preview .tab-name { font-style: italic; }
+.tab.deleted .tab-name { text-decoration: line-through; }
+.tab.dragging { opacity: .6; }
+.tab .x { border: 0; background: none; cursor: default; padding: 0; opacity: 0; }
+.tab:hover .x, .tab.on .x, .tab .x.dirty { opacity: 1; }
+.tab .x:hover { background: var(--bg-active); color: var(--fg); }
+.tab .x.dirty:hover .dot { display: none; }
+.tab .x.dirty:hover::after { content: ""; width: 10px; height: 10px; background: linear-gradient(45deg, transparent 45%, currentColor 45%, currentColor 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, currentColor 45%, currentColor 55%, transparent 55%); }
+.tab .tab-ro { font: 400 10.5px/1 var(--f-ui); color: var(--fg-3); }
+.tab svg.i { width: 13px; height: 13px; color: var(--fg-3); }
+.tabs .ibtn { flex: none; }
+
+.crumbs .crumb { border: 0; background: none; color: inherit; padding: 0; font: inherit; cursor: default; }
+.crumbs .crumb:hover { color: var(--fg); text-decoration: underline; }
+.crumbs .crumb.b { font-weight: 500; color: var(--fg-2); }
+
+.code-host { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.code-host .cm-editor { height: 100%; }
+.code-host .cm-editor .cm-scroller { padding-right: 10px; }
+
+/* Repères de défilement (ED-12) */
+.cm-editor .scroll-marks { position: absolute; right: 0; top: 0; bottom: 0; width: 10px; border-left: 1px solid var(--line); pointer-events: none; z-index: 3; }
+.cm-editor .scroll-marks i { position: absolute; right: 2px; width: 6px; height: 2px; }
+.scroll-marks .sm-err { background: var(--err); }
+.scroll-marks .sm-warn { background: var(--warn); }
+.scroll-marks .sm-info { background: var(--info); }
+.scroll-marks .sm-agent { background: var(--accent); }
+
+/* Gouttière agent (FS-08) */
+.cm-agentGutter { width: 4px; }
+.cm-agentGutter .cm-gutterElement { padding: 0 !important; }
+.cm-agentMark { width: 2px; height: 100%; background: var(--accent); margin-left: 1px; }
+
+/* Marqueurs de lint : formes géométriques (triangle, losange, cercle) */
+.cm-lint-marker { width: 10px !important; height: 10px !important; content: none !important; background: none !important; }
+.cm-lint-marker-error { background: var(--err) !important; clip-path: polygon(50% 0, 100% 100%, 0 100%); width: 8px !important; height: 8px !important; }
+.cm-lint-marker-warning { background: var(--warn) !important; transform: rotate(45deg) scale(.72); width: 8px !important; height: 8px !important; }
+.cm-lint-marker-info { border: 1.5px solid var(--info); border-radius: 50%; width: 8px !important; height: 8px !important; box-sizing: border-box; }
+.cm-badbox { text-decoration: underline dotted var(--info) 2px !important; }
+
+/* Repliement : chevrons au survol de la gouttière */
+.cm-foldChevron { display: grid; place-items: center; height: 100%; }
+
+/* Infobulle de diagnostic (ED-13, planche 1) */
+.cm-tooltip-lint .hover-card { position: static; width: 520px; max-width: 72vw; border: 0; box-shadow: none; }
+.hover-card { background: var(--bg-raised); font: 400 12px/18px var(--f-ui); }
+.hover-card .hc-h { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px 4px; }
+.hover-card .hc-h .g { margin-top: 5px; }
+.hover-card .hc-h b { font-weight: 600; color: var(--fg); }
+.hover-card .hc-sub { color: var(--fg-2); }
+.hover-card pre { margin: 0 10px 8px; padding: 4px 8px; background: var(--bg-editor); border-left: 2px solid var(--err); font: 400 11.5px/17px var(--f-mono); color: var(--fg-2); white-space: pre-wrap; max-height: 3.4em; overflow: hidden; }
+.hover-card .hc-a { display: flex; gap: 4px; padding: 6px 10px; border-top: 1px solid var(--line); align-items: center; }
+.hover-card .hc-a .btn { height: 20px; font-size: 11.5px; }
+.hover-card .hc-a .grow { flex: 1; }
+.hover-card .hc-a .src { color: var(--fg-3); font-size: 11px; white-space: nowrap; }
+
+/* Diff en ligne : préfixes -/+ et contrôles (ED-14) */
+.cm-deletedChunk { position: relative; }
+.cm-deletedChunk .cm-deletedLine::before { content: "- "; color: var(--err); }
+.cm-insertedLine::before, .cm-changedLine::before { content: ""; }

@@ -588,6 +588,7 @@ export async function reloadFromDisk(rel: string, opts: { agent?: string; keepBa
   }
   const st = bufferState(rel)!;
   const oldDoc = st.doc;
+  previousTexts.set(rel, oldDoc.toString());
   const ch = minimalChange(oldDoc.toString(), fc.text);
   const view = b.primary;
   if (ch) {
@@ -612,6 +613,10 @@ export async function reloadFromDisk(rel: string, opts: { agent?: string; keepBa
     m.banner = opts.agent ? { kind: 'reloaded', by } : opts.keepBanner ? m.banner : null;
   }));
 }
+
+/** Texte avant le dernier rechargement externe ("Voir les changements"). */
+const previousTexts = new Map<string, string>();
+export const previousText = (rel: string) => previousTexts.get(rel) ?? null;
 
 export function dismissBanner(rel: string): void {
   setEd('meta', rel, 'banner', null);

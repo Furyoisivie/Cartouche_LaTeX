@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Cartouche</title>
+    <style>
+      /* Fond immédiat avant le chargement des styles : évite le flash blanc (4.5) */
+      html, body { margin: 0; height: 100%; background: #E9EBED; }
+      @media (prefers-color-scheme: dark) { html:not([data-theme="light"]), html:not([data-theme="light"]) body { background: #141619; } }
+      html[data-theme="dark"], html[data-theme="dark"] body { background: #141619; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
