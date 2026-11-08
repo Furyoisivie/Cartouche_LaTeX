@@ -441,7 +441,7 @@ fn attach_to_job(pid: u32) {
     use windows::Win32::System::Threading::{OpenProcess, PROCESS_SET_QUOTA, PROCESS_TERMINATE};
     static JOB: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
     let job = *JOB.get_or_init(|| unsafe {
-        match CreateJobObjectW(None, None) {
+        match CreateJobObjectW(None, windows::core::PCWSTR::null()) {
             Ok(h) => {
                 let mut info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
                 info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
