@@ -62,7 +62,8 @@ const MARKERS = [
 for (const [name, re] of MARKERS) if (re.test(initialCode)) offenders.push(`${name} (contenu détecté)`);
 
 let failed = false;
-// freezePrototype (tauri.conf.json) : aucune affectation `x.toString = ...` ne doit subsister.
+// freezePrototype (tauri.conf.json) : contrôle d'exécution réel dans scripts/check-frozen.mjs
+// (chaque chunk importé sous Object.prototype gelé) ; ici, diagnostic statique rapide en complément.
 const protoHits = [];
 for (const f of readdirSync(join(dir, 'assets'))) {
   if (!f.endsWith('.js')) continue;

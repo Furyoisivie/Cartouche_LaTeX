@@ -1,15 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Fumée du frontend en mode simulé (VITE_IPC_MOCK=1) avec Chromium, et captures d'écran de recette.
-// Prérequis : `npm run build:mock` puis `npm run preview:mock` (port 4173), ou BASE_URL.
-// Usage : node scripts/smoke-mock.mjs [--shots]   (CHROME=/chemin/chrome)
+// Prérequis : `npm run build:mock`. Le script lance lui-même `vite preview` sur dist-mock (port 4173),
+// sauf si BASE_URL désigne un serveur déjà démarré.
+// Usage : node scripts/smoke-mock.mjs [--shots]   (CHROME=/chemin/chrome ; Chrome ou Edge détectés)
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { findBrowser } from './browser.mjs';
 
-const BASE = process.env.BASE_URL ?? 'http://127.0.0.1:4173/';
 const SHOTS = process.argv.includes('--shots');
-const OUT = new URL('../docs/screenshots/', import.meta.url).pathname;
+const OUT = fileURLToPath(new URL('../docs/screenshots/', import.meta.url));
 mkdirSync(OUT, { recursive: true });
-const exe = process.env.CHROME ?? '/usr/bin/google-chrome';
+const exe = findBrowser();
+if (!exe) {
+  console.error('Aucun Chrome, Chromium ou Edge trouvé : définir CHROME=/chemin/vers/chrome.');
+  process.exit(1);
+}
+let preview = null;
+if (!process.env.BASE_URL) {
+  const { preview: vitePreview } = await import('vite');
+  preview = await vitePreview({ build: { outDir: 'dist-mock' }, preview: { port: 4173, strictPort: true, host: '127.0.0.1' }, logLevel: 'warn' });
+}
+const BASE = process.env.BASE_URL ?? 'http://127.0.0.1:4173/';
 
 const browser = await chromium.launch({ executablePath: exe, args: ['--no-sandbox', '--font-render-hinting=none', '--disable-gpu'] });
 const failures = [];
@@ -214,5 +226,6 @@ for (const theme of ['dark', 'light']) {
 }
 
 await browser.close();
+await preview?.close();
 console.log(failures.length ? `\n${failures.length} échec(s)` : '\nFumée : tout est vert.');
 process.exit(failures.length ? 1 : 0);

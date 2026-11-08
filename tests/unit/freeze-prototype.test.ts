@@ -26,9 +26,36 @@ describe('compatibilité freezePrototype', () => {
     expect(runFrozen(rewriteProtoAssignments('var o = {}; o.toString = () => "x"; String(o)') as string)).toBe('x');
   });
 
-  it("ne touche ni aux comparaisons ni aux fonctions fléchées ni aux accès chaînés", () => {
-    const src = 'a.toString==b; c.valueOf === d; f.g.toString=h; i.toStringX=1;';
+  it("ne touche ni aux comparaisons, ni aux chaînes, ni aux commentaires, ni aux propriétés voisines", () => {
+    const src = 'a.toString==b; c.valueOf === d; i.toStringX=1; var s="o.toString=1"; // p.toString = 2\n/* q.valueOf=3 */ var t=`r.toString=${1}`;';
     expect(rewriteProtoAssignments(src)).toBeNull();
+  });
+
+  it('couvre les accès chaînés, calculés et Object.assign (I-5)', () => {
+    const cases: [string, unknown][] = [
+      ['var a={b:{}}; a.b.toString=()=>"x"; String(a.b)', 'x'],
+      ['var o={}; o["toString"]=function(){return "y"}; String(o)', 'y'],
+      ['var o=Object.assign({}, {toString(){return "z"}}); String(o)', 'z'],
+      ['var src={valueOf(){return 7}}; var o=Object.assign({}, src); +o', 7],
+      ['class K{}; K.prototype.toString=function(){return "k"}; String(new K())', 'k'],
+    ];
+    for (const [code, want] of cases) {
+      expect(() => runFrozen(code), code).toThrow(/read.?only|Cannot assign/i);
+      const out = rewriteProtoAssignments(code) as string;
+      expect(out, code).not.toBeNull();
+      expect(runFrozen(out), code).toBe(want);
+      expect(countProtoAssignments(out), code).toBe(0);
+    }
+  });
+
+  it("conserve le comportement sur un objet sans prototype", () => {
+    const code = 'var o=Object.create(null); o.toString=()=>"n"; o.toString()';
+    expect(runFrozen(rewriteProtoAssignments(code) as string)).toBe('n');
+  });
+
+  it('idempotent : un module déjà réécrit ne change plus', () => {
+    const once = rewriteProtoAssignments(SAMPLE) as string;
+    expect(rewriteProtoAssignments(once)).toBeNull();
   });
 
   it('le code réel de xterm.js et de son addon WebGL est corrigé', () => {

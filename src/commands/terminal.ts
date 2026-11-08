@@ -15,7 +15,14 @@ import { parseSaved, restorePlan, type RestoreItem, type SavedTerminal } from '.
 /** Implémentation de l'hôte xterm (chargée paresseusement) */
 type Host = typeof import('../terminal/XtermHost');
 let hostMod: Promise<Host> | null = null;
-export const xtermHost = () => (hostMod ??= import('../terminal/XtermHost'));
+/** Import paresseux de l'hôte xterm. Un échec (chunk introuvable, erreur à l'évaluation du module) est
+ *  affiché et n'est pas mémorisé : l'appel suivant réessaie (I-5 de la revue). */
+export const xtermHost = (): Promise<Host> =>
+  (hostMod ??= import('../terminal/XtermHost').catch((e: unknown) => {
+    hostMod = null;
+    notify('error', `Chargement du terminal impossible : ${e instanceof Error ? e.message : String(e)}`);
+    throw e;
+  }));
 
 function revealTerminal(): void {
   if (layout.terminalInDock) setLayout('dockTab', 'terminal');
@@ -31,7 +38,8 @@ export async function newTerminal(profileId?: string, argsOverride: string[] | n
     return;
   }
   revealTerminal();
-  const host = await xtermHost();
+  const host = await xtermHost().catch(() => null);
+  if (!host) return;
   try {
     const { session } = await host.spawnSession(id, argsOverride);
     addSession(session, argsOverride);
