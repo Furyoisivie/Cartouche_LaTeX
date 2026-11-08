@@ -6,9 +6,43 @@ use std::path::{Component, Path, PathBuf};
 
 use crate::ipc::error::{ErrorCode, IpcError};
 
-/// Chemin absolu affichable (sans préfixe `\\?\`).
+/// Retire le préfixe verbatim Windows : `\\?\C:\x` devient `C:\x`, `\\?\UNC\srv\x` devient
+/// `\\srv\x`. Contrairement à `dunce::simplified`, le préfixe est aussi retiré au-delà de 260
+/// caractères (FS-11) : la bibliothèque standard de Rust le remet d'elle-même quand elle appelle
+/// l'API Windows, les chemins longs restent donc utilisables. Sans effet hors de ces formes.
+pub fn strip_verbatim_str(s: &str) -> std::borrow::Cow<'_, str> {
+    if let Some(rest) = s.strip_prefix(r"\\?\UNC\") {
+        return format!(r"\\{rest}").into();
+    }
+    if let Some(rest) = s.strip_prefix(r"\\?\")
+        && rest.len() >= 2
+        && rest.as_bytes()[0].is_ascii_alphabetic()
+        && rest.as_bytes()[1] == b':'
+    {
+        return rest.into();
+    }
+    s.into()
+}
+
+/// `strip_verbatim_str` sur un chemin (seulement sous Windows).
+pub fn strip_verbatim(p: &Path) -> PathBuf {
+    if cfg!(windows)
+        && let Some(s) = p.to_str()
+    {
+        return PathBuf::from(strip_verbatim_str(s).as_ref());
+    }
+    p.to_path_buf()
+}
+
+/// Canonicalisation homogène (I-2 de la revue) : `std::fs::canonicalize` puis retrait du préfixe
+/// verbatim, quelle que soit la longueur. Deux chemins ainsi obtenus se comparent directement.
+pub fn canonical(p: &Path) -> std::io::Result<PathBuf> {
+    std::fs::canonicalize(p).map(|c| strip_verbatim(&c))
+}
+
+/// Chemin absolu affichable (sans préfixe `\\?\`, même au-delà de 260 caractères).
 pub fn display_abs(p: &Path) -> String {
-    dunce::simplified(p).to_string_lossy().into_owned()
+    strip_verbatim(p).to_string_lossy().into_owned()
 }
 
 /// Comparaison de chemins (insensible à la casse sous Windows).
@@ -53,8 +87,9 @@ pub fn parse_rel(rel: &str) -> Result<PathBuf, IpcError> {
 
 /// Convertit un chemin absolu en `RelPath` s'il est dans `root` (déjà canonique).
 pub fn to_rel(root: &Path, abs: &Path) -> Option<String> {
-    let abs = dunce::simplified(abs);
-    let root = dunce::simplified(root);
+    let abs = strip_verbatim(abs);
+    let root = strip_verbatim(root);
+    let (abs, root) = (abs.as_path(), root.as_path());
     let rel = if cfg!(windows) {
         let a = abs.to_string_lossy().replace('\\', "/");
         let r = root.to_string_lossy().replace('\\', "/");
@@ -103,9 +138,11 @@ pub fn resolve_in(root_canon: &Path, rel: &str) -> Result<PathBuf, IpcError> {
             _ => break,
         }
     }
-    let canon = dunce::canonicalize(&existing)
-        .map_err(|e| IpcError::io(&e, "Résolution du chemin impossible"))?;
-    let root_c = dunce::canonicalize(root_canon).unwrap_or_else(|_| root_canon.to_path_buf());
+    // Formes homogènes des deux côtés : avec `dunce`, un chemin long gardait `\\?\` alors que la
+    // racine courte ne l'avait pas, et la comparaison échouait (I-2).
+    let canon =
+        canonical(&existing).map_err(|e| IpcError::io(&e, "Résolution du chemin impossible"))?;
+    let root_c = canonical(root_canon).unwrap_or_else(|_| strip_verbatim(root_canon));
     let inside = if cfg!(windows) {
         let c = canon.to_string_lossy().to_lowercase();
         let r = root_c.to_string_lossy().to_lowercase();
@@ -165,6 +202,44 @@ mod tests {
         // Création d'un fichier dans un sous-dossier inexistant : accepté.
         let p = resolve_in(&root, "nouveau/dossier/x.tex").unwrap();
         assert!(p.starts_with(&root));
+    }
+
+    #[test]
+    fn verbatim_prefix_stripped_at_any_length() {
+        let long = format!(r"\\?\C:\Users\Jean Dupont\{}\main.tex", "d".repeat(300));
+        assert_eq!(strip_verbatim_str(&long), &long[4..]);
+        assert_eq!(
+            strip_verbatim_str(r"\\?\UNC\serveur\partage\a.tex"),
+            r"\\serveur\partage\a.tex"
+        );
+        // Formes non verbatim ou non disque : inchangées.
+        for s in [r"C:\x", "/home/x", r"\\?\Volume{abc}\x", r"\\.\pipe\x"] {
+            assert_eq!(strip_verbatim_str(s), s);
+        }
+    }
+
+    /// FS-11 sous Windows : fichier au-delà de 260 caractères dans un projet court.
+    #[cfg(windows)]
+    #[test]
+    fn long_paths_stay_inside_and_display_without_prefix() {
+        let d = tempfile::tempdir().unwrap();
+        let root = canonical(d.path()).unwrap();
+        let mut rel = String::new();
+        while rel.len() < 300 {
+            rel.push_str("dossier-assez-long-é/");
+        }
+        rel.push_str("main.tex");
+        let abs = resolve_in(&root, &rel).unwrap();
+        std::fs::create_dir_all(abs.parent().unwrap()).unwrap();
+        std::fs::write(&abs, "x").unwrap();
+        assert!(abs.to_string_lossy().len() > 300);
+        let again = resolve_in(&root, &rel).unwrap();
+        assert!(!display_abs(&again).starts_with(r"\\?\"));
+        assert_eq!(to_rel(&root, &again).as_deref(), Some(rel.as_str()));
+        assert_eq!(std::fs::read_to_string(&again).unwrap(), "x");
+        // Racine donnée sous forme verbatim : même résultat.
+        let vroot = std::fs::canonicalize(d.path()).unwrap();
+        assert!(resolve_in(&vroot, &rel).is_ok());
     }
 
     #[test]

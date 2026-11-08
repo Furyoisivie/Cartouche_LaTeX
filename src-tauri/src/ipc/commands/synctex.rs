@@ -30,7 +30,7 @@ pub async fn inverse(core: &Core, req: SyncInverseReq) -> R<Option<SyncInverseRe
         .inverse(&req.build_id, req.page, req.x, req.y, cli(core).as_deref())
         .await?;
     Ok(hit.map(|(abs, line, column)| {
-        let abs = dunce::canonicalize(&abs).unwrap_or(abs);
+        let abs = crate::files::paths::canonical(&abs).unwrap_or(abs);
         SyncInverseResult {
             file: FileLoc {
                 rel: crate::files::paths::to_rel(&p.dir, &abs),

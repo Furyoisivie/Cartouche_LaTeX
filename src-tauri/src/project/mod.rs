@@ -330,7 +330,7 @@ impl Core {
                 .to_path_buf();
             (parent, true, Some(file_name(&p)))
         };
-        let dir = dunce::canonicalize(&dir)
+        let dir = crate::files::paths::canonical(&dir)
             .map_err(|e| IpcError::io(&e, "Ouverture du projet impossible"))?;
         self.close_project();
         let name = file_name(&dir);
