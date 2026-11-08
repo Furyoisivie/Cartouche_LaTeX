@@ -1,0 +1,616 @@
+{
+ "forward": [
+  {
+   "file": "main.tex",
+   "line": 1,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 93.709,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 2,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 105.664,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 3,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 117.619,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 4,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 129.574,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 5,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 141.529,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 6,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 153.484,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 7,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 165.44,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 8,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 177.395,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 9,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 189.35,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 10,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 201.305,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 11,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 213.26,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 12,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 225.215,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 13,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 237.171,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 14,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 249.126,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 15,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 261.081,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 16,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 273.036,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 17,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 284.991,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 18,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 296.946,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 19,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 308.902,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 20,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 320.857,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 21,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 332.812,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 22,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 344.767,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 23,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 356.722,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 24,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 368.677,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 25,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 380.633,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 26,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 392.588,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 27,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 404.543,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 28,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 416.498,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  },
+  {
+   "file": "main.tex",
+   "line": 29,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 89.664,
+     "y": 428.453,
+     "width": 343.711,
+     "height": 8.847
+    }
+   ]
+  }
+ ],
+ "inverse": [
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 98.132,
+   "expectedFile": "main.tex",
+   "expectedLine": 1
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 110.087,
+   "expectedFile": "main.tex",
+   "expectedLine": 2
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 122.042,
+   "expectedFile": "main.tex",
+   "expectedLine": 3
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 133.998,
+   "expectedFile": "main.tex",
+   "expectedLine": 4
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 145.953,
+   "expectedFile": "main.tex",
+   "expectedLine": 5
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 157.908,
+   "expectedFile": "main.tex",
+   "expectedLine": 6
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 169.863,
+   "expectedFile": "main.tex",
+   "expectedLine": 7
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 181.818,
+   "expectedFile": "main.tex",
+   "expectedLine": 8
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 193.773,
+   "expectedFile": "main.tex",
+   "expectedLine": 9
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 205.729,
+   "expectedFile": "main.tex",
+   "expectedLine": 10
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 217.684,
+   "expectedFile": "main.tex",
+   "expectedLine": 11
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 229.639,
+   "expectedFile": "main.tex",
+   "expectedLine": 12
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 241.594,
+   "expectedFile": "main.tex",
+   "expectedLine": 13
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 253.549,
+   "expectedFile": "main.tex",
+   "expectedLine": 14
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 265.504,
+   "expectedFile": "main.tex",
+   "expectedLine": 15
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 277.46,
+   "expectedFile": "main.tex",
+   "expectedLine": 16
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 289.415,
+   "expectedFile": "main.tex",
+   "expectedLine": 17
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 301.37,
+   "expectedFile": "main.tex",
+   "expectedLine": 18
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 313.325,
+   "expectedFile": "main.tex",
+   "expectedLine": 19
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 325.28,
+   "expectedFile": "main.tex",
+   "expectedLine": 20
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 337.235,
+   "expectedFile": "main.tex",
+   "expectedLine": 21
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 349.191,
+   "expectedFile": "main.tex",
+   "expectedLine": 22
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 361.146,
+   "expectedFile": "main.tex",
+   "expectedLine": 23
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 373.101,
+   "expectedFile": "main.tex",
+   "expectedLine": 24
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 385.056,
+   "expectedFile": "main.tex",
+   "expectedLine": 25
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 397.011,
+   "expectedFile": "main.tex",
+   "expectedLine": 26
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 408.966,
+   "expectedFile": "main.tex",
+   "expectedLine": 27
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 420.922,
+   "expectedFile": "main.tex",
+   "expectedLine": 28
+  },
+  {
+   "page": 1,
+   "x": 216.837,
+   "y": 432.877,
+   "expectedFile": "main.tex",
+   "expectedLine": 29
+  }
+ ],
+ "basePath": "/home/u/proj"
+}
