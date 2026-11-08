@@ -1,0 +1,15 @@
+{
+  "bundle": {
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["French", "English"],
+        "displayLanguageSelector": false,
+        "compression": "lzma"
+      },
+      "wix": { "language": ["fr-FR", "en-US"] },
+      "digestAlgorithm": "sha256"
+    }
+  }
+}

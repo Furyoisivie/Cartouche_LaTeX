@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[package]
+name = "cartouche"
+description = "Cartouche, IDE LaTeX de bureau"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+default-run = "cartouche"
+
+[lib]
+name = "cartouche_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "cartouche"
+path = "src/main.rs"
+
+[features]
+default = []
+# Page de débogage minimale servie à la place du frontend (8.2).
+devpage = []
+
+[build-dependencies]
+tauri-build = { version = "=2.7.4", features = [] }
+
+[dependencies]
+texlog = { path = "../crates/texlog" }
+synctex = { path = "../crates/synctex" }
+texmeta = { path = "../crates/texmeta" }
+
+tauri = { version = "=2.12.5", features = [] }
+tauri-plugin-dialog = "=2.8.3"
+tauri-plugin-opener = "=2.7.2"
+tauri-plugin-window-state = "=2.5.0"
+tauri-plugin-single-instance = "=2.5.4"
+tauri-plugin-log = "=2.10.1"
+
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "sync", "time", "process", "fs", "io-util"] }
+tokio-util = "0.7.20"
+futures-util = "0.3.34"
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = "0.1.44"
+portable-pty = "0.9.0"
+process-wrap = { version = "10.0.1", features = ["tokio1", "job-object", "creation-flags", "process-group", "kill-on-drop"] }
+notify = "8.2.1"
+notify-debouncer-full = "0.7.0"
+ignore = "0.4.33"
+globset = "0.4.20"
+regex = { workspace = true }
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "stream", "rustls"] }
+sha2 = "0.11.1"
+xxhash-rust = { version = "0.8.19", features = ["xxh3"] }
+encoding_rs = "0.8.42"
+chardetng = "1.0.0"
+which = "8.0.6"
+dirs = "7.0.0"
+dunce = "1.0.5"
+uuid = { version = "1.29.0", features = ["v4"] }
+parking_lot = "0.13.0"
+sysinfo = { version = "0.39.6", default-features = false, features = ["system"] }
+trash = "5.2.9"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+bytes = "1"
+flate2 = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+tauri-plugin-prevent-default = { version = "=6.0.1", features = ["platform-windows"] }
+tauri-plugin-snap-layout = "=1.0.9"
+windows = { version = "0.62.2", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Dxgi",
+  "Win32_System_Power",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_Storage_FileSystem",
+  "Win32_System_JobObjects",
+  "Win32_System_Threading",
+] }
+
+[target.'cfg(not(windows))'.dependencies]
+tauri-plugin-prevent-default = { version = "=6.0.1" }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+wiremock = "0.6.5"
+pretty_assertions = { workspace = true }
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "sync", "time", "process", "fs", "io-util", "test-util"] }
