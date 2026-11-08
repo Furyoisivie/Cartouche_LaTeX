@@ -1,0 +1,37 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{booktabs}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{iker}
+\usepackage{hyperref}
+\usepackage{cleveref}
+
+\title{Axe linéaire motorisé : dossier de conception}
+\author{Iker Martinez}
+\date{Novembre 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\input{sections/introduction}
+\input{sections/architecture}
+\input{sections/dimensionnement}
+\input{sections/commande}
+
+\appendix
+\chapter{Calculs détaillés}
+\label{ann:calculs}
+Les calculs intermédiaires sont regroupés ici pour alléger le corps du rapport.
+Le couple de charge ramené à l'arbre moteur vaut
+\begin{equation}
+  C_c = \frac{m\,g\,p}{2\pi\,\eta}
+\end{equation}
+avec les notations de la \cref{sec:dimensionnement}.
+
+\end{document}

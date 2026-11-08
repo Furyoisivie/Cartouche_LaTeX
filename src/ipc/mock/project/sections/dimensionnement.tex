@@ -1,0 +1,56 @@
+% !TeX root = ../rapport.tex
+\chapter{Dimensionnement de la motorisation}
+\label{sec:dimensionnement}
+
+Le moteur retenu (\cref{tab:moteurs}) entraîne la vis à billes sur toute la
+course utile de l'axe, soit \qty{320}{mm}.
+
+\begin{ikerhypo}[Hypothèses de calcul]
+  \begin{itemize}
+    \item charge mobile $m = \qty{2.4}{kg}$ ;
+    \item pas de vis $p = \qty{8}{mm}$ ;
+    \item accélération $a = \qty{2}{m/s^2}$ ;
+    \item rendement $\eta = \num{0.9}$.
+  \end{itemize}
+\end{ikerhypo}
+
+\begin{equation}
+  C_m = \frac{F\,p}{2\pi\,\eta} + J\,\ddot{\theta}
+  \label{eq:couple}
+\end{equation}
+
+Avec $F = m\,(g + a)$, on obtient un couple crête de \qty{0.31}{N.m}, à
+comparer au couple de maintien du NEMA~17.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Moteurs pas à pas envisagés}
+  \label{tab:moteurs}
+  \begin{tabular}{l S[table-format=1.2] S}
+    \toprule
+    Référence & {Couple (\unit{N.m})} & {Masse (\unit{g})} \\
+    \midrule
+    17HS4401 & 0.40 & 280 \\
+    17HS8401 & 0.52 & 350 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{ikeralerte}
+  Vérifier le couple à \qty{1000}{tr/min} : voir la courbe couple-vitesse
+  du constructeur.
+\end{ikeralerte}
+% TODO tracer la courbe couple-vitesse (pgfplots)
+
+\section{Choix du driver}
+\label{sec:driver}
+Le driver TMC2209 est piloté en UART par le microcontrôleur de la carte de
+commande ; le courant de phase est réglé logiciellement à \qty{1.2}{A}
+efficace, ce qui laisse une marge de \qty{30}{\percent} par rapport au courant
+nominal du 17HS8401.
+
+\section{Protection thermique}
+\label{sec:thermique}
+Le dimensionnement thermique du driver est traité ici. La température de
+jonction reste inférieure à \qty{90}{\degreeCelsius} avec un dissipateur de
+\qty{20}{mm} de côté.
