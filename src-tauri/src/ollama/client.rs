@@ -638,6 +638,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn ndjson_multibyte_character_split_across_two_chunks() {
+        // Bogue c : une espace insécable (C2 A0), « À » (C3 80) et « € » (E2 82 AC) coupés entre deux
+        // blocs TCP doivent être recollés avant le décodage, jamais décodés séparément.
+        let line = "{\"message\":{\"content\":\"{À\u{a0}\\\\qty 12\u{a0}€\"}}\n";
+        let bytes = line.as_bytes();
+        for cut in 1..bytes.len() {
+            let mut r = NdjsonReader::new();
+            let mut v = r.push(&bytes[..cut]);
+            v.extend(r.push(&bytes[cut..]));
+            assert_eq!(v.len(), 1, "coupure à l'octet {cut}");
+            assert_eq!(
+                v[0]["message"]["content"], "{À\u{a0}\\qty 12\u{a0}€",
+                "coupure à l'octet {cut}"
+            );
+        }
+    }
+
+    #[test]
     fn ndjson_split_across_chunks() {
         let mut r = NdjsonReader::new();
         assert!(r.push(b"{\"a\":1}\n{\"b\"").len() == 1);

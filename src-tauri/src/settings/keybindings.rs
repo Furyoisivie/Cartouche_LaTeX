@@ -56,8 +56,9 @@ pub fn load(path: &Path) -> KeybindingsFile {
 
 pub fn save(path: &Path, f: &KeybindingsFile) -> Result<(), IpcError> {
     validate(f)?;
-    let text =
-        serde_json::to_string_pretty(f).map_err(|e| IpcError::internal(e.to_string()))? + "\n";
+    let text = serde_json::to_string_pretty(f)
+        .map_err(|e| IpcError::internal(format!("Écriture des raccourcis impossible : {e}")))?
+        + "\n";
     if let Some(p) = path.parent() {
         std::fs::create_dir_all(p)?;
     }

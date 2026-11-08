@@ -24,9 +24,8 @@ impl Core {
             && let Ok(c) = serde_json::from_slice::<EnvCache>(&b)
             && c.is_valid(&path_var, bin_setting.as_deref())
         {
-            for it in &c.report.items {
-                self.emitter.emit(events::ENV_ITEM, it);
-            }
+            // Rapport en cache : renvoyé sans réémettre `env://item` (le frontend lit le résultat ;
+            // les événements progressifs sont réservés à une vraie détection, `force` ou cache invalide).
             *self.env.write() = Some(c.report.clone());
             return c.report;
         }

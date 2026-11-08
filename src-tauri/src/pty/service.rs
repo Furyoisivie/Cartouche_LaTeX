@@ -326,7 +326,9 @@ impl PtyService {
                 pixel_width: 0,
                 pixel_height: 0,
             })
-            .map_err(|e| IpcError::internal(e.to_string()))
+            .map_err(|e| {
+                IpcError::internal(format!("Redimensionnement du terminal impossible : {e}"))
+            })
     }
 
     pub fn kill(&self, id: &str) -> Result<(), IpcError> {
@@ -364,15 +366,19 @@ impl PtyService {
     ) -> Result<PtyAttachResult, IpcError> {
         let s = self.get(id)?;
         let backlog: Vec<u8> = s.backlog.lock().iter().copied().collect();
-        *s.output.lock() = Some(output);
-        // Le début du tampon peut couper un caractère : on saute les octets de continuation.
-        let start = backlog
-            .iter()
-            .position(|b| (b & 0xC0) != 0x80)
-            .unwrap_or(backlog.len());
+        let (text, tail) = split_backlog(&backlog);
+        {
+            // Les octets d'un caractère coupé en fin de tampon partent en tête du canal, avant toute
+            // sortie nouvelle (même verrou que l'envoi) : le décodeur UTF-8 de xterm les recolle.
+            let mut out = s.output.lock();
+            if !tail.is_empty() {
+                output.send(tail);
+            }
+            *out = Some(output);
+        }
         Ok(PtyAttachResult {
             session: s.info.clone(),
-            backlog: String::from_utf8_lossy(&backlog[start..]).into_owned(),
+            backlog: text,
         })
     }
 
@@ -461,9 +467,81 @@ fn attach_to_job(pid: u32) {
     }
 }
 
+/// Découpe le tampon de rattachement (TRM-09) : texte UTF-8 complet, et octets d'un caractère commencé
+/// mais incomplet à la fin. Le début peut aussi couper un caractère (tampon circulaire) : les octets de
+/// continuation initiaux sont sautés.
+pub fn split_backlog(backlog: &[u8]) -> (String, &[u8]) {
+    let start = backlog
+        .iter()
+        .position(|b| (b & 0xC0) != 0x80)
+        .unwrap_or(backlog.len());
+    let body = &backlog[start..];
+    let cut = match std::str::from_utf8(body) {
+        Ok(_) => body.len(),
+        Err(e) if e.error_len().is_none() => e.valid_up_to(),
+        Err(_) => {
+            // Octets invalides au milieu : on cherche seulement une séquence incomplète finale.
+            let mut i = body.len();
+            let mut k = 0;
+            while i > 0 && k < 4 && (body[i - 1] & 0xC0) == 0x80 {
+                i -= 1;
+                k += 1;
+            }
+            if i > 0 && body[i - 1] >= 0xC0 {
+                let need = match body[i - 1] {
+                    0xC0..=0xDF => 2,
+                    0xE0..=0xEF => 3,
+                    _ => 4,
+                };
+                if body.len() - (i - 1) < need {
+                    i - 1
+                } else {
+                    body.len()
+                }
+            } else {
+                body.len()
+            }
+        }
+    };
+    (
+        String::from_utf8_lossy(&body[..cut]).into_owned(),
+        &body[cut..],
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn backlog_split_keeps_partial_character_for_the_channel() {
+        // "À\u{a0}€" coupé au milieu de "€" (E2 82 | AC) et commençant au milieu de "é" (C3 | A9).
+        let mut b = "é".as_bytes()[1..].to_vec();
+        b.extend_from_slice("ok À\u{a0}".as_bytes());
+        b.extend_from_slice(&"€".as_bytes()[..2]);
+        let (text, tail) = split_backlog(&b);
+        assert_eq!(text, "ok À\u{a0}");
+        assert_eq!(tail, &"€".as_bytes()[..2]);
+        // Le reste arrive par le canal : tail + suite = caractère complet.
+        let mut c = Utf8Carry::default();
+        assert_eq!(c.push(tail), "");
+        assert_eq!(c.push(&"€".as_bytes()[2..]), "€");
+        let (t2, tail2) = split_backlog("abc".as_bytes());
+        assert_eq!((t2.as_str(), tail2.len()), ("abc", 0));
+        let (t3, tail3) = split_backlog(b"a\xFFb\xC3");
+        assert_eq!((t3.as_str(), tail3), ("a\u{FFFD}b", &b"\xC3"[..]));
+    }
+
+    #[test]
+    fn utf8_carry_nbsp_split_across_two_chunks() {
+        // Espace insécable U+00A0 = C2 A0 : décodé en Latin-1 il donnerait "Â " (bogue c).
+        let mut c = Utf8Carry::default();
+        let s = "{À\u{a0}\\qty".as_bytes();
+        let cut = s.iter().position(|&b| b == 0xC2).unwrap() + 1;
+        let out = c.push(&s[..cut]) + &c.push(&s[cut..]);
+        assert_eq!(out, "{À\u{a0}\\qty");
+        assert!(!out.contains('Â'));
+    }
 
     #[test]
     fn utf8_carry() {

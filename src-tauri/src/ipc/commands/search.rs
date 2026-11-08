@@ -89,7 +89,7 @@ pub fn start_search(core: &Arc<Core>, req: SearchReq) -> R<JobIdRes> {
             };
             em.emit(events::SEARCH_DONE, &done);
         })
-        .map_err(|e| IpcError::internal(e.to_string()))?;
+        .map_err(|e| crate::ipc::error::IpcError::io(&e, "Lancement de la recherche impossible"))?;
     Ok(JobIdRes { job_id })
 }
 
@@ -117,5 +117,5 @@ pub async fn search_replace(st: St<'_>, req: ReplaceReq) -> R<ReplaceResult> {
     let selfw = st.selfw.clone();
     tokio::task::spawn_blocking(move || crate::search::replace(&p.dir, &req, &selfw))
         .await
-        .map_err(|e| IpcError::internal(e.to_string()))?
+        .map_err(|e| crate::ipc::error::IpcError::task(&e))?
 }

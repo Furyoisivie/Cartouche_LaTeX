@@ -83,7 +83,7 @@ pub async fn app_metrics_get(st: St<'_>) -> R<MetricsSnapshot> {
     let core = st.0.clone();
     tokio::task::spawn_blocking(move || metrics_snapshot(&core))
         .await
-        .map_err(|e| crate::ipc::error::IpcError::internal(e.to_string()))
+        .map_err(|e| crate::ipc::error::IpcError::task(&e))
 }
 
 #[tauri::command]

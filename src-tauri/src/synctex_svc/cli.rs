@@ -119,7 +119,9 @@ async fn run(cli: &Path, args: &[&str], cwd: &Path) -> Result<String, IpcError> 
     .await
     {
         Ok(Ok(o)) => Ok(String::from_utf8_lossy(&o.stdout).into_owned()),
-        Ok(Err(e)) => Err(IpcError::internal(format!("synctex : {e}"))),
+        Ok(Err(e)) => Err(IpcError::internal(format!(
+            "Lancement de synctex impossible : {e}"
+        ))),
         Err(_) => Err(IpcError::new(
             crate::ipc::error::ErrorCode::Timeout,
             "synctex n'a pas répondu en 5 s.",

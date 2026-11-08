@@ -4,7 +4,7 @@
 use tauri::AppHandle;
 
 use super::St;
-use crate::ipc::error::{IpcError, R};
+use crate::ipc::error::R;
 use crate::ipc::types::*;
 
 #[tauri::command]
@@ -12,7 +12,7 @@ pub async fn compile_start(_app: AppHandle, st: St<'_>, req: CompileStartReq) ->
     let core = st.0.clone();
     tokio::task::spawn_blocking(move || core.compile.start(&req))
         .await
-        .map_err(|e| IpcError::internal(e.to_string()))?
+        .map_err(|e| crate::ipc::error::IpcError::task(&e))?
 }
 
 #[tauri::command]
@@ -44,5 +44,5 @@ pub async fn pdf_open_existing(st: St<'_>, req: PdfOpenExistingReq) -> R<Option<
     let core = st.0.clone();
     tokio::task::spawn_blocking(move || core.open_existing_pdf(req.root_rel))
         .await
-        .map_err(|e| IpcError::internal(e.to_string()))?
+        .map_err(|e| crate::ipc::error::IpcError::task(&e))?
 }

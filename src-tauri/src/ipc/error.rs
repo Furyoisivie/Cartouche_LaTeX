@@ -67,6 +67,20 @@ impl IpcError {
     pub fn internal(msg: impl Into<String>) -> Self {
         Self::new(ErrorCode::Internal, msg)
     }
+    /// Échec d'une tâche de fond (`spawn_blocking`) : message français, détail technique en `details`.
+    pub fn task(err: &tokio::task::JoinError) -> Self {
+        let mut e = Self::new(
+            ErrorCode::Internal,
+            if err.is_panic() {
+                "Erreur interne : l'opération s'est arrêtée de façon inattendue. Le détail est dans le journal."
+            } else {
+                "Erreur interne : l'opération a été annulée."
+            },
+        );
+        e.details = Some(serde_json::json!({ "detail": err.to_string() }));
+        log::error!("tâche de fond : {err}");
+        e
+    }
     pub fn io(err: &std::io::Error, context: impl std::fmt::Display) -> Self {
         Self::new(ErrorCode::Io, format!("{context} : {}", io_message(err)))
     }
@@ -119,5 +133,20 @@ mod tests {
             serde_json::to_string(&e).unwrap(),
             r#"{"code":"outsideProject","message":"x","details":null}"#
         );
+    }
+}
+
+#[cfg(test)]
+mod task_error_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn join_error_is_reported_in_french() {
+        let j = tokio::spawn(async { panic!("boom") }).await.unwrap_err();
+        let e = IpcError::task(&j);
+        assert_eq!(e.code, ErrorCode::Internal);
+        assert!(e.message.starts_with("Erreur interne"), "{}", e.message);
+        assert!(!e.message.contains("panicked"));
+        assert!(e.details.is_some());
     }
 }

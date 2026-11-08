@@ -428,3 +428,22 @@ mod unix {
         );
     }
 }
+
+/// Intégration (Track B, note 4) : `env_detect { force: false }` sur un cache valide renvoie le
+/// rapport sans réémettre `env://item` ; `force: true` émet les événements progressifs.
+#[tokio::test(flavor = "multi_thread")]
+async fn env_detect_cached_is_silent_forced_emits() {
+    let e = env_with("simple");
+    let first = e.core.env_detect(true).await;
+    assert!(
+        !e.rec.of("env://item").is_empty(),
+        "détection forcée : événements attendus"
+    );
+    e.rec.clear();
+    let cached = e.core.env_detect(false).await;
+    assert_eq!(cached.items.len(), first.items.len());
+    assert!(
+        e.rec.of("env://item").is_empty(),
+        "rapport en cache : aucun env://item"
+    );
+}

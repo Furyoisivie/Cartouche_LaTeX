@@ -12,7 +12,7 @@ pub async fn project_open(_app: AppHandle, st: St<'_>, req: PathReq) -> R<Projec
     let core = st.0.clone();
     tokio::task::spawn_blocking(move || core.open_project(&req.path))
         .await
-        .map_err(|e| crate::ipc::error::IpcError::internal(e.to_string()))?
+        .map_err(|e| crate::ipc::error::IpcError::task(&e))?
 }
 
 #[tauri::command]
@@ -44,7 +44,7 @@ pub async fn project_set_root(_app: AppHandle, st: St<'_>, req: RelOptReq) -> R<
     let core = st.0.clone();
     let r = tokio::task::spawn_blocking(move || core.set_root(req.rel))
         .await
-        .map_err(|e| crate::ipc::error::IpcError::internal(e.to_string()))??;
+        .map_err(|e| crate::ipc::error::IpcError::task(&e))??;
     if let Some(p) = st.project() {
         st.0.schedule_outline(&p);
     }
@@ -56,7 +56,7 @@ pub async fn project_set_active_file(_app: AppHandle, st: St<'_>, req: RelOptReq
     let core = st.0.clone();
     tokio::task::spawn_blocking(move || core.set_active(req.rel))
         .await
-        .map_err(|e| crate::ipc::error::IpcError::internal(e.to_string()))?
+        .map_err(|e| crate::ipc::error::IpcError::task(&e))?
 }
 
 #[tauri::command]
@@ -69,7 +69,7 @@ pub async fn project_get_outline(st: St<'_>) -> R<Outline> {
     let core = st.0.clone();
     tokio::task::spawn_blocking(move || core.outline())
         .await
-        .map_err(|e| crate::ipc::error::IpcError::internal(e.to_string()))?
+        .map_err(|e| crate::ipc::error::IpcError::task(&e))?
 }
 
 #[tauri::command]

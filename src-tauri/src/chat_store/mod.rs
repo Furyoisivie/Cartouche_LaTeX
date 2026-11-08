@@ -105,9 +105,11 @@ impl ChatStore {
             updated_at_ms: now,
             turn_count: 0,
         };
-        let line = serde_json::to_string(&Line::Meta { meta: meta.clone() })
-            .map_err(|e| IpcError::internal(e.to_string()))?
-            + "\n";
+        let line = serde_json::to_string(&Line::Meta { meta: meta.clone() }).map_err(|e| {
+            IpcError::internal(format!(
+                "Enregistrement de la conversation impossible : {e}"
+            ))
+        })? + "\n";
         crate::files::atomic::write_atomic(
             &dir.join(format!("{}.jsonl", meta.id)),
             line.as_bytes(),
@@ -132,8 +134,11 @@ impl ChatStore {
         let mut buf = String::new();
         for t in turns {
             buf.push_str(
-                &serde_json::to_string(&Line::Turn { turn: t.clone() })
-                    .map_err(|e| IpcError::internal(e.to_string()))?,
+                &serde_json::to_string(&Line::Turn { turn: t.clone() }).map_err(|e| {
+                    IpcError::internal(format!(
+                        "Enregistrement de la conversation impossible : {e}"
+                    ))
+                })?,
             );
             buf.push('\n');
         }

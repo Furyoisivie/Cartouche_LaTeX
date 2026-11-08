@@ -61,7 +61,7 @@ pub fn save_file(path: &Path, values: &Map<String, Value>) -> Result<(), IpcErro
         out.insert(k.clone(), v.clone());
     }
     let text = serde_json::to_string_pretty(&Value::Object(out))
-        .map_err(|e| IpcError::internal(e.to_string()))?
+        .map_err(|e| IpcError::internal(format!("Écriture des réglages impossible : {e}")))?
         + "\n";
     if let Some(p) = path.parent() {
         std::fs::create_dir_all(p)

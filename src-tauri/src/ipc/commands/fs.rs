@@ -2,13 +2,13 @@
 //! Commandes 32 à 36 : fichiers du projet.
 
 use super::St;
-use crate::ipc::error::{IpcError, R};
+use crate::ipc::error::R;
 use crate::ipc::types::*;
 
 async fn blocking<T: Send + 'static>(f: impl FnOnce() -> R<T> + Send + 'static) -> R<T> {
     tokio::task::spawn_blocking(f)
         .await
-        .map_err(|e| IpcError::internal(e.to_string()))?
+        .map_err(|e| crate::ipc::error::IpcError::task(&e))?
 }
 
 #[tauri::command]

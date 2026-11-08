@@ -137,7 +137,7 @@ pub async fn pty_profiles(st: St<'_>) -> R<Vec<TerminalProfile>> {
     let core = st.0.clone();
     tokio::task::spawn_blocking(move || profiles(&core))
         .await
-        .map_err(|e| IpcError::internal(e.to_string()))
+        .map_err(|e| crate::ipc::error::IpcError::task(&e))
 }
 
 #[tauri::command]
@@ -193,5 +193,5 @@ pub async fn pty_foreground(st: St<'_>, req: SessionIdReq) -> R<PtyForeground> {
     let pty = st.pty.clone();
     tokio::task::spawn_blocking(move || pty.foreground(&req.session_id))
         .await
-        .map_err(|e| IpcError::internal(e.to_string()))?
+        .map_err(|e| crate::ipc::error::IpcError::task(&e))?
 }
