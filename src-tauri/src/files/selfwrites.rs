@@ -8,13 +8,20 @@ use parking_lot::Mutex;
 
 pub const WINDOW: Duration = Duration::from_secs(2);
 
+/// Écritures récentes d'un chemin : (hash, instant).
+type Recent = Vec<(Option<String>, Instant)>;
+
 #[derive(Default)]
 pub struct SelfWrites {
-    inner: Mutex<HashMap<String, Vec<(Option<String>, Instant)>>>,
+    inner: Mutex<HashMap<String, Recent>>,
 }
 
 fn key(rel: &str) -> String {
-    if cfg!(windows) { rel.to_lowercase() } else { rel.to_string() }
+    if cfg!(windows) {
+        rel.to_lowercase()
+    } else {
+        rel.to_string()
+    }
 }
 
 impl SelfWrites {
@@ -36,7 +43,9 @@ impl SelfWrites {
     pub fn is_self(&self, rel: &str, hash: Option<&str>) -> bool {
         let mut m = self.inner.lock();
         let now = Instant::now();
-        let Some(v) = m.get_mut(&key(rel)) else { return false };
+        let Some(v) = m.get_mut(&key(rel)) else {
+            return false;
+        };
         v.retain(|(_, t)| now.duration_since(*t) < WINDOW);
         v.iter().any(|(h, _)| match (h.as_deref(), hash) {
             (Some(a), Some(b)) => a == b,

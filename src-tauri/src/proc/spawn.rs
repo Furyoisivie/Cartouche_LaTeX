@@ -90,12 +90,18 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 /// Construit la commande enveloppée (Job Object ou groupe de processus).
 pub fn build_command(spec: &SpawnSpec) -> CommandWrap {
     let (program, args): (PathBuf, Vec<OsString>) = if cfg!(windows) && needs_cmd(&spec.program) {
-        let comspec = std::env::var_os("ComSpec").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("C:\\Windows\\System32\\cmd.exe"));
+        let comspec = std::env::var_os("ComSpec")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("C:\\Windows\\System32\\cmd.exe"));
         (comspec, vec![])
     } else {
         (spec.program.clone(), spec.args.clone())
     };
-    let batch_line = if cfg!(windows) && needs_cmd(&spec.program) { Some(cmd_line_for_batch(&spec.program, &spec.args)) } else { None };
+    let batch_line = if cfg!(windows) && needs_cmd(&spec.program) {
+        Some(cmd_line_for_batch(&spec.program, &spec.args))
+    } else {
+        None
+    };
     let mut cmd = CommandWrap::with_new(&program, |c| {
         c.args(&args);
         c.current_dir(&spec.cwd);
@@ -162,9 +168,15 @@ mod tests {
     #[test]
     fn windows_quoting() {
         assert_eq!(quote_windows_arg("main.tex"), "main.tex");
-        assert_eq!(quote_windows_arg("Mémoire 2026\\main.tex"), "\"Mémoire 2026\\main.tex\"");
+        assert_eq!(
+            quote_windows_arg("Mémoire 2026\\main.tex"),
+            "\"Mémoire 2026\\main.tex\""
+        );
         assert_eq!(quote_windows_arg("a\"b"), "\"a\\\"b\"");
-        assert_eq!(quote_windows_arg("C:\\dir with space\\"), "\"C:\\dir with space\\\\\"");
+        assert_eq!(
+            quote_windows_arg("C:\\dir with space\\"),
+            "\"C:\\dir with space\\\\\""
+        );
         assert_eq!(quote_windows_arg(""), "\"\"");
     }
 
@@ -173,16 +185,30 @@ mod tests {
         assert_eq!(quote_cmd_arg("a&b"), "a^&b");
         assert_eq!(quote_cmd_arg("100%"), "100^%");
         assert_eq!(quote_cmd_arg("x y"), "^\"x y^\"");
-        let line = cmd_line_for_batch(Path::new("C:\\Users\\Iker\\AppData\\Roaming\\npm\\claude.cmd"), &["--model".into(), "a b".into()]);
-        assert_eq!(line, "/d /s /c \"C:\\Users\\Iker\\AppData\\Roaming\\npm\\claude.cmd --model ^\"a b^\"\"");
+        let line = cmd_line_for_batch(
+            Path::new("C:\\Users\\Iker\\AppData\\Roaming\\npm\\claude.cmd"),
+            &["--model".into(), "a b".into()],
+        );
+        assert_eq!(
+            line,
+            "/d /s /c \"C:\\Users\\Iker\\AppData\\Roaming\\npm\\claude.cmd --model ^\"a b^\"\""
+        );
     }
 
     #[test]
     fn env_for_engines() {
         let (env, rm) = tex_env(Some(Path::new("/opt/texlive/bin")));
-        assert!(env.iter().any(|(k, v)| k == "max_print_line" && v == "1000"));
+        assert!(
+            env.iter()
+                .any(|(k, v)| k == "max_print_line" && v == "1000")
+        );
         let path = env.iter().find(|(k, _)| k == "PATH").unwrap().1.clone();
-        assert!(std::env::split_paths(&path).next().unwrap().ends_with("bin"));
+        assert!(
+            std::env::split_paths(&path)
+                .next()
+                .unwrap()
+                .ends_with("bin")
+        );
         assert_eq!(rm, vec![OsString::from("TEXMFOUTPUT")]);
     }
 
@@ -204,7 +230,11 @@ mod tests {
         assert!(t.elapsed() < std::time::Duration::from_millis(500));
         // Le groupe entier a disparu.
         tokio::time::sleep(std::time::Duration::from_millis(100)).await;
-        let alive = std::process::Command::new("sh").arg("-c").arg(format!("ps -o stat= -g {pid} | grep -v '^Z' | wc -l")).output().unwrap();
+        let alive = std::process::Command::new("sh")
+            .arg("-c")
+            .arg(format!("ps -o stat= -g {pid} | grep -v '^Z' | wc -l"))
+            .output()
+            .unwrap();
         assert_eq!(String::from_utf8_lossy(&alive.stdout).trim(), "0");
     }
 }

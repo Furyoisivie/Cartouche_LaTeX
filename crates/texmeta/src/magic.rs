@@ -58,7 +58,9 @@ pub fn parse_magic(text: &str) -> MagicComments {
     let mut m = MagicComments::default();
     for line in text.lines().take(MAGIC_LINES) {
         let t = line.trim_start_matches('\u{feff}').trim();
-        let Some(body) = t.strip_prefix('%') else { continue };
+        let Some(body) = t.strip_prefix('%') else {
+            continue;
+        };
         let body = body.trim_start_matches('%').trim_start();
         // `%!LW recipe=...` (LaTeX Workshop)
         if let Some(rest) = strip_ci(body, "!LW") {
@@ -84,8 +86,12 @@ pub fn parse_magic(text: &str) -> MagicComments {
             }
             continue;
         }
-        let Some(rest) = strip_ci(body, "!TeX") else { continue };
-        let Some((key, value)) = key_value(rest) else { continue };
+        let Some(rest) = strip_ci(body, "!TeX") else {
+            continue;
+        };
+        let Some((key, value)) = key_value(rest) else {
+            continue;
+        };
         match key.to_ascii_lowercase().as_str() {
             "root" => m.root = Some(value.trim_matches('"').to_string()),
             "program" | "ts-program" => {
@@ -97,10 +103,10 @@ pub fn parse_magic(text: &str) -> MagicComments {
             }
             "spellcheck" => m.spellcheck = Some(value.to_string()),
             "encoding" => m.encoding = Some(value.to_string()),
-            "options" | "ts-options" => {
-                if value.contains("shell-escape") || value.contains("enable-write18") {
-                    m.wants_shell_escape = true;
-                }
+            "options" | "ts-options"
+                if (value.contains("shell-escape") || value.contains("enable-write18")) =>
+            {
+                m.wants_shell_escape = true;
             }
             _ => {}
         }
@@ -109,7 +115,10 @@ pub fn parse_magic(text: &str) -> MagicComments {
 }
 
 fn strip_ci<'a>(s: &'a str, prefix: &str) -> Option<&'a str> {
-    if s.len() >= prefix.len() && s.is_char_boundary(prefix.len()) && s[..prefix.len()].eq_ignore_ascii_case(prefix) {
+    if s.len() >= prefix.len()
+        && s.is_char_boundary(prefix.len())
+        && s[..prefix.len()].eq_ignore_ascii_case(prefix)
+    {
         Some(&s[prefix.len()..])
     } else {
         None
@@ -136,7 +145,9 @@ mod tests {
 
     #[test]
     fn variants() {
-        let m = parse_magic("% !TeX root = ../rapport.tex\n%!TEX program=XeLaTeX\n% !TeX spellcheck = fr_FR\n");
+        let m = parse_magic(
+            "% !TeX root = ../rapport.tex\n%!TEX program=XeLaTeX\n% !TeX spellcheck = fr_FR\n",
+        );
         assert_eq!(m.root.as_deref(), Some("../rapport.tex"));
         assert_eq!(m.program, Some(TexProgram::Xelatex));
         assert_eq!(m.program_raw.as_deref(), Some("XeLaTeX"));
@@ -145,7 +156,9 @@ mod tests {
 
     #[test]
     fn ts_program_bib_lw() {
-        let m = parse_magic("%!TeX TS-program = lualatex\n% !BIB program = biber\n%!LW recipe=latexmk (xelatex)\n% !TeX encoding = latin1\n");
+        let m = parse_magic(
+            "%!TeX TS-program = lualatex\n% !BIB program = biber\n%!LW recipe=latexmk (xelatex)\n% !TeX encoding = latin1\n",
+        );
         assert_eq!(m.program, Some(TexProgram::Lualatex));
         assert_eq!(m.bib_program, Some(BibProgram::Biber));
         assert_eq!(m.lw_recipe.as_deref(), Some("latexmk (xelatex)"));

@@ -96,24 +96,49 @@ pub struct PtyService {
 
 impl PtyService {
     pub fn new(emitter: Emitter) -> Arc<Self> {
-        Arc::new(Self { emitter, sessions: Mutex::new(HashMap::new()), counter: Mutex::new(0), cache: Default::default() })
+        Arc::new(Self {
+            emitter,
+            sessions: Mutex::new(HashMap::new()),
+            counter: Mutex::new(0),
+            cache: Default::default(),
+        })
     }
 
     pub fn count(&self) -> u32 {
-        self.sessions.lock().values().filter(|s| s.alive.load(std::sync::atomic::Ordering::SeqCst)).count() as u32
+        self.sessions
+            .lock()
+            .values()
+            .filter(|s| s.alive.load(std::sync::atomic::Ordering::SeqCst))
+            .count() as u32
     }
 
-    pub fn spawn(self: &Arc<Self>, p: SpawnParams, output: Arc<dyn PtyOutput>) -> Result<PtySession, IpcError> {
+    pub fn spawn(
+        self: &Arc<Self>,
+        p: SpawnParams,
+        output: Arc<dyn PtyOutput>,
+    ) -> Result<PtySession, IpcError> {
         if p.cols == 0 || p.rows == 0 {
             return Err(IpcError::invalid("Taille de terminal invalide."));
         }
         let sys = native_pty_system();
         let pair = sys
-            .openpty(PtySize { rows: p.rows, cols: p.cols, pixel_width: 0, pixel_height: 0 })
-            .map_err(|e| IpcError::new(ErrorCode::SpawnFailed, format!("Création du terminal impossible : {e}")))?;
+            .openpty(PtySize {
+                rows: p.rows,
+                cols: p.cols,
+                pixel_width: 0,
+                pixel_height: 0,
+            })
+            .map_err(|e| {
+                IpcError::new(
+                    ErrorCode::SpawnFailed,
+                    format!("Création du terminal impossible : {e}"),
+                )
+            })?;
         // `.cmd`/`.bat` : lancés via `cmd.exe /d /c` (TRM-04).
         let mut cmd = if cfg!(windows) && crate::proc::resolve::needs_cmd(&p.exe) {
-            let mut c = CommandBuilder::new(std::env::var_os("ComSpec").unwrap_or_else(|| "cmd.exe".into()));
+            let mut c = CommandBuilder::new(
+                std::env::var_os("ComSpec").unwrap_or_else(|| "cmd.exe".into()),
+            );
             c.arg("/d");
             c.arg("/c");
             c.arg(&p.exe);
@@ -130,12 +155,23 @@ impl PtyService {
         for (k, v) in &p.env {
             cmd.env(k, v);
         }
-        let child = pair.slave.spawn_command(cmd).map_err(|e| IpcError::new(ErrorCode::SpawnFailed, format!("Lancement de {} impossible : {e}", p.exe.display())))?;
+        let child = pair.slave.spawn_command(cmd).map_err(|e| {
+            IpcError::new(
+                ErrorCode::SpawnFailed,
+                format!("Lancement de {} impossible : {e}", p.exe.display()),
+            )
+        })?;
         drop(pair.slave);
         let pid = child.process_id().unwrap_or(0);
         let killer = child.clone_killer();
-        let reader = pair.master.try_clone_reader().map_err(|e| IpcError::new(ErrorCode::SpawnFailed, e.to_string()))?;
-        let writer = pair.master.take_writer().map_err(|e| IpcError::new(ErrorCode::SpawnFailed, e.to_string()))?;
+        let reader = pair
+            .master
+            .try_clone_reader()
+            .map_err(|e| IpcError::new(ErrorCode::SpawnFailed, e.to_string()))?;
+        let writer = pair
+            .master
+            .take_writer()
+            .map_err(|e| IpcError::new(ErrorCode::SpawnFailed, e.to_string()))?;
         #[cfg(windows)]
         attach_to_job(pid);
         let n = {
@@ -167,7 +203,12 @@ impl PtyService {
         Ok(info)
     }
 
-    fn start_reader(self: &Arc<Self>, s: Arc<Session>, mut reader: Box<dyn Read + Send>, mut child: Box<dyn portable_pty::Child + Send + Sync>) {
+    fn start_reader(
+        self: &Arc<Self>,
+        s: Arc<Session>,
+        mut reader: Box<dyn Read + Send>,
+        mut child: Box<dyn portable_pty::Child + Send + Sync>,
+    ) {
         let (tx, rx) = std::sync::mpsc::channel::<Vec<u8>>();
         // Lecture bloquante.
         std::thread::Builder::new()
@@ -244,20 +285,32 @@ impl PtyService {
                 s.alive.store(false, std::sync::atomic::Ordering::SeqCst);
                 if let Some(svc) = me.upgrade() {
                     svc.sessions.lock().remove(&s.info.session_id);
-                    svc.emitter.emit(events::PTY_EXIT, &PtyExitEvent { session_id: s.info.session_id.clone(), exit_code: code });
+                    svc.emitter.emit(
+                        events::PTY_EXIT,
+                        &PtyExitEvent {
+                            session_id: s.info.session_id.clone(),
+                            exit_code: code,
+                        },
+                    );
                 }
             })
             .ok();
     }
 
     fn get(&self, id: &str) -> Result<Arc<Session>, IpcError> {
-        self.sessions.lock().get(id).cloned().ok_or_else(|| IpcError::not_found("Session de terminal"))
+        self.sessions
+            .lock()
+            .get(id)
+            .cloned()
+            .ok_or_else(|| IpcError::not_found("Session de terminal"))
     }
 
     pub fn write(&self, id: &str, data: &str) -> Result<(), IpcError> {
         let s = self.get(id)?;
         let mut w = s.writer.lock();
-        w.write_all(data.as_bytes()).and_then(|_| w.flush()).map_err(|e| IpcError::io(&e, "Écriture dans le terminal impossible"))
+        w.write_all(data.as_bytes())
+            .and_then(|_| w.flush())
+            .map_err(|e| IpcError::io(&e, "Écriture dans le terminal impossible"))
     }
 
     pub fn resize(&self, id: &str, cols: u16, rows: u16) -> Result<(), IpcError> {
@@ -265,7 +318,15 @@ impl PtyService {
             return Err(IpcError::invalid("Taille de terminal invalide."));
         }
         let s = self.get(id)?;
-        s.master.lock().resize(PtySize { rows, cols, pixel_width: 0, pixel_height: 0 }).map_err(|e| IpcError::internal(e.to_string()))
+        s.master
+            .lock()
+            .resize(PtySize {
+                rows,
+                cols,
+                pixel_width: 0,
+                pixel_height: 0,
+            })
+            .map_err(|e| IpcError::internal(e.to_string()))
     }
 
     pub fn kill(&self, id: &str) -> Result<(), IpcError> {
@@ -284,19 +345,35 @@ impl PtyService {
     }
 
     pub fn list(&self) -> Vec<PtySession> {
-        let mut v: Vec<PtySession> = self.sessions.lock().values().filter(|s| s.alive.load(std::sync::atomic::Ordering::SeqCst)).map(|s| s.info.clone()).collect();
+        let mut v: Vec<PtySession> = self
+            .sessions
+            .lock()
+            .values()
+            .filter(|s| s.alive.load(std::sync::atomic::Ordering::SeqCst))
+            .map(|s| s.info.clone())
+            .collect();
         v.sort_by_key(|s| s.started_at_ms);
         v
     }
 
     /// Remplace la destination et renvoie le tampon circulaire (texte UTF-8).
-    pub fn attach(&self, id: &str, output: Arc<dyn PtyOutput>) -> Result<PtyAttachResult, IpcError> {
+    pub fn attach(
+        &self,
+        id: &str,
+        output: Arc<dyn PtyOutput>,
+    ) -> Result<PtyAttachResult, IpcError> {
         let s = self.get(id)?;
         let backlog: Vec<u8> = s.backlog.lock().iter().copied().collect();
         *s.output.lock() = Some(output);
         // Le début du tampon peut couper un caractère : on saute les octets de continuation.
-        let start = backlog.iter().position(|b| (b & 0xC0) != 0x80).unwrap_or(backlog.len());
-        Ok(PtyAttachResult { session: s.info.clone(), backlog: String::from_utf8_lossy(&backlog[start..]).into_owned() })
+        let start = backlog
+            .iter()
+            .position(|b| (b & 0xC0) != 0x80)
+            .unwrap_or(backlog.len());
+        Ok(PtyAttachResult {
+            session: s.info.clone(),
+            backlog: String::from_utf8_lossy(&backlog[start..]).into_owned(),
+        })
     }
 
     pub fn foreground(&self, id: &str) -> Result<PtyForeground, IpcError> {
@@ -313,7 +390,10 @@ fn kill_tree(pid: u32) {
     #[cfg(windows)]
     {
         // Le Job Object de la session est fermé ; repli : taskkill /T.
-        let _ = std::process::Command::new("taskkill").args(["/PID", &pid.to_string(), "/T", "/F"]).creation_flags_no_window().status();
+        let _ = std::process::Command::new("taskkill")
+            .args(["/PID", &pid.to_string(), "/T", "/F"])
+            .creation_flags_no_window()
+            .status();
     }
     #[cfg(unix)]
     {
@@ -359,7 +439,12 @@ fn attach_to_job(pid: u32) {
             Ok(h) => {
                 let mut info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
                 info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-                let _ = SetInformationJobObject(h, JobObjectExtendedLimitInformation, &info as *const _ as *const _, std::mem::size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32);
+                let _ = SetInformationJobObject(
+                    h,
+                    JobObjectExtendedLimitInformation,
+                    &info as *const _ as *const _,
+                    std::mem::size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
+                );
                 h.0 as usize
             }
             Err(_) => 0,
@@ -407,7 +492,9 @@ mod tests {
             exe: "/bin/sh".into(),
             args: vec!["-c".into(), script.into()],
             cwd: std::env::temp_dir(),
-            env: [("CARTOUCHE_PROJECT".to_string(), "/p".to_string())].into_iter().collect(),
+            env: [("CARTOUCHE_PROJECT".to_string(), "/p".to_string())]
+                .into_iter()
+                .collect(),
             cols: 80,
             rows: 24,
         }
@@ -430,14 +517,28 @@ mod tests {
         let rec = crate::ipc::events::RecordingSink::new();
         let svc = PtyService::new(Emitter(rec.clone()));
         let out = Arc::new(Collect(Mutex::new(vec![]), Mutex::new(0)));
-        let s = svc.spawn(params("printf 'é€ %s %s' \"$TERM\" \"$CARTOUCHE_PROJECT\"; read x; echo \"lu=$x\""), out.clone()).unwrap();
+        let s = svc
+            .spawn(
+                params(
+                    "printf 'é€ %s %s' \"$TERM\" \"$CARTOUCHE_PROJECT\"; read x; echo \"lu=$x\"",
+                ),
+                out.clone(),
+            )
+            .unwrap();
         assert!(s.pid > 0);
-        assert!(wait_until(|| String::from_utf8_lossy(&out.0.lock()).contains("é€ xterm-256color /p")));
+        assert!(wait_until(
+            || String::from_utf8_lossy(&out.0.lock()).contains("é€ xterm-256color /p")
+        ));
         svc.write(&s.session_id, "bonjour\r").unwrap();
-        assert!(wait_until(|| String::from_utf8_lossy(&out.0.lock()).contains("lu=bonjour")));
+        assert!(wait_until(
+            || String::from_utf8_lossy(&out.0.lock()).contains("lu=bonjour")
+        ));
         assert!(wait_until(|| !rec.of(events::PTY_EXIT).is_empty()));
         assert_eq!(rec.of(events::PTY_EXIT)[0]["exitCode"], 0);
-        assert_eq!(svc.write(&s.session_id, "x").unwrap_err().code, ErrorCode::NotFound);
+        assert_eq!(
+            svc.write(&s.session_id, "x").unwrap_err().code,
+            ErrorCode::NotFound
+        );
     }
 
     #[cfg(unix)]
@@ -447,15 +548,30 @@ mod tests {
         let svc = PtyService::new(Emitter(rec.clone()));
         let out = Arc::new(Collect(Mutex::new(vec![]), Mutex::new(0)));
         // 10 Mio de sortie, puis attente.
-        let s = svc.spawn(params("head -c 10485760 /dev/zero | tr '\\0' 'a'; echo FIN; sleep 30"), out.clone()).unwrap();
+        let s = svc
+            .spawn(
+                params("head -c 10485760 /dev/zero | tr '\\0' 'a'; echo FIN; sleep 30"),
+                out.clone(),
+            )
+            .unwrap();
         let t = Instant::now();
-        assert!(wait_until(|| out.0.lock().ends_with(b"FIN\r\n")), "sortie incomplète : {} octets", out.0.lock().len());
+        assert!(
+            wait_until(|| out.0.lock().ends_with(b"FIN\r\n")),
+            "sortie incomplète : {} octets",
+            out.0.lock().len()
+        );
         let el = t.elapsed();
         assert!(el < Duration::from_secs(3), "10 Mio en {el:?}");
         let sends = *out.1.lock();
-        assert!(sends < 2000, "{sends} envois : la coalescence ne fonctionne pas");
+        assert!(
+            sends < 2000,
+            "{sends} envois : la coalescence ne fonctionne pas"
+        );
         svc.resize(&s.session_id, 120, 40).unwrap();
-        assert_eq!(svc.resize(&s.session_id, 0, 40).unwrap_err().code, ErrorCode::InvalidArgument);
+        assert_eq!(
+            svc.resize(&s.session_id, 0, 40).unwrap_err().code,
+            ErrorCode::InvalidArgument
+        );
         let out2 = Arc::new(Collect(Mutex::new(vec![]), Mutex::new(0)));
         let a = svc.attach(&s.session_id, out2).unwrap();
         assert!(a.backlog.len() <= BACKLOG && a.backlog.ends_with("FIN\r\n"));

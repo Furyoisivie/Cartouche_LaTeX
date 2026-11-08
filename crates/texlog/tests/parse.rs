@@ -40,7 +40,9 @@ fn load_cases() -> Vec<Case> {
     for entry in fs::read_dir(fixtures_dir()).unwrap() {
         let p = entry.unwrap().path();
         let fname = p.file_name().unwrap().to_string_lossy().to_string();
-        let Some(stem) = fname.strip_suffix(".expected.json") else { continue };
+        let Some(stem) = fname.strip_suffix(".expected.json") else {
+            continue;
+        };
         let expected: Value = serde_json::from_str(&fs::read_to_string(&p).unwrap()).unwrap();
         let input = ["log", "blg", "ilg", "txt"]
             .iter()
@@ -48,7 +50,11 @@ fn load_cases() -> Vec<Case> {
             .find(|p| p.exists())
             .unwrap_or_else(|| panic!("entrée manquante pour {stem}"));
         let bytes = fs::read(input).unwrap();
-        out.push(Case { name: stem.to_string(), text: String::from_utf8_lossy(&bytes).into_owned(), expected });
+        out.push(Case {
+            name: stem.to_string(),
+            text: String::from_utf8_lossy(&bytes).into_owned(),
+            expected,
+        });
     }
     out.sort_by(|a, b| a.name.cmp(&b.name));
     out
@@ -74,39 +80,67 @@ fn check_case(c: &Case) -> Result<(), String> {
             c.name,
             parsed.entries.len(),
             exp_entries.len(),
-            parsed.entries.iter().map(|e| (e.severity, e.code, e.file.clone(), e.line, e.message.clone())).collect::<Vec<_>>()
+            parsed
+                .entries
+                .iter()
+                .map(|e| (
+                    e.severity,
+                    e.code,
+                    e.file.clone(),
+                    e.line,
+                    e.message.clone()
+                ))
+                .collect::<Vec<_>>()
         ));
     }
     for (i, (got, exp)) in parsed.entries.iter().zip(exp_entries).enumerate() {
         let g = ser(got);
         for key in ["severity", "code", "file", "line"] {
             if g[key] != exp[key] {
-                return Err(format!("{} entrée {i} : {key} = {} attendu {}\n{got:#?}", c.name, g[key], exp[key]));
+                return Err(format!(
+                    "{} entrée {i} : {key} = {} attendu {}\n{got:#?}",
+                    c.name, g[key], exp[key]
+                ));
             }
         }
         for key in ["command", "package", "endLine", "source"] {
             if let Some(v) = exp.get(key)
                 && &g[key] != v
             {
-                return Err(format!("{} entrée {i} : {key} = {} attendu {v}", c.name, g[key]));
+                return Err(format!(
+                    "{} entrée {i} : {key} = {} attendu {v}",
+                    c.name, g[key]
+                ));
             }
         }
         if let Some(sub) = exp.get("messageContains").and_then(|v| v.as_str())
             && !got.message.contains(sub)
         {
-            return Err(format!("{} entrée {i} : message {:?} sans {sub:?}", c.name, got.message));
+            return Err(format!(
+                "{} entrée {i} : message {:?} sans {sub:?}",
+                c.name, got.message
+            ));
         }
         if let Some(sub) = exp.get("detailContains").and_then(|v| v.as_str())
             && !got.detail.as_deref().unwrap_or("").contains(sub)
         {
-            return Err(format!("{} entrée {i} : détail {:?} sans {sub:?}", c.name, got.detail));
+            return Err(format!(
+                "{} entrée {i} : détail {:?} sans {sub:?}",
+                c.name, got.detail
+            ));
         }
         if got.raw.is_empty() || got.log_line == 0 {
             return Err(format!("{} entrée {i} : raw ou logLine vide", c.name));
         }
     }
     let p = ser(&parsed);
-    for key in ["outputFile", "pages", "rerunNeeded", "fatal", "missingFiles"] {
+    for key in [
+        "outputFile",
+        "pages",
+        "rerunNeeded",
+        "fatal",
+        "missingFiles",
+    ] {
         if let Some(v) = c.expected.get(key)
             && &p[key] != v
         {
@@ -114,10 +148,20 @@ fn check_case(c: &Case) -> Result<(), String> {
         }
     }
     if let Some(list) = c.expected.get("miktexInstalls").and_then(|v| v.as_array()) {
-        let got: Vec<String> = c.text.lines().filter_map(miktex_installing_package).collect();
-        let exp: Vec<String> = list.iter().map(|v| v.as_str().unwrap().to_string()).collect();
+        let got: Vec<String> = c
+            .text
+            .lines()
+            .filter_map(miktex_installing_package)
+            .collect();
+        let exp: Vec<String> = list
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect();
         if got != exp {
-            return Err(format!("{} : installations MiKTeX {got:?} attendu {exp:?}", c.name));
+            return Err(format!(
+                "{} : installations MiKTeX {got:?} attendu {exp:?}",
+                c.name
+            ));
         }
     }
     Ok(())
@@ -126,10 +170,18 @@ fn check_case(c: &Case) -> Result<(), String> {
 #[test]
 fn fixtures_match_expected() {
     let cases = load_cases();
-    assert!(cases.len() >= 30, "au moins 30 fixtures attendues, {} trouvées", cases.len());
+    assert!(
+        cases.len() >= 30,
+        "au moins 30 fixtures attendues, {} trouvées",
+        cases.len()
+    );
     let failures: Vec<String> = cases.iter().filter_map(|c| check_case(c).err()).collect();
     if !failures.is_empty() {
-        panic!("{} cas en échec :\n\n{}", failures.len(), failures.join("\n\n"));
+        panic!(
+            "{} cas en échec :\n\n{}",
+            failures.len(),
+            failures.join("\n\n")
+        );
     }
 }
 
@@ -143,7 +195,11 @@ impl Rng {
         self.0.wrapping_mul(0x2545_F491_4F6C_DD1D)
     }
     fn below(&mut self, n: usize) -> usize {
-        if n == 0 { 0 } else { (self.next() % n as u64) as usize }
+        if n == 0 {
+            0
+        } else {
+            (self.next() % n as u64) as usize
+        }
     }
 }
 
@@ -151,8 +207,33 @@ impl Rng {
 fn fuzz_never_panics() {
     let cases = load_cases();
     let mut rng = Rng(0x00C0_FFEE_1234_5678);
-    let noise: &[&str] = &["(", ")", "! ", "l.", "\n", ":", "./a.tex:", "(./", "\"", "Package x Warning: ", "(x)  ", "Overfull \\hbox (", "é", "\r\n", "{", "}", "\\"];
-    let kinds = [LogKind::Tex, LogKind::LatexmkOutput, LogKind::BibtexBlg, LogKind::BiberBlg, LogKind::MakeindexIlg, LogKind::TectonicOutput];
+    let noise: &[&str] = &[
+        "(",
+        ")",
+        "! ",
+        "l.",
+        "\n",
+        ":",
+        "./a.tex:",
+        "(./",
+        "\"",
+        "Package x Warning: ",
+        "(x)  ",
+        "Overfull \\hbox (",
+        "é",
+        "\r\n",
+        "{",
+        "}",
+        "\\",
+    ];
+    let kinds = [
+        LogKind::Tex,
+        LogKind::LatexmkOutput,
+        LogKind::BibtexBlg,
+        LogKind::BiberBlg,
+        LogKind::MakeindexIlg,
+        LogKind::TectonicOutput,
+    ];
     for iter in 0..10_000 {
         let base = &cases[rng.below(cases.len())].text;
         let mut s: Vec<char> = base.chars().collect();
@@ -184,7 +265,10 @@ fn fuzz_never_panics() {
             }
         }
         let text: String = s.into_iter().collect();
-        let ctx = LogContext { kind: kinds[iter % kinds.len()], max_print_line: if iter % 2 == 0 { Some(1000) } else { None } };
+        let ctx = LogContext {
+            kind: kinds[iter % kinds.len()],
+            max_print_line: if iter % 2 == 0 { Some(1000) } else { None },
+        };
         // `parse_log` capture les paniques ; on vérifie ici l'absence de panique dans le code interne.
         let r = std::panic::catch_unwind(|| texlog::rules::parse_tex(&text, &ctx));
         assert!(r.is_ok(), "panique sur l'itération {iter}");

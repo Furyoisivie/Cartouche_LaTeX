@@ -19,3 +19,7 @@ pub mod state;
 pub mod synctex_svc;
 pub mod sys;
 pub mod tex_detect;
+
+pub mod app;
+
+pub use app::run;

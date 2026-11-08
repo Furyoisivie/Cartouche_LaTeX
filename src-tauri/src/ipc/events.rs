@@ -93,7 +93,12 @@ impl RecordingSink {
         Arc::new(Self::default())
     }
     pub fn of(&self, name: &str) -> Vec<serde_json::Value> {
-        self.events.lock().iter().filter(|(n, _)| *n == name).map(|(_, v)| v.clone()).collect()
+        self.events
+            .lock()
+            .iter()
+            .filter(|(n, _)| *n == name)
+            .map(|(_, v)| v.clone())
+            .collect()
     }
     pub fn clear(&self) {
         self.events.lock().clear();
@@ -126,7 +131,10 @@ pub struct Throttle {
 
 impl Throttle {
     pub fn per_second(per_sec: u32) -> Self {
-        Self { min_interval: std::time::Duration::from_millis(1000 / per_sec.max(1) as u64), last: Mutex::new(Default::default()) }
+        Self {
+            min_interval: std::time::Duration::from_millis(1000 / per_sec.max(1) as u64),
+            last: Mutex::new(Default::default()),
+        }
     }
     /// Vrai si l'émission est autorisée maintenant pour `key`.
     pub fn allow(&self, key: &str) -> bool {

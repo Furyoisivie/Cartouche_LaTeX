@@ -6,7 +6,8 @@ use std::path::PathBuf;
 
 use crate::ipc::types::*;
 
-pub const PERL_MISSING: &str = "Perl introuvable : latexmk ne peut pas s'exécuter. Recette directe utilisée.";
+pub const PERL_MISSING: &str =
+    "Perl introuvable : latexmk ne peut pas s'exécuter. Recette directe utilisée.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Family {
@@ -25,11 +26,17 @@ pub fn family(r: RecipeId) -> Option<Family> {
 }
 
 pub fn is_latexmk(r: RecipeId) -> bool {
-    matches!(r, RecipeId::LatexmkPdf | RecipeId::LatexmkXe | RecipeId::LatexmkLua)
+    matches!(
+        r,
+        RecipeId::LatexmkPdf | RecipeId::LatexmkXe | RecipeId::LatexmkLua
+    )
 }
 
 pub fn is_direct(r: RecipeId) -> bool {
-    matches!(r, RecipeId::DirectPdf | RecipeId::DirectXe | RecipeId::DirectLua)
+    matches!(
+        r,
+        RecipeId::DirectPdf | RecipeId::DirectXe | RecipeId::DirectLua
+    )
 }
 
 pub fn engine_tool(f: Family) -> TexTool {
@@ -125,16 +132,26 @@ impl Cmd {
         crate::proc::spawn::preview(&self.program, &self.args)
     }
     pub fn args_str(&self) -> Vec<String> {
-        self.args.iter().map(|a| a.to_string_lossy().into_owned()).collect()
+        self.args
+            .iter()
+            .map(|a| a.to_string_lossy().into_owned())
+            .collect()
     }
 }
 
 fn tool_path(tex: &TexDistribution, t: TexTool) -> PathBuf {
-    tex.tools.get(&t).map(PathBuf::from).unwrap_or_else(|| PathBuf::from(t.exe_name()))
+    tex.tools
+        .get(&t)
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(t.exe_name()))
 }
 
 fn shell_flag(p: &CmdParams<'_>) -> &'static str {
-    if p.trusted && p.shell_escape { "-shell-escape" } else { "-no-shell-escape" }
+    if p.trusted && p.shell_escape {
+        "-shell-escape"
+    } else {
+        "-no-shell-escape"
+    }
 }
 
 /// Commande de l'outil principal d'une recette (latexmk, Tectonic, ou une passe directe).
@@ -160,10 +177,23 @@ pub fn main_command(p: &CmdParams<'_>) -> Cmd {
         args.push(shell_flag(p).into());
         args.extend(p.extra_args.iter().map(OsString::from));
         args.push(p.root_file.into());
-        return Cmd { program: tool_path(p.tex, TexTool::Latexmk), args };
+        return Cmd {
+            program: tool_path(p.tex, TexTool::Latexmk),
+            args,
+        };
     }
     if r == RecipeId::Tectonic {
-        args.extend(["-X", "compile", "--synctex", "--keep-logs", "--keep-intermediates", "--outdir"].map(OsString::from));
+        args.extend(
+            [
+                "-X",
+                "compile",
+                "--synctex",
+                "--keep-logs",
+                "--keep-intermediates",
+                "--outdir",
+            ]
+            .map(OsString::from),
+        );
         args.push(p.out_dir.into());
         if !p.trusted {
             args.push("--untrusted".into());
@@ -173,7 +203,10 @@ pub fn main_command(p: &CmdParams<'_>) -> Cmd {
         }
         args.extend(p.extra_args.iter().map(OsString::from));
         args.push(p.root_file.into());
-        return Cmd { program: tool_path(p.tex, TexTool::Tectonic), args };
+        return Cmd {
+            program: tool_path(p.tex, TexTool::Tectonic),
+            args,
+        };
     }
     let f = family(r).unwrap();
     args.push("-synctex=1".into());
@@ -186,7 +219,10 @@ pub fn main_command(p: &CmdParams<'_>) -> Cmd {
     }
     args.extend(p.extra_args.iter().map(OsString::from));
     args.push(p.root_file.into());
-    Cmd { program: tool_path(p.tex, engine_tool(f)), args }
+    Cmd {
+        program: tool_path(p.tex, engine_tool(f)),
+        args,
+    }
 }
 
 /// `latexmk -c -outdir=<outDir> <racine>` (nettoyage, CMP-03).
@@ -196,22 +232,34 @@ pub fn latexmk_clean(p: &CmdParams<'_>) -> Cmd {
         args.push("-norc".into());
     }
     args.push(p.root_file.into());
-    Cmd { program: tool_path(p.tex, TexTool::Latexmk), args }
+    Cmd {
+        program: tool_path(p.tex, TexTool::Latexmk),
+        args,
+    }
 }
 
 /// Biber ou BibTeX sur `<outDir>/<racine>` (F8).
 pub fn bib_command(tex: &TexDistribution, biber: bool, out_dir: &str, stem: &str) -> Cmd {
     let target = format!("{}/{}", out_dir.trim_end_matches(['/', '\\']), stem);
     if biber {
-        Cmd { program: tool_path(tex, TexTool::Biber), args: vec![target.into()] }
+        Cmd {
+            program: tool_path(tex, TexTool::Biber),
+            args: vec![target.into()],
+        }
     } else {
-        Cmd { program: tool_path(tex, TexTool::Bibtex), args: vec![target.into()] }
+        Cmd {
+            program: tool_path(tex, TexTool::Bibtex),
+            args: vec![target.into()],
+        }
     }
 }
 
 pub fn makeindex_command(tex: &TexDistribution, out_dir: &str, stem: &str) -> Cmd {
     let base = format!("{}/{}", out_dir.trim_end_matches(['/', '\\']), stem);
-    Cmd { program: tool_path(tex, TexTool::Makeindex), args: vec![format!("{base}.idx").into()] }
+    Cmd {
+        program: tool_path(tex, TexTool::Makeindex),
+        args: vec![format!("{base}.idx").into()],
+    }
 }
 
 /// Table des recettes avec disponibilité.
@@ -239,14 +287,25 @@ pub fn list(tex: &TexDistribution, out_dir: &str) -> Vec<Recipe> {
                 preview.push(' ');
                 preview.push_str(&crate::proc::spawn::quote_windows_arg(&a));
             }
-            Recipe { id: r, label: label(r).into(), engine: engine_kind(r), available: reason.is_none(), unavailable_reason: reason, command_preview: preview }
+            Recipe {
+                id: r,
+                label: label(r).into(),
+                engine: engine_kind(r),
+                available: reason.is_none(),
+                unavailable_reason: reason,
+                command_preview: preview,
+            }
         })
         .collect()
 }
 
 /// Recette effective : magique, puis réglage, avec replis (3.6, PRJ-03).
 /// Renvoie (recette, issue d'un commentaire magique).
-pub fn choose(setting: RecipeId, magic: Option<texmeta::TexProgram>, tex: &TexDistribution) -> (RecipeId, bool) {
+pub fn choose(
+    setting: RecipeId,
+    magic: Option<texmeta::TexProgram>,
+    tex: &TexDistribution,
+) -> (RecipeId, bool) {
     let ok = |r: RecipeId| unavailable_reason(r, tex).is_none();
     let fallback = |r: RecipeId| -> RecipeId {
         if ok(r) {
@@ -293,14 +352,44 @@ mod tests {
 
     fn texlive(perl: bool) -> TexDistribution {
         let mut tools = BTreeMap::new();
-        for t in [TexTool::Latexmk, TexTool::Pdflatex, TexTool::Xelatex, TexTool::Lualatex, TexTool::Biber, TexTool::Bibtex] {
-            tools.insert(t, format!("C:\\texlive\\2026\\bin\\windows\\{}.exe", t.exe_name()));
+        for t in [
+            TexTool::Latexmk,
+            TexTool::Pdflatex,
+            TexTool::Xelatex,
+            TexTool::Lualatex,
+            TexTool::Biber,
+            TexTool::Bibtex,
+        ] {
+            tools.insert(
+                t,
+                format!("C:\\texlive\\2026\\bin\\windows\\{}.exe", t.exe_name()),
+            );
         }
-        TexDistribution { kind: TexDistributionKind::Texlive, tools, perl_usable: perl, ..TexDistribution::none() }
+        TexDistribution {
+            kind: TexDistributionKind::Texlive,
+            tools,
+            perl_usable: perl,
+            ..TexDistribution::none()
+        }
     }
 
-    fn params<'a>(r: RecipeId, tex: &'a TexDistribution, trusted: bool, se: bool, extra: &'a [String]) -> CmdParams<'a> {
-        CmdParams { recipe: r, tex, root_file: "Mémoire 2026.tex", out_dir: ".build", trusted, shell_escape: se, extra_args: extra, miktex_enable_installer: false }
+    fn params<'a>(
+        r: RecipeId,
+        tex: &'a TexDistribution,
+        trusted: bool,
+        se: bool,
+        extra: &'a [String],
+    ) -> CmdParams<'a> {
+        CmdParams {
+            recipe: r,
+            tex,
+            root_file: "Mémoire 2026.tex",
+            out_dir: ".build",
+            trusted,
+            shell_escape: se,
+            extra_args: extra,
+            miktex_enable_installer: false,
+        }
     }
 
     #[test]
@@ -308,10 +397,34 @@ mod tests {
         let tex = texlive(true);
         let extra = vec!["-silent".to_string()];
         let c = main_command(&params(RecipeId::LatexmkPdf, &tex, true, false, &extra));
-        assert_eq!(c.args_str(), vec!["-pdf", "-synctex=1", "-interaction=nonstopmode", "-file-line-error", "-outdir=.build", "-no-shell-escape", "-silent", "Mémoire 2026.tex"]);
+        assert_eq!(
+            c.args_str(),
+            vec![
+                "-pdf",
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-file-line-error",
+                "-outdir=.build",
+                "-no-shell-escape",
+                "-silent",
+                "Mémoire 2026.tex"
+            ]
+        );
         assert!(c.program.to_string_lossy().ends_with("latexmk.exe"));
         let c = main_command(&params(RecipeId::LatexmkXe, &tex, false, true, &[]));
-        assert_eq!(c.args_str(), vec!["-xelatex", "-synctex=1", "-interaction=nonstopmode", "-file-line-error", "-outdir=.build", "-norc", "-no-shell-escape", "Mémoire 2026.tex"]);
+        assert_eq!(
+            c.args_str(),
+            vec![
+                "-xelatex",
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-file-line-error",
+                "-outdir=.build",
+                "-norc",
+                "-no-shell-escape",
+                "Mémoire 2026.tex"
+            ]
+        );
         let c = main_command(&params(RecipeId::LatexmkLua, &tex, true, true, &[]));
         assert!(c.args_str().contains(&"-shell-escape".to_string()));
         // Aperçu : l'argument avec espace est entre guillemets (proc gère l'échappement).
@@ -323,15 +436,41 @@ mod tests {
         let mut tex = texlive(true);
         tex.tools.insert(TexTool::Tectonic, "/t/tectonic".into());
         let c = main_command(&params(RecipeId::Tectonic, &tex, false, true, &[]));
-        assert_eq!(c.args_str(), vec!["-X", "compile", "--synctex", "--keep-logs", "--keep-intermediates", "--outdir", ".build", "--untrusted", "Mémoire 2026.tex"]);
+        assert_eq!(
+            c.args_str(),
+            vec![
+                "-X",
+                "compile",
+                "--synctex",
+                "--keep-logs",
+                "--keep-intermediates",
+                "--outdir",
+                ".build",
+                "--untrusted",
+                "Mémoire 2026.tex"
+            ]
+        );
         let c = main_command(&params(RecipeId::Tectonic, &tex, true, true, &[]));
         assert!(c.args_str().windows(2).any(|w| w == ["-Z", "shell-escape"]));
         let c = main_command(&params(RecipeId::DirectXe, &tex, true, false, &[]));
-        assert_eq!(c.args_str(), vec!["-synctex=1", "-interaction=nonstopmode", "-file-line-error", "-output-directory=.build", "-no-shell-escape", "Mémoire 2026.tex"]);
+        assert_eq!(
+            c.args_str(),
+            vec![
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-file-line-error",
+                "-output-directory=.build",
+                "-no-shell-escape",
+                "Mémoire 2026.tex"
+            ]
+        );
         assert!(c.program.to_string_lossy().ends_with("xelatex.exe"));
         let b = bib_command(&tex, true, ".build", "main");
         assert_eq!(b.args_str(), vec![".build/main"]);
-        assert_eq!(latexmk_clean(&params(RecipeId::LatexmkPdf, &tex, true, false, &[])).args_str(), vec!["-c", "-outdir=.build", "Mémoire 2026.tex"]);
+        assert_eq!(
+            latexmk_clean(&params(RecipeId::LatexmkPdf, &tex, true, false, &[])).args_str(),
+            vec!["-c", "-outdir=.build", "Mémoire 2026.tex"]
+        );
     }
 
     #[test]
@@ -341,15 +480,49 @@ mod tests {
         let lmk = list.iter().find(|r| r.id == RecipeId::LatexmkPdf).unwrap();
         assert!(!lmk.available);
         assert_eq!(lmk.unavailable_reason.as_deref(), Some(PERL_MISSING));
-        assert!(list.iter().find(|r| r.id == RecipeId::DirectPdf).unwrap().available);
-        assert_eq!(list.iter().find(|r| r.id == RecipeId::LatexmkPdf).unwrap().command_preview, "latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error -outdir=.build -no-shell-escape main.tex");
-        assert_eq!(choose(RecipeId::LatexmkPdf, None, &tex), (RecipeId::DirectPdf, false));
-        assert_eq!(choose(RecipeId::LatexmkPdf, Some(texmeta::TexProgram::Xelatex), &tex), (RecipeId::DirectXe, true));
-        assert_eq!(choose(RecipeId::DirectPdf, Some(texmeta::TexProgram::Lualatex), &texlive(true)), (RecipeId::LatexmkLua, true));
+        assert!(
+            list.iter()
+                .find(|r| r.id == RecipeId::DirectPdf)
+                .unwrap()
+                .available
+        );
+        assert_eq!(
+            list.iter()
+                .find(|r| r.id == RecipeId::LatexmkPdf)
+                .unwrap()
+                .command_preview,
+            "latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error -outdir=.build -no-shell-escape main.tex"
+        );
+        assert_eq!(
+            choose(RecipeId::LatexmkPdf, None, &tex),
+            (RecipeId::DirectPdf, false)
+        );
+        assert_eq!(
+            choose(
+                RecipeId::LatexmkPdf,
+                Some(texmeta::TexProgram::Xelatex),
+                &tex
+            ),
+            (RecipeId::DirectXe, true)
+        );
+        assert_eq!(
+            choose(
+                RecipeId::DirectPdf,
+                Some(texmeta::TexProgram::Lualatex),
+                &texlive(true)
+            ),
+            (RecipeId::LatexmkLua, true)
+        );
         let mut only_t = TexDistribution::none();
         only_t.tools.insert(TexTool::Tectonic, "/t".into());
-        assert_eq!(choose(RecipeId::LatexmkPdf, None, &only_t), (RecipeId::Tectonic, false));
+        assert_eq!(
+            choose(RecipeId::LatexmkPdf, None, &only_t),
+            (RecipeId::Tectonic, false)
+        );
         // Rien : la recette demandée est renvoyée (l'appel échouera en `unavailable`).
-        assert_eq!(choose(RecipeId::LatexmkPdf, None, &TexDistribution::none()).0, RecipeId::LatexmkPdf);
+        assert_eq!(
+            choose(RecipeId::LatexmkPdf, None, &TexDistribution::none()).0,
+            RecipeId::LatexmkPdf
+        );
     }
 }

@@ -34,7 +34,11 @@ pub fn detect(shell_pid: u32) -> PtyForeground {
     use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System};
     let desc = descendants(shell_pid);
     if desc.is_empty() {
-        return PtyForeground { running: false, name: None, pid: None };
+        return PtyForeground {
+            running: false,
+            name: None,
+            pid: None,
+        };
     }
     let mut sys = System::new();
     sys.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
@@ -53,7 +57,15 @@ pub fn detect(shell_pid: u32) -> PtyForeground {
         }
     }
     match best {
-        Some((_, pid, name)) => PtyForeground { running: true, name: Some(name.trim_end_matches(".exe").to_string()), pid: Some(pid) },
-        None => PtyForeground { running: false, name: None, pid: None },
+        Some((_, pid, name)) => PtyForeground {
+            running: true,
+            name: Some(name.trim_end_matches(".exe").to_string()),
+            pid: Some(pid),
+        },
+        None => PtyForeground {
+            running: false,
+            name: None,
+            pid: None,
+        },
     }
 }

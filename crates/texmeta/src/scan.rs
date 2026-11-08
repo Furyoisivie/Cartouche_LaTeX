@@ -19,7 +19,11 @@ pub fn strip_comment(line: &str) -> &str {
 /// Partie commentée d'une ligne (après le premier `%` non échappé), si elle existe.
 pub fn comment_part(line: &str) -> Option<&str> {
     let code = strip_comment(line);
-    if code.len() < line.len() { Some(&line[code.len() + 1..]) } else { None }
+    if code.len() < line.len() {
+        Some(&line[code.len() + 1..])
+    } else {
+        None
+    }
 }
 
 /// Lit un groupe `{...}` équilibré qui commence à `s[pos]` (après espaces).
@@ -142,7 +146,10 @@ mod tests {
     fn comments() {
         assert_eq!(strip_comment(r"a \% b % c"), r"a \% b ");
         assert_eq!(strip_comment(r"a \\% c"), r"a \\");
-        assert_eq!(comment_part("x % !TeX root = a.tex"), Some(" !TeX root = a.tex"));
+        assert_eq!(
+            comment_part("x % !TeX root = a.tex"),
+            Some(" !TeX root = a.tex")
+        );
     }
 
     #[test]
@@ -155,7 +162,10 @@ mod tests {
 
     #[test]
     fn titles() {
-        assert_eq!(clean_title(r"Le \emph{dimensionnement} du \textbf{moteur}"), "Le dimensionnement du moteur");
+        assert_eq!(
+            clean_title(r"Le \emph{dimensionnement} du \textbf{moteur}"),
+            "Le dimensionnement du moteur"
+        );
         assert_eq!(clean_title(r"R\&D et $x^2$"), "R&D et x^2");
     }
 }

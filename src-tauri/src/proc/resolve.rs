@@ -42,7 +42,10 @@ pub fn exe_candidates(name: &str) -> Vec<String> {
 
 /// Cherche `name` dans un dossier donné.
 pub fn find_in_dir(fs: &dyn Fs, dir: &Path, name: &str) -> Option<PathBuf> {
-    exe_candidates(name).into_iter().map(|c| dir.join(c)).find(|p| fs.is_file(p))
+    exe_candidates(name)
+        .into_iter()
+        .map(|c| dir.join(c))
+        .find(|p| fs.is_file(p))
 }
 
 /// Cherche `name` dans le PATH (ou un PATH fourni).
@@ -57,7 +60,9 @@ pub fn find_in_path(name: &str, path_var: Option<&std::ffi::OsStr>) -> Option<Pa
 
 /// Vrai si le fichier doit être lancé via `cmd.exe` (.bat, .cmd).
 pub fn needs_cmd(exe: &Path) -> bool {
-    exe.extension().map(|e| e.eq_ignore_ascii_case("bat") || e.eq_ignore_ascii_case("cmd")).unwrap_or(false)
+    exe.extension()
+        .map(|e| e.eq_ignore_ascii_case("bat") || e.eq_ignore_ascii_case("cmd"))
+        .unwrap_or(false)
 }
 
 /// Variables d'environnement Windows développées dans un chemin connu (`%LOCALAPPDATA%`).
@@ -122,7 +127,10 @@ mod tests {
     fn expand() {
         // SAFETY: test monothread sur cette variable.
         unsafe { std::env::set_var("CARTOUCHE_TEST_DIR", "/opt/x") };
-        assert_eq!(expand_env("%CARTOUCHE_TEST_DIR%/bin/a").unwrap(), PathBuf::from("/opt/x/bin/a"));
+        assert_eq!(
+            expand_env("%CARTOUCHE_TEST_DIR%/bin/a").unwrap(),
+            PathBuf::from("/opt/x/bin/a")
+        );
         assert!(expand_env("%CARTOUCHE_ABSENT_VAR_42%/a").is_none());
     }
 

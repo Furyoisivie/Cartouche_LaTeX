@@ -27,15 +27,23 @@ impl AppDirs {
             let base = PathBuf::from(d);
             return Self::under(base);
         }
-        let config = dirs::config_dir().unwrap_or_else(std::env::temp_dir).join(APP_ID);
-        let data = dirs::data_local_dir().unwrap_or_else(std::env::temp_dir).join(APP_ID);
+        let config = dirs::config_dir()
+            .unwrap_or_else(std::env::temp_dir)
+            .join(APP_ID);
+        let data = dirs::data_local_dir()
+            .unwrap_or_else(std::env::temp_dir)
+            .join(APP_ID);
         let logs = data.join("logs");
         Self { config, data, logs }
     }
 
     /// Tous les dossiers sous `base` (tests, E2E).
     pub fn under(base: PathBuf) -> Self {
-        Self { config: base.join("config"), data: base.join("data"), logs: base.join("data").join("logs") }
+        Self {
+            config: base.join("config"),
+            data: base.join("data"),
+            logs: base.join("data").join("logs"),
+        }
     }
 
     pub fn settings(&self) -> PathBuf {

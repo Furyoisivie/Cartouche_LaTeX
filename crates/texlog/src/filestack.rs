@@ -7,10 +7,10 @@
 
 /// Extensions reconnues pour l'extension d'un chemin contenant des espaces.
 const KNOWN_EXT: &[&str] = &[
-    "tex", "sty", "cls", "clo", "cfg", "def", "fd", "aux", "toc", "lof", "lot", "out", "bbl", "ldf",
-    "ltx", "dtx", "ins", "bib", "bst", "nav", "snm", "vrb", "ind", "idx", "gls", "acn", "lua", "map",
-    "enc", "pfb", "tfm", "png", "jpg", "jpeg", "pdf", "eps", "mkii", "mkiv", "code", "dict", "bcf",
-    "lbx", "bbx", "cbx", "tikz", "pgf", "csv", "dat", "txt",
+    "tex", "sty", "cls", "clo", "cfg", "def", "fd", "aux", "toc", "lof", "lot", "out", "bbl",
+    "ldf", "ltx", "dtx", "ins", "bib", "bst", "nav", "snm", "vrb", "ind", "idx", "gls", "acn",
+    "lua", "map", "enc", "pfb", "tfm", "png", "jpg", "jpeg", "pdf", "eps", "mkii", "mkiv", "code",
+    "dict", "bcf", "lbx", "bbx", "cbx", "tikz", "pgf", "csv", "dat", "txt",
 ];
 
 #[derive(Debug, Default, Clone)]
@@ -33,7 +33,10 @@ pub fn normalize_log_path(p: &str) -> String {
 }
 
 fn is_delim(b: u8) -> bool {
-    matches!(b, b' ' | b'\t' | b'(' | b')' | b'[' | b']' | b'{' | b'}' | b'<' | b'>' | b'"')
+    matches!(
+        b,
+        b' ' | b'\t' | b'(' | b')' | b'[' | b']' | b'{' | b'}' | b'<' | b'>' | b'"'
+    )
 }
 
 fn has_ext(token: &str) -> bool {
@@ -45,7 +48,9 @@ fn has_ext(token: &str) -> bool {
             let first_ok = chars.next().is_some_and(|c| c.is_ascii_alphabetic());
             first_ok
                 && ext.len() <= 10
-                && ext.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+                && ext
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
         }
         _ => false,
     }
@@ -58,7 +63,10 @@ fn looks_like_path_start(token: &str) -> bool {
         || token.starts_with(".\\")
         || token.starts_with('/')
         || token.starts_with("~/")
-        || (b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && (b[2] == b'/' || b[2] == b'\\'))
+        || (b.len() >= 3
+            && b[0].is_ascii_alphabetic()
+            && b[1] == b':'
+            && (b[2] == b'/' || b[2] == b'\\'))
 }
 
 /// Vrai si `token` ressemble à un chemin de fichier.
@@ -98,7 +106,9 @@ fn read_path(line: &str, start: usize) -> Option<(String, usize)> {
     if looks_like_path(token) && has_ext(token) {
         return Some((normalize_log_path(token), end));
     }
-    if looks_like_path_start(token) || (end < bytes.len() && bytes[end] == b' ' && !token.contains('.')) {
+    if looks_like_path_start(token)
+        || (end < bytes.len() && bytes[end] == b' ' && !token.contains('.'))
+    {
         // Chemin avec espaces non entre guillemets : étendre jusqu'à une extension connue
         // suivie d'un délimiteur, sans traverser de parenthèse.
         if let Some(ext_end) = extend_to_known_ext(line, start) {
@@ -219,8 +229,13 @@ mod tests {
     #[test]
     fn windows_paths() {
         let mut s = FileStack::new();
-        s.feed_line("(C:\\Users\\iker\\AppData\\Local\\Programs\\MiKTeX\\tex/latex/base\\article.cls");
-        assert_eq!(s.current(), Some("C:/Users/iker/AppData/Local/Programs/MiKTeX/tex/latex/base/article.cls"));
+        s.feed_line(
+            "(C:\\Users\\iker\\AppData\\Local\\Programs\\MiKTeX\\tex/latex/base\\article.cls",
+        );
+        assert_eq!(
+            s.current(),
+            Some("C:/Users/iker/AppData/Local/Programs/MiKTeX/tex/latex/base/article.cls")
+        );
     }
 
     #[test]

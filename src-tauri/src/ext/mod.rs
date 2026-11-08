@@ -32,7 +32,9 @@ impl EditorContextSource for crate::state::Core {
         if let Some(t) = p.overlay.read().get(rel) {
             return Some(t.clone());
         }
-        crate::files::read_file(&p.dir, rel, None).ok().map(|c| c.text)
+        crate::files::read_file(&p.dir, rel, None)
+            .ok()
+            .map(|c| c.text)
     }
     fn selection(&self) -> Option<SelectionReport> {
         self.project().and_then(|p| p.selection.read().clone())
@@ -41,7 +43,12 @@ impl EditorContextSource for crate::state::Core {
 
 impl CompileApi for crate::compile::service::CompileService {
     fn compile(&self, kind: CompileKind) -> Result<CompileAck, IpcError> {
-        self.start(&CompileStartReq { kind, trigger: CompileTrigger::Api, recipe: None, root_rel: None })
+        self.start(&CompileStartReq {
+            kind,
+            trigger: CompileTrigger::Api,
+            recipe: None,
+            root_rel: None,
+        })
     }
     fn status(&self) -> CompileStatus {
         crate::compile::service::CompileService::status(self)

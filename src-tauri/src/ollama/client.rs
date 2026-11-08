@@ -22,12 +22,25 @@ pub struct OllamaClient {
 }
 
 fn offline(host: &str) -> IpcError {
-    let h = host.trim_start_matches("http://").trim_start_matches("https://").trim_end_matches('/');
-    IpcError::new(ErrorCode::OllamaOffline, format!("Ollama ne répond pas sur {h}."))
+    let h = host
+        .trim_start_matches("http://")
+        .trim_start_matches("https://")
+        .trim_end_matches('/');
+    IpcError::new(
+        ErrorCode::OllamaOffline,
+        format!("Ollama ne répond pas sur {h}."),
+    )
 }
 
 fn net_err(host: &str, e: reqwest::Error) -> IpcError {
-    if e.is_connect() || e.is_timeout() { offline(host) } else { IpcError::new(ErrorCode::Network, format!("Erreur réseau avec Ollama : {e}")) }
+    if e.is_connect() || e.is_timeout() {
+        offline(host)
+    } else {
+        IpcError::new(
+            ErrorCode::Network,
+            format!("Erreur réseau avec Ollama : {e}"),
+        )
+    }
 }
 
 /// Lecture d'un flux NDJSON ligne par ligne.
@@ -57,7 +70,11 @@ impl NdjsonReader {
     pub fn finish(&mut self) -> Option<Value> {
         let t = String::from_utf8_lossy(&self.buf).trim().to_string();
         self.buf.clear();
-        if t.is_empty() { None } else { serde_json::from_str(&t).ok() }
+        if t.is_empty() {
+            None
+        } else {
+            serde_json::from_str(&t).ok()
+        }
     }
 }
 
@@ -131,7 +148,14 @@ pub fn parse_rfc3339_ms(s: &str) -> Option<i64> {
         return None;
     }
     let num = |a: usize, l: usize| s.get(a..a + l)?.parse::<i64>().ok();
-    let (y, mo, d, h, mi, se) = (num(0, 4)?, num(5, 2)?, num(8, 2)?, num(11, 2)?, num(14, 2)?, num(17, 2)?);
+    let (y, mo, d, h, mi, se) = (
+        num(0, 4)?,
+        num(5, 2)?,
+        num(8, 2)?,
+        num(11, 2)?,
+        num(14, 2)?,
+        num(17, 2)?,
+    );
     let mut i = 19;
     let mut frac_ms = 0i64;
     if b.get(i) == Some(&b'.') {
@@ -188,7 +212,10 @@ pub fn roles(caps: &[String], template: &str) -> Vec<ModelRole> {
 /// Dernier événement d'un flux de chat.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ChatEnd {
-    Done { stats: ChatStats, done_reason: Option<String> },
+    Done {
+        stats: ChatStats,
+        done_reason: Option<String>,
+    },
     Error(IpcError),
 }
 
@@ -207,7 +234,11 @@ pub fn stats_from(v: &Value, first_token_ms: Option<u64>) -> ChatStats {
         eval_ms: ns_to_ms(&v["eval_duration"]),
         total_ms: ns_to_ms(&v["total_duration"]),
         first_token_ms,
-        tokens_per_second: if eval_ns > 0 { Some(eval_tokens as f64 / (eval_ns as f64 / 1e9)) } else { None },
+        tokens_per_second: if eval_ns > 0 {
+            Some(eval_tokens as f64 / (eval_ns as f64 / 1e9))
+        } else {
+            None
+        },
     }
 }
 
@@ -217,17 +248,22 @@ fn context_message(num_ctx: u32) -> String {
     let n = num_ctx.to_string();
     let mut grouped = String::new();
     for (i, c) in n.chars().enumerate() {
-        if i > 0 && (n.len() - i) % 3 == 0 {
+        if i > 0 && (n.len() - i).is_multiple_of(3) {
             grouped.push('\u{202F}');
         }
         grouped.push(c);
     }
-    format!("{CONTEXT_EXCEEDED} ({grouped} jetons). Retirez des éléments de contexte ou augmentez num_ctx.")
+    format!(
+        "{CONTEXT_EXCEEDED} ({grouped} jetons). Retirez des éléments de contexte ou augmentez num_ctx."
+    )
 }
 
 impl OllamaClient {
     pub fn new(http: reqwest::Client, host: &str) -> Self {
-        Self { http, host: host.trim_end_matches('/').to_string() }
+        Self {
+            http,
+            host: host.trim_end_matches('/').to_string(),
+        }
     }
 
     fn url(&self, p: &str) -> String {
@@ -235,7 +271,13 @@ impl OllamaClient {
     }
 
     pub async fn version(&self) -> Result<String, IpcError> {
-        let r = self.http.get(self.url("/api/version")).timeout(PROBE_TIMEOUT).send().await.map_err(|e| net_err(&self.host, e))?;
+        let r = self
+            .http
+            .get(self.url("/api/version"))
+            .timeout(PROBE_TIMEOUT)
+            .send()
+            .await
+            .map_err(|e| net_err(&self.host, e))?;
         if !r.status().is_success() {
             return Err(offline(&self.host));
         }
@@ -244,38 +286,89 @@ impl OllamaClient {
     }
 
     pub async fn tags(&self) -> Result<Vec<TagModel>, IpcError> {
-        let r = self.http.get(self.url("/api/tags")).timeout(Duration::from_secs(10)).send().await.map_err(|e| net_err(&self.host, e))?;
+        let r = self
+            .http
+            .get(self.url("/api/tags"))
+            .timeout(Duration::from_secs(10))
+            .send()
+            .await
+            .map_err(|e| net_err(&self.host, e))?;
         if !r.status().is_success() {
-            return Err(IpcError::new(ErrorCode::Network, format!("Ollama /api/tags : HTTP {}", r.status())));
+            return Err(IpcError::new(
+                ErrorCode::Network,
+                format!("Ollama /api/tags : HTTP {}", r.status()),
+            ));
         }
         let t: TagsResp = r.json().await.map_err(|e| net_err(&self.host, e))?;
         Ok(t.models)
     }
 
     pub async fn show(&self, model: &str) -> Result<ShowInfo, IpcError> {
-        let r = self.http.post(self.url("/api/show")).json(&json!({ "model": model })).timeout(Duration::from_secs(10)).send().await.map_err(|e| net_err(&self.host, e))?;
+        let r = self
+            .http
+            .post(self.url("/api/show"))
+            .json(&json!({ "model": model }))
+            .timeout(Duration::from_secs(10))
+            .send()
+            .await
+            .map_err(|e| net_err(&self.host, e))?;
         if r.status().as_u16() == 404 {
-            return Err(IpcError::new(ErrorCode::ModelNotFound, format!("Modèle {model} introuvable.")));
+            return Err(IpcError::new(
+                ErrorCode::ModelNotFound,
+                format!("Modèle {model} introuvable."),
+            ));
         }
         let v: Value = r.json().await.map_err(|e| net_err(&self.host, e))?;
-        let caps = v["capabilities"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
+        let caps = v["capabilities"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str().map(String::from))
+                    .collect()
+            })
+            .unwrap_or_default();
         let template = v["template"].as_str().unwrap_or("").to_string();
-        let context_length = v["model_info"].as_object().and_then(|m| m.iter().find(|(k, _)| k.ends_with(".context_length")).and_then(|(_, v)| v.as_u64()));
-        Ok(ShowInfo { capabilities: caps, template, context_length })
+        let context_length = v["model_info"].as_object().and_then(|m| {
+            m.iter()
+                .find(|(k, _)| k.ends_with(".context_length"))
+                .and_then(|(_, v)| v.as_u64())
+        });
+        Ok(ShowInfo {
+            capabilities: caps,
+            template,
+            context_length,
+        })
     }
 
     pub async fn ps(&self) -> Result<Vec<LoadedModel>, IpcError> {
-        let r = self.http.get(self.url("/api/ps")).timeout(Duration::from_secs(5)).send().await.map_err(|e| net_err(&self.host, e))?;
+        let r = self
+            .http
+            .get(self.url("/api/ps"))
+            .timeout(Duration::from_secs(5))
+            .send()
+            .await
+            .map_err(|e| net_err(&self.host, e))?;
         let p: PsResp = r.json().await.map_err(|e| net_err(&self.host, e))?;
         Ok(p.models
             .into_iter()
-            .map(|m| LoadedModel { name: m.name, size_bytes: m.size, size_vram_bytes: m.size_vram, expires_at_ms: m.expires_at.as_deref().and_then(parse_rfc3339_ms) })
+            .map(|m| LoadedModel {
+                name: m.name,
+                size_bytes: m.size,
+                size_vram_bytes: m.size_vram,
+                expires_at_ms: m.expires_at.as_deref().and_then(parse_rfc3339_ms),
+            })
             .collect())
     }
 
     /// Flux `/api/chat`. `on_delta(content, thinking)` reçoit chaque morceau
     /// (la coalescence de 16 ms est faite par l'appelant).
-    pub async fn chat_stream(&self, req: &ChatStartReq, keep_alive: &str, cancel: &CancellationToken, mut on_delta: impl FnMut(&str, Option<&str>)) -> ChatEnd {
+    pub async fn chat_stream(
+        &self,
+        req: &ChatStartReq,
+        keep_alive: &str,
+        cancel: &CancellationToken,
+        mut on_delta: impl FnMut(&str, Option<&str>),
+    ) -> ChatEnd {
         let mut options = serde_json::Map::new();
         options.insert("num_ctx".into(), json!(req.options.num_ctx));
         options.insert("temperature".into(), json!(req.options.temperature));
@@ -317,15 +410,30 @@ impl OllamaClient {
         let status = resp.status();
         if !status.is_success() {
             let text = resp.text().await.unwrap_or_default();
-            let msg = serde_json::from_str::<Value>(&text).ok().and_then(|v| v["error"].as_str().map(String::from)).unwrap_or(text);
+            let msg = serde_json::from_str::<Value>(&text)
+                .ok()
+                .and_then(|v| v["error"].as_str().map(String::from))
+                .unwrap_or(text);
             let lower = msg.to_lowercase();
             if status.as_u16() == 404 || lower.contains("not found") {
-                return ChatEnd::Error(IpcError::new(ErrorCode::ModelNotFound, format!("Modèle {} introuvable. Téléchargez-le ou choisissez un autre modèle.", req.model)));
+                return ChatEnd::Error(IpcError::new(
+                    ErrorCode::ModelNotFound,
+                    format!(
+                        "Modèle {} introuvable. Téléchargez-le ou choisissez un autre modèle.",
+                        req.model
+                    ),
+                ));
             }
             if lower.contains("context") {
-                return ChatEnd::Error(IpcError::new(ErrorCode::InvalidArgument, context_message(req.options.num_ctx)));
+                return ChatEnd::Error(IpcError::new(
+                    ErrorCode::InvalidArgument,
+                    context_message(req.options.num_ctx),
+                ));
             }
-            return ChatEnd::Error(IpcError::new(ErrorCode::Network, format!("Ollama a renvoyé une erreur ({status}) : {msg}")));
+            return ChatEnd::Error(IpcError::new(
+                ErrorCode::Network,
+                format!("Ollama a renvoyé une erreur ({status}) : {msg}"),
+            ));
         }
         let mut stream = resp.bytes_stream();
         let mut nd = NdjsonReader::new();
@@ -337,16 +445,34 @@ impl OllamaClient {
             };
             let values = match next {
                 Some(Ok(b)) => nd.push(&b),
-                Some(Err(e)) => return ChatEnd::Error(IpcError::new(ErrorCode::Network, format!("Connexion à Ollama interrompue pendant la génération : {e}"))),
+                Some(Err(e)) => {
+                    return ChatEnd::Error(IpcError::new(
+                        ErrorCode::Network,
+                        format!("Connexion à Ollama interrompue pendant la génération : {e}"),
+                    ));
+                }
                 None => match nd.finish() {
                     Some(v) => vec![v],
-                    None => return ChatEnd::Error(IpcError::new(ErrorCode::Network, "Le flux d'Ollama s'est terminé sans réponse finale.")),
+                    None => {
+                        return ChatEnd::Error(IpcError::new(
+                            ErrorCode::Network,
+                            "Le flux d'Ollama s'est terminé sans réponse finale.",
+                        ));
+                    }
                 },
             };
             for v in values {
                 if let Some(err) = v["error"].as_str() {
-                    let code = if err.to_lowercase().contains("context") { ErrorCode::InvalidArgument } else { ErrorCode::Network };
-                    let msg = if code == ErrorCode::InvalidArgument { context_message(req.options.num_ctx) } else { format!("Ollama : {err}") };
+                    let code = if err.to_lowercase().contains("context") {
+                        ErrorCode::InvalidArgument
+                    } else {
+                        ErrorCode::Network
+                    };
+                    let msg = if code == ErrorCode::InvalidArgument {
+                        context_message(req.options.num_ctx)
+                    } else {
+                        format!("Ollama : {err}")
+                    };
                     return ChatEnd::Error(IpcError::new(code, msg));
                 }
                 let content = v["message"]["content"].as_str().unwrap_or("");
@@ -360,24 +486,42 @@ impl OllamaClient {
                 if v["done"].as_bool() == Some(true) {
                     let reason = v["done_reason"].as_str().map(String::from);
                     if reason.as_deref() == Some("length") && req.options.num_predict.is_none() {
-                        return ChatEnd::Error(IpcError::new(ErrorCode::InvalidArgument, context_message(req.options.num_ctx)));
+                        return ChatEnd::Error(IpcError::new(
+                            ErrorCode::InvalidArgument,
+                            context_message(req.options.num_ctx),
+                        ));
                     }
-                    return ChatEnd::Done { stats: stats_from(&v, first), done_reason: reason };
+                    return ChatEnd::Done {
+                        stats: stats_from(&v, first),
+                        done_reason: reason,
+                    };
                 }
             }
         }
     }
 
     /// Flux `/api/pull`. `on_progress(status, completed, total)`.
-    pub async fn pull(&self, model: &str, cancel: &CancellationToken, mut on_progress: impl FnMut(&str, Option<u64>, Option<u64>)) -> Result<(), IpcError> {
-        let send = self.http.post(self.url("/api/pull")).json(&json!({ "model": model, "stream": true })).send();
+    pub async fn pull(
+        &self,
+        model: &str,
+        cancel: &CancellationToken,
+        mut on_progress: impl FnMut(&str, Option<u64>, Option<u64>),
+    ) -> Result<(), IpcError> {
+        let send = self
+            .http
+            .post(self.url("/api/pull"))
+            .json(&json!({ "model": model, "stream": true }))
+            .send();
         let resp = tokio::select! {
             r = send => r.map_err(|e| net_err(&self.host, e))?,
             _ = cancel.cancelled() => return Err(IpcError::cancelled()),
         };
         if !resp.status().is_success() {
             let t = resp.text().await.unwrap_or_default();
-            return Err(IpcError::new(ErrorCode::Network, format!("Téléchargement de {model} impossible : {t}")));
+            return Err(IpcError::new(
+                ErrorCode::Network,
+                format!("Téléchargement de {model} impossible : {t}"),
+            ));
         }
         let mut stream = resp.bytes_stream();
         let mut nd = NdjsonReader::new();
@@ -389,13 +533,25 @@ impl OllamaClient {
             let ended = next.is_none();
             let values: Vec<Value> = match next {
                 Some(Ok(b)) => nd.push(&b),
-                Some(Err(e)) => return Err(IpcError::new(ErrorCode::Network, format!("Téléchargement interrompu : {e}"))),
+                Some(Err(e)) => {
+                    return Err(IpcError::new(
+                        ErrorCode::Network,
+                        format!("Téléchargement interrompu : {e}"),
+                    ));
+                }
                 None => nd.finish().into_iter().collect(),
             };
             for v in &values {
                 if let Some(e) = v["error"].as_str() {
-                    let code = if e.contains("not found") || e.contains("does not exist") { ErrorCode::ModelNotFound } else { ErrorCode::Network };
-                    return Err(IpcError::new(code, format!("Téléchargement de {model} impossible : {e}")));
+                    let code = if e.contains("not found") || e.contains("does not exist") {
+                        ErrorCode::ModelNotFound
+                    } else {
+                        ErrorCode::Network
+                    };
+                    return Err(IpcError::new(
+                        code,
+                        format!("Téléchargement de {model} impossible : {e}"),
+                    ));
                 }
                 let status = v["status"].as_str().unwrap_or("");
                 on_progress(status, v["completed"].as_u64(), v["total"].as_u64());
@@ -404,13 +560,21 @@ impl OllamaClient {
                 }
             }
             if ended {
-                return Err(IpcError::new(ErrorCode::Network, "Téléchargement terminé sans confirmation d'Ollama."));
+                return Err(IpcError::new(
+                    ErrorCode::Network,
+                    "Téléchargement terminé sans confirmation d'Ollama.",
+                ));
             }
         }
     }
 
     /// Point d'extension FIM (v1, 3.7) : flux `/api/generate` avec `suffix`.
-    pub async fn generate_stream(&self, req: &GenerateReq, cancel: CancellationToken, mut on_delta: impl FnMut(&str)) -> Result<ChatStats, IpcError> {
+    pub async fn generate_stream(
+        &self,
+        req: &GenerateReq,
+        cancel: CancellationToken,
+        mut on_delta: impl FnMut(&str),
+    ) -> Result<ChatStats, IpcError> {
         let mut body = json!({ "model": req.model, "prompt": req.prompt, "stream": true, "raw": req.raw, "options": req.options });
         if let Some(s) = &req.suffix {
             body["suffix"] = json!(s);
@@ -421,7 +585,10 @@ impl OllamaClient {
             _ = cancel.cancelled() => return Err(IpcError::cancelled()),
         };
         if !resp.status().is_success() {
-            return Err(IpcError::new(ErrorCode::Network, format!("Ollama /api/generate : HTTP {}", resp.status())));
+            return Err(IpcError::new(
+                ErrorCode::Network,
+                format!("Ollama /api/generate : HTTP {}", resp.status()),
+            ));
         }
         let mut stream = resp.bytes_stream();
         let mut nd = NdjsonReader::new();
@@ -434,7 +601,12 @@ impl OllamaClient {
             let values = match next {
                 Some(Ok(b)) => nd.push(&b),
                 Some(Err(e)) => return Err(IpcError::new(ErrorCode::Network, e.to_string())),
-                None => return Err(IpcError::new(ErrorCode::Network, "Flux /api/generate incomplet.")),
+                None => {
+                    return Err(IpcError::new(
+                        ErrorCode::Network,
+                        "Flux /api/generate incomplet.",
+                    ));
+                }
             };
             for v in values {
                 if let Some(t) = v["response"].as_str()
@@ -477,26 +649,53 @@ mod tests {
     #[test]
     fn rfc3339() {
         assert_eq!(parse_rfc3339_ms("1970-01-01T00:00:00Z"), Some(0));
-        assert_eq!(parse_rfc3339_ms("2026-11-08T18:30:00.123456789+01:00"), Some(1_794_159_000_123));
+        assert_eq!(
+            parse_rfc3339_ms("2026-11-08T18:30:00.123456789+01:00"),
+            Some(1_794_159_000_123)
+        );
         assert_eq!(parse_rfc3339_ms("bad"), None);
     }
 
     #[test]
     fn role_detection() {
         let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
-        assert_eq!(roles(&s(&["completion", "tools"]), ""), vec![ModelRole::Chat]);
-        assert_eq!(roles(&s(&["completion", "insert"]), ""), vec![ModelRole::Chat, ModelRole::Fim]);
-        assert_eq!(roles(&s(&["completion"]), "{{ .Prompt }}{{ .Suffix }}"), vec![ModelRole::Chat, ModelRole::Fim]);
+        assert_eq!(
+            roles(&s(&["completion", "tools"]), ""),
+            vec![ModelRole::Chat]
+        );
+        assert_eq!(
+            roles(&s(&["completion", "insert"]), ""),
+            vec![ModelRole::Chat, ModelRole::Fim]
+        );
+        assert_eq!(
+            roles(&s(&["completion"]), "{{ .Prompt }}{{ .Suffix }}"),
+            vec![ModelRole::Chat, ModelRole::Fim]
+        );
         assert_eq!(roles(&s(&["embedding"]), ""), vec![ModelRole::Embedding]);
-        assert_eq!(roles(&s(&["completion", "vision"]), ""), vec![ModelRole::Chat, ModelRole::Vision]);
+        assert_eq!(
+            roles(&s(&["completion", "vision"]), ""),
+            vec![ModelRole::Chat, ModelRole::Vision]
+        );
     }
 
     #[test]
     fn stats() {
         let v = json!({"prompt_eval_count": 100, "eval_count": 50, "eval_duration": 1_000_000_000u64, "load_duration": 2_000_000u64, "total_duration": 3_500_000_000u64});
         let s = stats_from(&v, Some(42));
-        assert_eq!((s.prompt_tokens, s.eval_tokens, s.load_ms, s.total_ms, s.first_token_ms), (100, 50, 2, 3500, Some(42)));
+        assert_eq!(
+            (
+                s.prompt_tokens,
+                s.eval_tokens,
+                s.load_ms,
+                s.total_ms,
+                s.first_token_ms
+            ),
+            (100, 50, 2, 3500, Some(42))
+        );
         assert_eq!(s.tokens_per_second, Some(50.0));
-        assert_eq!(context_message(16384), "La génération s'est arrêtée : contexte dépassé (16\u{202F}384 jetons). Retirez des éléments de contexte ou augmentez num_ctx.");
+        assert_eq!(
+            context_message(16384),
+            "La génération s'est arrêtée : contexte dépassé (16\u{202F}384 jetons). Retirez des éléments de contexte ou augmentez num_ctx."
+        );
     }
 }

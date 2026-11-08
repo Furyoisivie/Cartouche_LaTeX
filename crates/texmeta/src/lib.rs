@@ -15,7 +15,10 @@ use std::collections::BTreeMap;
 pub use includes::{IncludeGraph, IncludeKind, build_graph, normalize_rel, parent_dir};
 pub use magic::{BibProgram, MagicComments, TexProgram, parse_magic};
 pub use outline::{OutlineKind, OutlineNode, build_outline};
-pub use root::{RootDetection, RootQuery, RootReason, detect_root, find_documentclass, should_redetect_on_active_change};
+pub use root::{
+    RootDetection, RootQuery, RootReason, detect_root, find_documentclass,
+    should_redetect_on_active_change,
+};
 
 /// Accès aux fichiers du projet, par chemin relatif (`/`).
 pub trait SourceSet {
@@ -51,16 +54,26 @@ impl MemSources {
 
 impl SourceSet for MemSources {
     fn tex_files(&self) -> Vec<String> {
-        self.files.keys().filter(|k| k.to_ascii_lowercase().ends_with(".tex")).cloned().collect()
+        self.files
+            .keys()
+            .filter(|k| k.to_ascii_lowercase().ends_with(".tex"))
+            .cloned()
+            .collect()
     }
     fn exists(&self, rel: &str) -> bool {
-        self.files.contains_key(rel) || self.others.iter().any(|o| o == rel)
+        self.files.contains_key(rel)
+            || self.others.iter().any(|o| o == rel)
             || self.files.keys().any(|k| k.eq_ignore_ascii_case(rel))
     }
     fn text(&self, rel: &str) -> Option<Cow<'_, str>> {
         self.files
             .get(rel)
-            .or_else(|| self.files.iter().find(|(k, _)| k.eq_ignore_ascii_case(rel)).map(|(_, v)| v))
+            .or_else(|| {
+                self.files
+                    .iter()
+                    .find(|(k, _)| k.eq_ignore_ascii_case(rel))
+                    .map(|(_, v)| v)
+            })
             .map(|s| Cow::Borrowed(s.as_str()))
     }
 }

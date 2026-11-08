@@ -55,22 +55,37 @@ impl SynctexIndex {
             .map(|&i| &self.nodes[i as usize])
             .filter(|n| n.width.abs() > 0.0 || n.height + n.depth > 0.0)
             .map(|n| (n.page, n.v, n.rect()))
-            .fold(Vec::<(u32, f64, Rect)>::new(), |mut acc, (page, base, r)| {
-                // Fusion par page et par ligne de base (tolérance 0,5 pt).
-                if let Some(e) = acc.iter_mut().find(|(p, b, _)| *p == page && (b - base).abs() < 0.5) {
-                    e.2 = e.2.union(&r);
-                } else {
-                    acc.push((page, base, r));
-                }
-                acc
-            })
+            .fold(
+                Vec::<(u32, f64, Rect)>::new(),
+                |mut acc, (page, base, r)| {
+                    // Fusion par page et par ligne de base (tolérance 0,5 pt).
+                    if let Some(e) = acc
+                        .iter_mut()
+                        .find(|(p, b, _)| *p == page && (b - base).abs() < 0.5)
+                    {
+                        e.2 = e.2.union(&r);
+                    } else {
+                        acc.push((page, base, r));
+                    }
+                    acc
+                },
+            )
             .into_iter()
             .map(|(_, _, r)| r)
             .collect();
         // Supprime les rectangles entièrement contenus dans un autre.
         let all = rects.clone();
-        rects.retain(|r| !all.iter().any(|o| o != r && o.contains_rect(r) && (o.width * o.height) > (r.width * r.height)));
-        rects.sort_by(|a, b| a.page.cmp(&b.page).then(a.y.total_cmp(&b.y)).then(a.x.total_cmp(&b.x)));
+        rects.retain(|r| {
+            !all.iter().any(|o| {
+                o != r && o.contains_rect(r) && (o.width * o.height) > (r.width * r.height)
+            })
+        });
+        rects.sort_by(|a, b| {
+            a.page
+                .cmp(&b.page)
+                .then(a.y.total_cmp(&b.y))
+                .then(a.x.total_cmp(&b.x))
+        });
         rects
     }
 
@@ -79,7 +94,10 @@ impl SynctexIndex {
         let direct = self.line_nodes(tags, line);
         let r = self.rects_for_nodes(&direct);
         if !r.is_empty() {
-            return ForwardResult { rects: r, used_line: Some(line) };
+            return ForwardResult {
+                rects: r,
+                used_line: Some(line),
+            };
         }
         for d in 1..=NEAR_LINE_RADIUS {
             for cand in [line.saturating_add(d), line.saturating_sub(d)] {
@@ -89,25 +107,39 @@ impl SynctexIndex {
                 let ids = self.line_nodes(tags, cand);
                 let r = self.rects_for_nodes(&ids);
                 if !r.is_empty() {
-                    return ForwardResult { rects: r, used_line: Some(cand) };
+                    return ForwardResult {
+                        rects: r,
+                        used_line: Some(cand),
+                    };
                 }
             }
         }
-        ForwardResult { rects: Vec::new(), used_line: None }
+        ForwardResult {
+            rects: Vec::new(),
+            used_line: None,
+        }
     }
 
     /// Requête avant par chemin (normalisé comme les entrées `Input:`).
     pub fn forward(&self, path: &str, line: u32, case_insensitive: bool) -> ForwardResult {
         let tags = self.tags_for_path(path, case_insensitive);
         if tags.is_empty() {
-            return ForwardResult { rects: Vec::new(), used_line: None };
+            return ForwardResult {
+                rects: Vec::new(),
+                used_line: None,
+            };
         }
         self.forward_tags(&tags, line)
     }
 
     fn hit(&self, n: &Node) -> Option<InverseHit> {
         let inp = self.input_by_tag(n.tag)?;
-        Some(InverseHit { tag: n.tag, path: inp.path.clone(), line: n.line, column: n.column })
+        Some(InverseHit {
+            tag: n.tag,
+            path: inp.path.clone(),
+            line: n.line,
+            column: n.column,
+        })
     }
 
     /// Requête inverse au point `(x, y)` de la page `page` (points PDF, origine en haut à gauche).
@@ -128,8 +160,12 @@ impl SynctexIndex {
                 Some(b) => {
                     let bn = &self.nodes[b as usize];
                     let better = n.level > bn.level
-                        || (n.level == bn.level && n.kind.is_horizontal_box() && !bn.kind.is_horizontal_box())
-                        || (n.level == bn.level && (n.width * (n.height + n.depth)) < (bn.width * (bn.height + bn.depth)));
+                        || (n.level == bn.level
+                            && n.kind.is_horizontal_box()
+                            && !bn.kind.is_horizontal_box())
+                        || (n.level == bn.level
+                            && (n.width * (n.height + n.depth))
+                                < (bn.width * (bn.height + bn.depth)));
                     if better { Some(i) } else { Some(b) }
                 }
             };
@@ -143,7 +179,11 @@ impl SynctexIndex {
                     continue;
                 }
                 // Nœuds à gauche du point d'abord (le texte cliqué commence avant x).
-                let d = if n.h <= x { x - n.h } else { (n.h - x) + 10_000.0 };
+                let d = if n.h <= x {
+                    x - n.h
+                } else {
+                    (n.h - x) + 10_000.0
+                };
                 if child.is_none_or(|(cd, _)| d < cd) {
                     child = Some((d, i));
                 }
@@ -162,8 +202,15 @@ impl SynctexIndex {
                 continue;
             }
             let dy = (n.v - y).abs();
-            let dx = if x < n.left() { n.left() - x } else if x > n.right() { x - n.right() } else { 0.0 };
-            if best.is_none_or(|(by, bx, _)| dy < by - 0.01 || ((dy - by).abs() <= 0.01 && dx < bx)) {
+            let dx = if x < n.left() {
+                n.left() - x
+            } else if x > n.right() {
+                x - n.right()
+            } else {
+                0.0
+            };
+            if best.is_none_or(|(by, bx, _)| dy < by - 0.01 || ((dy - by).abs() <= 0.01 && dx < bx))
+            {
                 best = Some((dy, dx, i));
             }
         }
@@ -172,6 +219,9 @@ impl SynctexIndex {
 
     /// Lignes ayant une sortie pour un tag (diagnostic, tests).
     pub fn lines_with_output(&self, tag: u32) -> &[u32] {
-        self.lines_of_tag.get(&tag).map(|v| v.as_slice()).unwrap_or(&[])
+        self.lines_of_tag
+            .get(&tag)
+            .map(|v| v.as_slice())
+            .unwrap_or(&[])
     }
 }

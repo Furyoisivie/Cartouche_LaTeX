@@ -78,7 +78,9 @@ pub fn sort_entries(entries: &mut [LogEntry]) {
         match (fa, fb) {
             (None, Some(_)) => std::cmp::Ordering::Greater,
             (Some(_), None) => std::cmp::Ordering::Less,
-            _ => fa.cmp(&fb).then(a.line.unwrap_or(u32::MAX).cmp(&b.line.unwrap_or(u32::MAX))),
+            _ => fa
+                .cmp(&fb)
+                .then(a.line.unwrap_or(u32::MAX).cmp(&b.line.unwrap_or(u32::MAX))),
         }
     });
 }
@@ -87,9 +89,16 @@ pub fn sort_entries(entries: &mut [LogEntry]) {
 /// Renvoie le nom du paquet si la ligne annonce une installation.
 pub fn miktex_installing_package(line: &str) -> Option<String> {
     let t = line.trim();
-    for prefix in ["Installing package ", "installing package ", "MiKTeX is installing package "] {
+    for prefix in [
+        "Installing package ",
+        "installing package ",
+        "MiKTeX is installing package ",
+    ] {
         if let Some(rest) = t.strip_prefix(prefix) {
-            let name = rest.split(|c: char| c.is_whitespace() || c == '.' || c == '…').next().unwrap_or("");
+            let name = rest
+                .split(|c: char| c.is_whitespace() || c == '.' || c == '…')
+                .next()
+                .unwrap_or("");
             if !name.is_empty() {
                 return Some(name.trim_matches(['\'', '"', '`']).to_string());
             }
@@ -111,8 +120,14 @@ mod tests {
 
     #[test]
     fn miktex_patterns() {
-        assert_eq!(miktex_installing_package("Installing package siunitx..."), Some("siunitx".into()));
-        assert_eq!(miktex_installing_package("[mpm] mpm: installing package tcolorbox"), Some("tcolorbox".into()));
+        assert_eq!(
+            miktex_installing_package("Installing package siunitx..."),
+            Some("siunitx".into())
+        );
+        assert_eq!(
+            miktex_installing_package("[mpm] mpm: installing package tcolorbox"),
+            Some("tcolorbox".into())
+        );
         assert_eq!(miktex_installing_package("Nothing here"), None);
     }
 

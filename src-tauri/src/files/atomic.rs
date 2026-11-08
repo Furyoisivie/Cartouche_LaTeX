@@ -13,7 +13,10 @@ pub const SHARING_RETRIES: u32 = 5;
 pub const SHARING_DELAY: Duration = Duration::from_millis(50);
 
 pub fn temp_path_for(target: &Path) -> PathBuf {
-    let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "fichier".into());
+    let name = target
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "fichier".into());
     target.with_file_name(format!(".{name}.cartouche-tmp"))
 }
 
@@ -44,10 +47,24 @@ fn replace(target: &Path, tmp: &Path) -> std::io::Result<()> {
     if !target.exists() {
         return std::fs::rename(tmp, target);
     }
-    let w = |p: &Path| p.as_os_str().encode_wide().chain(std::iter::once(0)).collect::<Vec<u16>>();
+    let w = |p: &Path| {
+        p.as_os_str()
+            .encode_wide()
+            .chain(std::iter::once(0))
+            .collect::<Vec<u16>>()
+    };
     let t = w(target);
     let r = w(tmp);
-    let res = unsafe { ReplaceFileW(PCWSTR(t.as_ptr()), PCWSTR(r.as_ptr()), PCWSTR::null(), REPLACEFILE_IGNORE_MERGE_ERRORS, None, None) };
+    let res = unsafe {
+        ReplaceFileW(
+            PCWSTR(t.as_ptr()),
+            PCWSTR(r.as_ptr()),
+            PCWSTR::null(),
+            REPLACEFILE_IGNORE_MERGE_ERRORS,
+            None,
+            None,
+        )
+    };
     match res {
         Ok(()) => Ok(()),
         Err(e) => {
@@ -75,7 +92,13 @@ fn replace(target: &Path, tmp: &Path) -> std::io::Result<()> {
 pub fn write_atomic(target: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let tmp = temp_path_for(target);
     let res = (|| {
-        let mut f = retry(|| std::fs::OpenOptions::new().write(true).create(true).truncate(true).open(&tmp))?;
+        let mut f = retry(|| {
+            std::fs::OpenOptions::new()
+                .write(true)
+                .create(true)
+                .truncate(true)
+                .open(&tmp)
+        })?;
         f.write_all(bytes)?;
         f.sync_all()?;
         drop(f);
@@ -116,6 +139,9 @@ mod tests {
         std::fs::write(&p, b"1").unwrap();
         std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o750)).unwrap();
         write_atomic(&p, b"2").unwrap();
-        assert_eq!(std::fs::metadata(&p).unwrap().permissions().mode() & 0o777, 0o750);
+        assert_eq!(
+            std::fs::metadata(&p).unwrap().permissions().mode() & 0o777,
+            0o750
+        );
     }
 }

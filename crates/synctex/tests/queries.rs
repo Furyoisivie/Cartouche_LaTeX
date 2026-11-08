@@ -15,8 +15,13 @@ fn dir() -> PathBuf {
 
 fn load(name: &str) -> (SynctexIndex, Value) {
     let d = dir().join(name);
-    let q: Value = serde_json::from_str(&fs::read_to_string(d.join("queries.json")).unwrap()).unwrap();
-    let file = if d.join("main.synctex.gz").exists() { d.join("main.synctex.gz") } else { d.join("main.synctex") };
+    let q: Value =
+        serde_json::from_str(&fs::read_to_string(d.join("queries.json")).unwrap()).unwrap();
+    let file = if d.join("main.synctex.gz").exists() {
+        d.join("main.synctex.gz")
+    } else {
+        d.join("main.synctex")
+    };
     let opts = ReadOptions {
         base_dir: q["basePath"].as_str().map(str::to_string),
         case_insensitive: q["caseInsensitive"].as_bool().unwrap_or(false),
@@ -43,7 +48,11 @@ struct Score {
 fn score_case(name: &str) -> Score {
     let (idx, q) = load(name);
     let ci = q["caseInsensitive"].as_bool().unwrap_or(false);
-    let mut s = Score { ok: 0, total: 0, failures: vec![] };
+    let mut s = Score {
+        ok: 0,
+        total: 0,
+        failures: vec![],
+    };
     for f in q["forward"].as_array().unwrap() {
         s.total += 1;
         let path = abs_path(&q, f["file"].as_str().unwrap());
@@ -63,7 +72,10 @@ fn score_case(name: &str) -> Score {
         if first_page_ok && all_found && r.rects.len() == exp.len() {
             s.ok += 1;
         } else if s.failures.len() < 5 {
-            s.failures.push(format!("{name} avant {}:{line} -> {:?} attendu {exp:?}", f["file"], r.rects));
+            s.failures.push(format!(
+                "{name} avant {}:{line} -> {:?} attendu {exp:?}",
+                f["file"], r.rects
+            ));
         }
     }
     for i in q["inverse"].as_array().unwrap() {
@@ -76,7 +88,10 @@ fn score_case(name: &str) -> Score {
             Some(h) if h.path == exp_path && (h.line as i64 - exp_line).abs() <= 1 => s.ok += 1,
             _ => {
                 if s.failures.len() < 10 {
-                    s.failures.push(format!("{name} inverse p{page} ({}, {}) -> {hit:?} attendu {exp_path}:{exp_line}", i["x"], i["y"]));
+                    s.failures.push(format!(
+                        "{name} inverse p{page} ({}, {}) -> {hit:?} attendu {exp_path}:{exp_line}",
+                        i["x"], i["y"]
+                    ));
                 }
             }
         }
@@ -86,20 +101,37 @@ fn score_case(name: &str) -> Score {
 
 #[test]
 fn concordance_at_least_95_percent() {
-    let cases = ["simple", "multifile", "maths", "figure", "twocolumn", "magnification", "uncompressed"];
+    let cases = [
+        "simple",
+        "multifile",
+        "maths",
+        "figure",
+        "twocolumn",
+        "magnification",
+        "uncompressed",
+    ];
     let mut ok = 0;
     let mut total = 0;
     let mut failures = Vec::new();
     for c in cases {
         let s = score_case(c);
-        eprintln!("{c} : {}/{} ({:.1} %)", s.ok, s.total, 100.0 * s.ok as f64 / s.total.max(1) as f64);
+        eprintln!(
+            "{c} : {}/{} ({:.1} %)",
+            s.ok,
+            s.total,
+            100.0 * s.ok as f64 / s.total.max(1) as f64
+        );
         ok += s.ok;
         total += s.total;
         failures.extend(s.failures);
     }
     let pct = 100.0 * ok as f64 / total as f64;
     eprintln!("concordance globale : {ok}/{total} = {pct:.2} %");
-    assert!(pct >= 95.0, "concordance {pct:.2} % < 95 %\n{}", failures.join("\n"));
+    assert!(
+        pct >= 95.0,
+        "concordance {pct:.2} % < 95 %\n{}",
+        failures.join("\n")
+    );
     // Sur des fixtures synthétiques, on attend l'exactitude.
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
@@ -145,11 +177,20 @@ fn near_line_and_empty() {
 fn wrapped_paragraph_gives_several_rects() {
     let (idx, q) = load("simple");
     let path = abs_path(&q, "main.tex");
-    let multi = q["forward"].as_array().unwrap().iter().find(|f| f["expectedRects"].as_array().unwrap().len() >= 3).unwrap();
+    let multi = q["forward"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|f| f["expectedRects"].as_array().unwrap().len() >= 3)
+        .unwrap();
     let r = idx.forward(&path, multi["line"].as_u64().unwrap() as u32, false);
     assert!(r.rects.len() >= 3);
     // Triés par page puis y.
-    assert!(r.rects.windows(2).all(|w| (w[0].page, w[0].y) <= (w[1].page, w[1].y)));
+    assert!(
+        r.rects
+            .windows(2)
+            .all(|w| (w[0].page, w[0].y) <= (w[1].page, w[1].y))
+    );
 }
 
 #[test]
@@ -158,7 +199,9 @@ fn inverse_outside_text_uses_nearest_baseline() {
     // Dans la marge gauche, à hauteur de la première ligne.
     let first = &q["forward"].as_array().unwrap()[0];
     let r = &first["expectedRects"][0];
-    let hit = idx.inverse(1, 10.0, r["y"].as_f64().unwrap() + 3.0).unwrap();
+    let hit = idx
+        .inverse(1, 10.0, r["y"].as_f64().unwrap() + 3.0)
+        .unwrap();
     assert_eq!(hit.line as u64, first["line"].as_u64().unwrap());
     assert!(idx.inverse(0, 1.0, 1.0).is_none());
     assert!(idx.inverse(9999, 1.0, 1.0).is_none());
@@ -166,11 +209,23 @@ fn inverse_outside_text_uses_nearest_baseline() {
 
 #[test]
 fn errors() {
-    assert_eq!(parse_bytes(b"", &ReadOptions::default()).unwrap_err(), ReadError::NotSynctex);
-    assert_eq!(parse_bytes(b"hello\nworld\n", &ReadOptions::default()).unwrap_err(), ReadError::NotSynctex);
-    assert!(matches!(parse_bytes(&[0x1f, 0x8b, 0, 1, 2], &ReadOptions::default()), Err(ReadError::Gzip(_))));
+    assert_eq!(
+        parse_bytes(b"", &ReadOptions::default()).unwrap_err(),
+        ReadError::NotSynctex
+    );
+    assert_eq!(
+        parse_bytes(b"hello\nworld\n", &ReadOptions::default()).unwrap_err(),
+        ReadError::NotSynctex
+    );
+    assert!(matches!(
+        parse_bytes(&[0x1f, 0x8b, 0, 1, 2], &ReadOptions::default()),
+        Err(ReadError::Gzip(_))
+    ));
     let bad = b"SyncTeX Version:1\nContent:\n{1\n(zzz\n}1\n";
-    assert!(matches!(parse_bytes(bad, &ReadOptions::default()), Err(ReadError::Format(_, _))));
+    assert!(matches!(
+        parse_bytes(bad, &ReadOptions::default()),
+        Err(ReadError::Format(_, _))
+    ));
 }
 
 #[test]
@@ -186,7 +241,10 @@ fn big_document_loads() {
         let l = 1 + (i * 37) % lines;
         assert!(!idx.forward(&path, l, false).rects.is_empty());
         let r = idx.forward(&path, l, false).rects[0];
-        assert!(idx.inverse(r.page, r.x + 5.0, r.y + r.height / 2.0).is_some());
+        assert!(
+            idx.inverse(r.page, r.x + 5.0, r.y + r.height / 2.0)
+                .is_some()
+        );
     }
     let q_ms = t.elapsed().as_secs_f64() * 1000.0 / 2000.0;
     eprintln!("200 pages : chargement {load_ms:.1} ms, requête moyenne {q_ms:.3} ms");

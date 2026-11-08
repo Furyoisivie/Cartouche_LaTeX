@@ -87,10 +87,16 @@ pub struct LogContext {
 
 impl LogContext {
     pub fn tex() -> Self {
-        Self { kind: LogKind::Tex, max_print_line: Some(1000) }
+        Self {
+            kind: LogKind::Tex,
+            max_print_line: Some(1000),
+        }
     }
     pub fn of(kind: LogKind) -> Self {
-        Self { kind, max_print_line: Some(1000) }
+        Self {
+            kind,
+            max_print_line: Some(1000),
+        }
     }
 }
 

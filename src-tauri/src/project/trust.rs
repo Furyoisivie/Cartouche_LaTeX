@@ -12,7 +12,10 @@ pub fn key(dir: &Path) -> String {
 }
 
 pub fn load(path: &Path) -> BTreeMap<String, TrustState> {
-    std::fs::read(path).ok().and_then(|b| serde_json::from_slice::<BTreeMap<String, TrustState>>(&b).ok()).unwrap_or_default()
+    std::fs::read(path)
+        .ok()
+        .and_then(|b| serde_json::from_slice::<BTreeMap<String, TrustState>>(&b).ok())
+        .unwrap_or_default()
 }
 
 pub fn save(path: &Path, m: &BTreeMap<String, TrustState>) -> std::io::Result<()> {

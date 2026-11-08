@@ -2,6 +2,7 @@
 //! Détection de la distribution TeX (TEX-01 à TEX-03, TEX-08) et rapport
 //! d'environnement (`EnvReport`, planche 2 de `mockup_states.html`).
 
+pub mod env;
 pub mod miktex;
 pub mod tectonic_dl;
 #[cfg(unix)]
@@ -64,7 +65,13 @@ fn fill_from_dir(fs: &dyn Fs, dir: &Path, loc: &mut Located) {
 
 /// Localise les outils (TEX-01) : `tex.binDir`, PATH, emplacements connus,
 /// puis Tectonic (`tex.binDir`, PATH, dossier d'outils).
-pub fn locate(fs: &dyn Fs, bin_dir_setting: Option<&Path>, path_var: Option<&std::ffi::OsStr>, known: &[PathBuf], tools_dir: &Path) -> Located {
+pub fn locate(
+    fs: &dyn Fs,
+    bin_dir_setting: Option<&Path>,
+    path_var: Option<&std::ffi::OsStr>,
+    known: &[PathBuf],
+    tools_dir: &Path,
+) -> Located {
     let mut loc = Located::default();
     // (1) tex.binDir
     if let Some(b) = bin_dir_setting
@@ -139,15 +146,31 @@ pub fn parse_engine_version(out: &str) -> Option<VersionInfo> {
     let re_tl = regex::Regex::new(r"TeX Live (\d{4})").unwrap();
     let head: String = out.lines().take(3).collect::<Vec<_>>().join(" ");
     if let Some(c) = re_mik.captures(&head) {
-        return Some(VersionInfo { kind: TexDistributionKind::Miktex, year: None, version: Some(c[1].to_string()) });
+        return Some(VersionInfo {
+            kind: TexDistributionKind::Miktex,
+            year: None,
+            version: Some(c[1].to_string()),
+        });
     }
     if let Some(c) = re_tl.captures(&head) {
         let year: u32 = c[1].parse().ok()?;
-        return Some(VersionInfo { kind: TexDistributionKind::Texlive, year: Some(year), version: Some(format!("TeX Live {year}")) });
+        return Some(VersionInfo {
+            kind: TexDistributionKind::Texlive,
+            year: Some(year),
+            version: Some(format!("TeX Live {year}")),
+        });
     }
     // Distribution non identifiée (Debian texlive, W32TeX...) : traitée comme TeX Live.
-    if first.contains("pdfTeX") || first.contains("XeTeX") || first.contains("LuaHBTeX") || first.contains("LuaTeX") {
-        return Some(VersionInfo { kind: TexDistributionKind::Texlive, year: None, version: None });
+    if first.contains("pdfTeX")
+        || first.contains("XeTeX")
+        || first.contains("LuaHBTeX")
+        || first.contains("LuaTeX")
+    {
+        return Some(VersionInfo {
+            kind: TexDistributionKind::Texlive,
+            year: None,
+            version: None,
+        });
     }
     None
 }
@@ -155,7 +178,9 @@ pub fn parse_engine_version(out: &str) -> Option<VersionInfo> {
 /// `perl -v` : "This is perl 5, version 38, subversion 2 (v5.38.2)".
 pub fn parse_perl_version(out: &str) -> Option<String> {
     let re = regex::Regex::new(r"\(v(\d+\.\d+\.\d+)\)").unwrap();
-    re.captures(out).map(|c| c[1].to_string()).or_else(|| out.contains("This is perl").then(|| "5".to_string()))
+    re.captures(out)
+        .map(|c| c[1].to_string())
+        .or_else(|| out.contains("This is perl").then(|| "5".to_string()))
 }
 
 /// `tectonic --version` : "Tectonic 0.17.0".
@@ -167,7 +192,8 @@ pub fn parse_tectonic_version(out: &str) -> Option<String> {
 /// `<x> --version` générique : premier numéro de version.
 pub fn parse_generic_version(out: &str) -> Option<String> {
     let re = regex::Regex::new(r"(\d+\.\d+(?:\.\d+)?)").unwrap();
-    re.captures(out.lines().next().unwrap_or("")).map(|c| c[1].to_string())
+    re.captures(out.lines().next().unwrap_or(""))
+        .map(|c| c[1].to_string())
 }
 
 /// Cache de détection (`env-cache.json`, TEX-02).
@@ -182,14 +208,20 @@ pub struct EnvCache {
 }
 
 pub fn exe_stamp(p: &Path) -> i64 {
-    std::fs::metadata(p).ok().map(|m| crate::files::mtime_ms(&m)).unwrap_or(-1)
+    std::fs::metadata(p)
+        .ok()
+        .map(|m| crate::files::mtime_ms(&m))
+        .unwrap_or(-1)
 }
 
 impl EnvCache {
     pub fn is_valid(&self, path_var: &str, bin_dir_setting: Option<&str>) -> bool {
         self.path_var == path_var
             && self.bin_dir_setting.as_deref() == bin_dir_setting
-            && self.stamps.iter().all(|(p, t)| exe_stamp(Path::new(p)) == *t)
+            && self
+                .stamps
+                .iter()
+                .all(|(p, t)| exe_stamp(Path::new(p)) == *t)
     }
 }
 
@@ -207,9 +239,17 @@ pub struct DetectInputs {
 pub async fn probe_distribution(inp: &DetectInputs, loc: &Located) -> TexDistribution {
     let mut tex = TexDistribution::none();
     tex.bin_dir = loc.bin_dir.as_deref().map(crate::files::paths::display_abs);
-    tex.tools = loc.tools.iter().map(|(k, v)| (*k, crate::files::paths::display_abs(v))).collect();
+    tex.tools = loc
+        .tools
+        .iter()
+        .map(|(k, v)| (*k, crate::files::paths::display_abs(v)))
+        .collect();
     // Sondes en parallèle : moteur, perl, tectonic.
-    let engine = loc.tools.get(&TexTool::Pdflatex).or_else(|| loc.tools.get(&TexTool::Xelatex)).cloned();
+    let engine = loc
+        .tools
+        .get(&TexTool::Pdflatex)
+        .or_else(|| loc.tools.get(&TexTool::Xelatex))
+        .cloned();
     let perl_candidate = inp
         .perl_setting
         .clone()
@@ -251,7 +291,8 @@ pub async fn probe_distribution(inp: &DetectInputs, loc: &Located) -> TexDistrib
         && let Some(p) = &perl_candidate
     {
         tex.perl_usable = true;
-        tex.tools.insert(TexTool::Perl, crate::files::paths::display_abs(p));
+        tex.tools
+            .insert(TexTool::Perl, crate::files::paths::display_abs(p));
     }
     // latexmk sous MiKTeX sans Perl : indisponible (section 2).
     if let Some((_, out)) = &tect_out {
@@ -261,7 +302,8 @@ pub async fn probe_distribution(inp: &DetectInputs, loc: &Located) -> TexDistrib
         tex.kind = TexDistributionKind::TectonicOnly;
     }
     if tex.kind == TexDistributionKind::Miktex {
-        tex.miktex_auto_install = miktex::read_auto_install(loc.tools.get(&TexTool::Initexmf).map(|p| p.as_path())).await;
+        tex.miktex_auto_install =
+            miktex::read_auto_install(loc.tools.get(&TexTool::Initexmf).map(|p| p.as_path())).await;
     }
     tex
 }
@@ -269,15 +311,25 @@ pub async fn probe_distribution(inp: &DetectInputs, loc: &Located) -> TexDistrib
 /// `<texlive>\tlpkg\tlperl\bin\perl.exe` à partir de `<texlive>\bin\windows`.
 pub fn tlperl_from_bin(bin: &Path) -> Option<PathBuf> {
     let root = bin.parent()?.parent()?;
-    let p = root.join("tlpkg").join("tlperl").join("bin").join(if cfg!(windows) { "perl.exe" } else { "perl" });
+    let p = root
+        .join("tlpkg")
+        .join("tlperl")
+        .join("bin")
+        .join(if cfg!(windows) { "perl.exe" } else { "perl" });
     p.is_file().then_some(p)
 }
 
 fn link(label: &str, url: &str) -> EnvAction {
-    EnvAction::Link { label: label.into(), url: url.into() }
+    EnvAction::Link {
+        label: label.into(),
+        url: url.into(),
+    }
 }
 fn command(label: &str, c: EnvCommand) -> EnvAction {
-    EnvAction::Command { label: label.into(), command: c }
+    EnvAction::Command {
+        label: label.into(),
+        command: c,
+    }
 }
 
 pub const URL_MIKTEX: &str = "https://miktex.org/download";
@@ -289,7 +341,15 @@ pub const URL_GIT: &str = "https://git-scm.com/download/win";
 pub const URL_PWSH: &str = "https://aka.ms/powershell";
 
 fn item(id: EnvComponentId, state: EnvState, label: &str) -> EnvItem {
-    EnvItem { id, state, label: label.into(), version: None, path: None, detail: None, actions: vec![] }
+    EnvItem {
+        id,
+        state,
+        label: label.into(),
+        version: None,
+        path: None,
+        detail: None,
+        actions: vec![],
+    }
 }
 
 pub fn checking_items() -> Vec<EnvItem> {
@@ -335,15 +395,22 @@ pub fn tex_items(tex: &TexDistribution) -> Vec<EnvItem> {
             dist.path = tex.bin_dir.clone();
             if tex.miktex_auto_install != Some(MiktexAutoInstall::Yes) {
                 dist.state = EnvState::Warning;
-                dist.detail = Some("Installation automatique des paquets manquants désactivée.".into());
-                dist.actions.push(command("Activer l'installation automatique", EnvCommand::MiktexAutoInstall));
+                dist.detail =
+                    Some("Installation automatique des paquets manquants désactivée.".into());
+                dist.actions.push(command(
+                    "Activer l'installation automatique",
+                    EnvCommand::MiktexAutoInstall,
+                ));
             }
         }
         TexDistributionKind::TectonicOnly => {
             dist.state = EnvState::Warning;
             dist.label = "Tectonic seul".into();
             dist.detail = Some("XeTeX uniquement ; pdfLaTeX et LuaLaTeX indisponibles.".into());
-            dist.actions = vec![link("Installer MiKTeX", URL_MIKTEX), link("Installer TeX Live", URL_TEXLIVE)];
+            dist.actions = vec![
+                link("Installer MiKTeX", URL_MIKTEX),
+                link("Installer TeX Live", URL_TEXLIVE),
+            ];
         }
         TexDistributionKind::None => {
             dist.state = EnvState::Missing;
@@ -357,7 +424,10 @@ pub fn tex_items(tex: &TexDistribution) -> Vec<EnvItem> {
         }
     }
     out.push(dist);
-    let has_dist = matches!(tex.kind, TexDistributionKind::Texlive | TexDistributionKind::Miktex);
+    let has_dist = matches!(
+        tex.kind,
+        TexDistributionKind::Texlive | TexDistributionKind::Miktex
+    );
     // latexmk
     let mut lmk = item(C::Latexmk, EnvState::Missing, "latexmk");
     if let Some(p) = path_of(TexTool::Latexmk) {
@@ -373,7 +443,15 @@ pub fn tex_items(tex: &TexDistribution) -> Vec<EnvItem> {
     }
     out.push(lmk);
     // Perl
-    let mut perl = item(C::Perl, if tex.perl_usable { EnvState::Found } else { EnvState::Missing }, "Perl pour latexmk");
+    let mut perl = item(
+        C::Perl,
+        if tex.perl_usable {
+            EnvState::Found
+        } else {
+            EnvState::Missing
+        },
+        "Perl pour latexmk",
+    );
     perl.path = path_of(TexTool::Perl);
     if !tex.perl_usable && has_dist {
         perl.state = EnvState::Warning;
@@ -386,37 +464,77 @@ pub fn tex_items(tex: &TexDistribution) -> Vec<EnvItem> {
         .filter(|t| tex.tools.contains_key(t))
         .map(|t| t.exe_name())
         .collect();
-    let mut eng = item(C::Engines, if engines.len() == 3 { EnvState::Found } else if engines.is_empty() { EnvState::Missing } else { EnvState::Warning }, "Moteurs");
-    eng.detail = Some(if engines.is_empty() { "Aucun moteur trouvé.".into() } else { engines.join(", ") });
+    let mut eng = item(
+        C::Engines,
+        if engines.len() == 3 {
+            EnvState::Found
+        } else if engines.is_empty() {
+            EnvState::Missing
+        } else {
+            EnvState::Warning
+        },
+        "Moteurs",
+    );
+    eng.detail = Some(if engines.is_empty() {
+        "Aucun moteur trouvé.".into()
+    } else {
+        engines.join(", ")
+    });
     out.push(eng);
     for (t, id) in [(TexTool::Biber, C::Biber), (TexTool::Synctex, C::Synctex)] {
-        let mut it = item(id, if tex.tools.contains_key(&t) { EnvState::Found } else { EnvState::Missing }, t.exe_name());
+        let mut it = item(
+            id,
+            if tex.tools.contains_key(&t) {
+                EnvState::Found
+            } else {
+                EnvState::Missing
+            },
+            t.exe_name(),
+        );
         it.path = path_of(t);
         if t == TexTool::Synctex && it.state == EnvState::Missing {
             it.state = EnvState::Warning;
-            it.detail = Some("Index SyncTeX natif utilisé ; le repli en ligne de commande est indisponible.".into());
+            it.detail = Some(
+                "Index SyncTeX natif utilisé ; le repli en ligne de commande est indisponible."
+                    .into(),
+            );
         }
         out.push(it);
     }
-    let mut tect = item(C::Tectonic, if tex.tools.contains_key(&TexTool::Tectonic) { EnvState::Found } else { EnvState::Missing }, "Tectonic");
+    let mut tect = item(
+        C::Tectonic,
+        if tex.tools.contains_key(&TexTool::Tectonic) {
+            EnvState::Found
+        } else {
+            EnvState::Missing
+        },
+        "Tectonic",
+    );
     tect.version = tex.tectonic_version.clone();
     tect.path = path_of(TexTool::Tectonic);
     if tect.state == EnvState::Missing {
         tect.detail = Some("Télécharger (environ 20 Mo)".into());
-        tect.actions.push(command("Télécharger", EnvCommand::TectonicDownload));
+        tect.actions
+            .push(command("Télécharger", EnvCommand::TectonicDownload));
     }
     out.push(tect);
     out
 }
 
 /// Ligne pour un outil en ligne de commande (`claude`, `codex`, `git`, `pwsh`).
-pub async fn cli_item(id: EnvComponentId, label: &str, exe: Option<PathBuf>, missing_link: (&str, &str)) -> EnvItem {
+pub async fn cli_item(
+    id: EnvComponentId,
+    label: &str,
+    exe: Option<PathBuf>,
+    missing_link: (&str, &str),
+) -> EnvItem {
     let mut it = item(id, EnvState::Missing, label);
     match exe {
         Some(p) => {
             it.state = EnvState::Found;
             it.path = Some(crate::files::paths::display_abs(&p));
-            if let Some((_, out)) = crate::proc::run_probe(&p, &["--version"], PROBE_TIMEOUT).await {
+            if let Some((_, out)) = crate::proc::run_probe(&p, &["--version"], PROBE_TIMEOUT).await
+            {
                 it.version = parse_generic_version(&out);
             }
         }
@@ -466,7 +584,11 @@ mod tests {
     }
 
     fn exe(name: &str) -> String {
-        if cfg!(windows) { format!("{name}.exe") } else { name.to_string() }
+        if cfg!(windows) {
+            format!("{name}.exe")
+        } else {
+            name.to_string()
+        }
     }
 
     #[test]
@@ -487,16 +609,27 @@ mod tests {
         let l = locate(&fs, None, Some(&empty), &[tl.clone(), mk.clone()], &tools);
         assert_eq!(l.bin_dir.as_ref(), Some(&tl));
         assert!(l.tools.contains_key(&TexTool::Latexmk));
-        assert_eq!(l.tools.get(&TexTool::Tectonic), Some(&tools.join("tectonic").join(exe("tectonic"))));
+        assert_eq!(
+            l.tools.get(&TexTool::Tectonic),
+            Some(&tools.join("tectonic").join(exe("tectonic")))
+        );
         // (2) PATH avant les emplacements connus.
         let path = std::env::join_paths([mk.clone()]).unwrap();
-        let l = locate(&fs, None, Some(&path), &[tl.clone()], &tools);
+        let l = locate(&fs, None, Some(&path), std::slice::from_ref(&tl), &tools);
         assert_eq!(l.bin_dir.as_ref(), Some(&mk));
         // (1) tex.binDir en premier.
-        let l = locate(&fs, Some(&custom), Some(&path), &[tl.clone()], &tools);
+        let l = locate(
+            &fs,
+            Some(&custom),
+            Some(&path),
+            std::slice::from_ref(&tl),
+            &tools,
+        );
         assert_eq!(l.bin_dir.as_ref(), Some(&custom));
         // Rien.
-        let fs2 = FakeFs { files: HashSet::new() };
+        let fs2 = FakeFs {
+            files: HashSet::new(),
+        };
         let l = locate(&fs2, None, Some(&empty), &[tl], &tools);
         assert_eq!(l, Located::default());
     }
@@ -506,17 +639,38 @@ mod tests {
         let tl = "pdfTeX 3.141592653-2.6-1.40.28 (TeX Live 2026)\nkpathsea version 6.4.2\nCopyright 2026 Han The Thanh (pdfTeX) et al.";
         assert_eq!(
             parse_engine_version(tl).unwrap(),
-            VersionInfo { kind: TexDistributionKind::Texlive, year: Some(2026), version: Some("TeX Live 2026".into()) }
+            VersionInfo {
+                kind: TexDistributionKind::Texlive,
+                year: Some(2026),
+                version: Some("TeX Live 2026".into())
+            }
         );
         let mk = "MiKTeX-pdfTeX 4.22 (MiKTeX 25.4)\n© 1982 D. E. Knuth, © 1996-2025 Hàn Thế Thành\nTeX is a trademark of the American Mathematical Society.";
         let v = parse_engine_version(mk).unwrap();
-        assert_eq!((v.kind, v.version.as_deref()), (TexDistributionKind::Miktex, Some("25.4")));
+        assert_eq!(
+            (v.kind, v.version.as_deref()),
+            (TexDistributionKind::Miktex, Some("25.4"))
+        );
         let deb = "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian)\n";
         assert_eq!(parse_engine_version(deb).unwrap().year, Some(2023));
-        assert_eq!(parse_perl_version("\nThis is perl 5, version 38, subversion 2 (v5.38.2) built for x86_64"), Some("5.38.2".into()));
-        assert_eq!(parse_tectonic_version("Tectonic 0.17.0"), Some("0.17.0".into()));
-        assert_eq!(parse_generic_version("2.1.29 (Claude Code)"), Some("2.1.29".into()));
-        assert_eq!(parse_generic_version("git version 2.51.0.windows.1"), Some("2.51.0".into()));
+        assert_eq!(
+            parse_perl_version(
+                "\nThis is perl 5, version 38, subversion 2 (v5.38.2) built for x86_64"
+            ),
+            Some("5.38.2".into())
+        );
+        assert_eq!(
+            parse_tectonic_version("Tectonic 0.17.0"),
+            Some("0.17.0".into())
+        );
+        assert_eq!(
+            parse_generic_version("2.1.29 (Claude Code)"),
+            Some("2.1.29".into())
+        );
+        assert_eq!(
+            parse_generic_version("git version 2.51.0.windows.1"),
+            Some("2.51.0".into())
+        );
     }
 
     #[test]
@@ -524,14 +678,28 @@ mod tests {
         let mut tex = TexDistribution::none();
         let rows = tex_items(&tex);
         assert_eq!(rows[0].state, EnvState::Missing);
-        assert!(rows[0].actions.iter().any(|a| matches!(a, EnvAction::Command { command: EnvCommand::TectonicDownload, .. })));
+        assert!(rows[0].actions.iter().any(|a| matches!(
+            a,
+            EnvAction::Command {
+                command: EnvCommand::TectonicDownload,
+                ..
+            }
+        )));
         tex.kind = TexDistributionKind::Miktex;
-        tex.tools.insert(TexTool::Latexmk, "C:/m/latexmk.exe".into());
-        tex.tools.insert(TexTool::Pdflatex, "C:/m/pdflatex.exe".into());
+        tex.tools
+            .insert(TexTool::Latexmk, "C:/m/latexmk.exe".into());
+        tex.tools
+            .insert(TexTool::Pdflatex, "C:/m/pdflatex.exe".into());
         let rows = tex_items(&tex);
-        let lmk = rows.iter().find(|r| r.id == EnvComponentId::Latexmk).unwrap();
+        let lmk = rows
+            .iter()
+            .find(|r| r.id == EnvComponentId::Latexmk)
+            .unwrap();
         assert_eq!(lmk.state, EnvState::Warning);
-        assert_eq!(lmk.detail.as_deref(), Some("Perl introuvable : recette directe utilisée."));
+        assert_eq!(
+            lmk.detail.as_deref(),
+            Some("Perl introuvable : recette directe utilisée.")
+        );
         let ser = serde_json::to_value(&rows[0].actions[0]).unwrap();
         assert_eq!(ser["type"], "command");
         assert_eq!(ser["command"], "miktexAutoInstall");

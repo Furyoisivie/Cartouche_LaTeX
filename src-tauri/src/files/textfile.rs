@@ -49,7 +49,9 @@ pub fn magic_encoding(bytes: &[u8]) -> Option<TextEncoding> {
     let m = texmeta::parse_magic(&text);
     let enc = m.encoding?.to_ascii_lowercase();
     match enc.as_str() {
-        "latin1" | "latin-1" | "iso-8859-1" | "iso8859-1" | "isolatin" | "iso-latin-1" => Some(TextEncoding::Iso8859_1),
+        "latin1" | "latin-1" | "iso-8859-1" | "iso8859-1" | "isolatin" | "iso-latin-1" => {
+            Some(TextEncoding::Iso8859_1)
+        }
         "cp1252" | "windows-1252" | "ansinew" | "windows1252" => Some(TextEncoding::Windows1252),
         "utf8" | "utf-8" => Some(TextEncoding::Utf8),
         _ => None,
@@ -93,10 +95,15 @@ fn decode_single_byte(bytes: &[u8], enc: TextEncoding) -> String {
 }
 
 fn decode_utf16le(bytes: &[u8]) -> Result<String, DecodeError> {
-    if bytes.len() % 2 != 0 {
-        return Err(DecodeError::Encoding("longueur impaire pour de l'UTF-16".into()));
+    if !bytes.len().is_multiple_of(2) {
+        return Err(DecodeError::Encoding(
+            "longueur impaire pour de l'UTF-16".into(),
+        ));
     }
-    let units: Vec<u16> = bytes.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+    let units: Vec<u16> = bytes
+        .chunks_exact(2)
+        .map(|c| u16::from_le_bytes([c[0], c[1]]))
+        .collect();
     String::from_utf16(&units).map_err(|_| DecodeError::Encoding("UTF-16 invalide".into()))
 }
 
@@ -105,20 +112,30 @@ pub fn decode(bytes: &[u8], forced: Option<TextEncoding>) -> Result<Decoded, Dec
     let (raw, encoding) = match forced {
         Some(TextEncoding::Utf8Bom) | Some(TextEncoding::Utf8) => {
             let body = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF][..]).unwrap_or(bytes);
-            let s = std::str::from_utf8(body).map_err(|e| DecodeError::Encoding(format!("UTF-8 invalide à l'octet {}", e.valid_up_to())))?;
-            let enc = if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) { TextEncoding::Utf8Bom } else { forced.unwrap() };
+            let s = std::str::from_utf8(body).map_err(|e| {
+                DecodeError::Encoding(format!("UTF-8 invalide à l'octet {}", e.valid_up_to()))
+            })?;
+            let enc = if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) {
+                TextEncoding::Utf8Bom
+            } else {
+                forced.unwrap()
+            };
             (s.to_string(), enc)
         }
         Some(TextEncoding::Utf16Le) => {
             let body = bytes.strip_prefix(&[0xFF, 0xFE][..]).unwrap_or(bytes);
             (decode_utf16le(body)?, TextEncoding::Utf16Le)
         }
-        Some(enc @ (TextEncoding::Windows1252 | TextEncoding::Iso8859_1)) => (decode_single_byte(bytes, enc), enc),
+        Some(enc @ (TextEncoding::Windows1252 | TextEncoding::Iso8859_1)) => {
+            (decode_single_byte(bytes, enc), enc)
+        }
         None => {
             if let Some(body) = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF][..]) {
                 match std::str::from_utf8(body) {
                     Ok(s) => (s.to_string(), TextEncoding::Utf8Bom),
-                    Err(_) => return Err(DecodeError::Encoding("UTF-8 invalide malgré le BOM".into())),
+                    Err(_) => {
+                        return Err(DecodeError::Encoding("UTF-8 invalide malgré le BOM".into()));
+                    }
                 }
             } else if let Some(body) = bytes.strip_prefix(&[0xFF, 0xFE][..]) {
                 (decode_utf16le(body)?, TextEncoding::Utf16Le)
@@ -127,17 +144,23 @@ pub fn decode(bytes: &[u8], forced: Option<TextEncoding>) -> Result<Decoded, Dec
                     return Err(DecodeError::Binary);
                 }
                 match magic_encoding(bytes) {
-                    Some(enc @ (TextEncoding::Windows1252 | TextEncoding::Iso8859_1)) => (decode_single_byte(bytes, enc), enc),
+                    Some(enc @ (TextEncoding::Windows1252 | TextEncoding::Iso8859_1)) => {
+                        (decode_single_byte(bytes, enc), enc)
+                    }
                     _ => match std::str::from_utf8(bytes) {
                         Ok(s) => (s.to_string(), TextEncoding::Utf8),
                         Err(_) => {
-                            let mut det = chardetng::EncodingDetector::new(chardetng::Iso2022JpDetection::Deny);
+                            let mut det = chardetng::EncodingDetector::new(
+                                chardetng::Iso2022JpDetection::Deny,
+                            );
                             det.feed(bytes, true);
                             let guess = det.guess(Some(b"fr"), chardetng::Utf8Detection::Deny);
                             // chardetng ne distingue pas ISO-8859-1 (traité comme windows-1252 par le WHATWG) :
                             // ISO-8859-1 seulement si aucun octet 0x80..0x9F n'apparaît et que la détection
                             // n'a pas reconnu un autre encodage occidental.
-                            let enc = if guess == encoding_rs::WINDOWS_1252 && !bytes.iter().any(|b| (0x80..=0x9F).contains(b)) {
+                            let enc = if guess == encoding_rs::WINDOWS_1252
+                                && !bytes.iter().any(|b| (0x80..=0x9F).contains(b))
+                            {
                                 TextEncoding::Iso8859_1
                             } else {
                                 TextEncoding::Windows1252
@@ -150,7 +173,12 @@ pub fn decode(bytes: &[u8], forced: Option<TextEncoding>) -> Result<Decoded, Dec
         }
     };
     let (eol, mixed_eol) = eol_stats(&raw);
-    Ok(Decoded { text: normalize_newlines(raw), encoding, eol, mixed_eol })
+    Ok(Decoded {
+        text: normalize_newlines(raw),
+        encoding,
+        eol,
+        mixed_eol,
+    })
 }
 
 fn position_of(text: &str, byte_idx: usize) -> (u32, u32) {
@@ -178,7 +206,9 @@ fn representable(c: char, encoding: TextEncoding) -> bool {
 
 /// Premier caractère non représentable dans `encoding` (position dans `text`).
 pub fn first_unencodable(text: &str, encoding: TextEncoding) -> Option<UnencodableChar> {
-    let (i, ch) = text.char_indices().find(|&(_, c)| !representable(c, encoding))?;
+    let (i, ch) = text
+        .char_indices()
+        .find(|&(_, c)| !representable(c, encoding))?;
     let (line, column) = position_of(text, i);
     Some(UnencodableChar { line, column, ch })
 }
@@ -270,13 +300,19 @@ mod tests {
 
     #[test]
     fn binary_detection() {
-        assert_eq!(decode(b"%PDF-1.5\n\x00\x01\x02", None), Err(DecodeError::Binary));
+        assert_eq!(
+            decode(b"%PDF-1.5\n\x00\x01\x02", None),
+            Err(DecodeError::Binary)
+        );
         let mut u16 = vec![0xFF, 0xFE];
         for u in "é\r\n".encode_utf16() {
             u16.extend_from_slice(&u.to_le_bytes());
         }
         let d = decode(&u16, None).unwrap();
-        assert_eq!((d.encoding, d.text.as_str(), d.eol), (TextEncoding::Utf16Le, "é\n", Eol::Crlf));
+        assert_eq!(
+            (d.encoding, d.text.as_str(), d.eol),
+            (TextEncoding::Utf16Le, "é\n", Eol::Crlf)
+        );
         assert_eq!(encode(&d.text, d.encoding, d.eol).unwrap(), u16);
     }
 

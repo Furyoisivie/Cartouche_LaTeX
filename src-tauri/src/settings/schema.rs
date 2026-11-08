@@ -41,10 +41,20 @@ pub struct Key {
 
 macro_rules! k {
     ($name:literal, $kind:expr, $def:expr) => {
-        Key { name: $name, kind: $kind, portable: || json!($def), desktop: None }
+        Key {
+            name: $name,
+            kind: $kind,
+            portable: || json!($def),
+            desktop: None,
+        }
     };
     ($name:literal, $kind:expr, P $p:expr, B $b:expr) => {
-        Key { name: $name, kind: $kind, portable: || json!($p), desktop: Some(|| json!($b)) }
+        Key {
+            name: $name,
+            kind: $kind,
+            portable: || json!($p),
+            desktop: Some(|| json!($b)),
+        }
     };
 }
 
@@ -70,10 +80,26 @@ pub fn keys() -> &'static [Key] {
     static KEYS: std::sync::OnceLock<Vec<Key>> = std::sync::OnceLock::new();
     KEYS.get_or_init(|| {
         vec![
-            k!("appearance.theme", Enum(&["system", "light", "dark"]), "system"),
-            k!("appearance.density", Enum(&["compact", "comfort"]), "compact"),
-            k!("appearance.uiScale", OptFloat(0.9, 2.0, Some(0.1)), Value::Null),
-            k!("appearance.reduceMotion", Enum(&["system", "on", "off"]), "system"),
+            k!(
+                "appearance.theme",
+                Enum(&["system", "light", "dark"]),
+                "system"
+            ),
+            k!(
+                "appearance.density",
+                Enum(&["compact", "comfort"]),
+                "compact"
+            ),
+            k!(
+                "appearance.uiScale",
+                OptFloat(0.9, 2.0, Some(0.1)),
+                Value::Null
+            ),
+            k!(
+                "appearance.reduceMotion",
+                Enum(&["system", "on", "off"]),
+                "system"
+            ),
             k!("window.nativeTitleBar", Bool, false),
             k!("editor.fontFamily", String, "IBM Plex Mono"),
             k!("editor.fontSize", Int(8, 32), 13),
@@ -82,32 +108,68 @@ pub fn keys() -> &'static [Key] {
             k!("editor.insertSpaces", Bool, true),
             k!("editor.wordWrap", Bool, true),
             k!("editor.ligatures", Bool, false),
-            k!("editor.autoSave", Enum(&["off", "onFocusChange", "afterDelay"]), "off"),
+            k!(
+                "editor.autoSave",
+                Enum(&["off", "onFocusChange", "afterDelay"]),
+                "off"
+            ),
             k!("editor.autoSaveDelayMs", Int(200, 10_000), 1000),
             k!("editor.newFileEol", Enum(&["lf", "crlf"]), "lf"),
-            k!("editor.newFileEncoding", Enum(&["utf-8", "utf-8-bom"]), "utf-8"),
+            k!(
+                "editor.newFileEncoding",
+                Enum(&["utf-8", "utf-8-bom"]),
+                "utf-8"
+            ),
             k!("editor.trimTrailingWhitespace", Bool, false),
             k!("compile.recipe", Recipe, "latexmkPdf"),
-            k!("compile.autoMode", Enum(&["onSave", "idle", "off"]), "onSave"),
+            k!(
+                "compile.autoMode",
+                Enum(&["onSave", "idle", "off"]),
+                "onSave"
+            ),
             k!("compile.debounceMs", Int(400, 3000), 900),
             k!("compile.externalQuietMs", Int(300, 5000), 1000),
             k!("compile.outDir", OutDir, ".build"),
             k!("compile.copyPdfToRootDir", Bool, true),
-            k!("compile.revealProblems", Enum(&["always", "never", "ifClosed"]), "ifClosed"),
+            k!(
+                "compile.revealProblems",
+                Enum(&["always", "never", "ifClosed"]),
+                "ifClosed"
+            ),
             k!("compile.shellEscape", Bool, false),
             k!("compile.saveAllBeforeBuild", Bool, true),
             k!("compile.stallTimeoutMs", Int(10_000, 300_000), 30_000),
             k!("compile.compileOnOpen", Bool, P false, B true),
-            k!("compile.extraArgs", StringArray, Vec::<std::string::String>::new()),
-            k!("tex.distribution", Enum(&["auto", "texlive", "miktex", "tectonic"]), "auto"),
+            k!(
+                "compile.extraArgs",
+                StringArray,
+                Vec::<std::string::String>::new()
+            ),
+            k!(
+                "tex.distribution",
+                Enum(&["auto", "texlive", "miktex", "tectonic"]),
+                "auto"
+            ),
             k!("tex.binDir", OptString, Value::Null),
             k!("tex.perlPath", OptString, Value::Null),
             k!("tex.miktexEnableInstaller", Bool, false),
             k!("pdf.rulers", Bool, true),
             k!("pdf.followCursor", Bool, false),
-            k!("pdf.inverseTrigger", Enum(&["ctrlClick", "doubleClick"]), "ctrlClick"),
-            k!("pdf.defaultFit", Enum(&["textWidth", "pageWidth", "page"]), "textWidth"),
-            k!("pdf.scrollMode", Enum(&["continuous", "page"]), "continuous"),
+            k!(
+                "pdf.inverseTrigger",
+                Enum(&["ctrlClick", "doubleClick"]),
+                "ctrlClick"
+            ),
+            k!(
+                "pdf.defaultFit",
+                Enum(&["textWidth", "pageWidth", "page"]),
+                "textWidth"
+            ),
+            k!(
+                "pdf.scrollMode",
+                Enum(&["continuous", "page"]),
+                "continuous"
+            ),
             k!("pdf.bitmapCachePages", Int(2, 60), P 6, B 20),
             k!("pdf.maxDevicePixelRatio", Float(1.0, 4.0, None), P 1.5, B 3),
             k!("synctex.backend", Enum(&["auto", "native", "cli"]), "auto"),
@@ -118,7 +180,11 @@ pub fn keys() -> &'static [Key] {
             k!("terminal.scrollback", Int(500, 100_000), P 5000, B 10_000),
             k!("terminal.webgl", Enum(&["auto", "on", "off"]), "auto"),
             k!("terminal.confirmMultilinePaste", Bool, true),
-            k!("terminal.profiles", Profiles, Vec::<std::string::String>::new()),
+            k!(
+                "terminal.profiles",
+                Profiles,
+                Vec::<std::string::String>::new()
+            ),
             k!("ai.enabled", Bool, true),
             k!("ai.ollamaHost", String, "http://127.0.0.1:11434"),
             k!("ai.chatModel", OptString, Value::Null),
@@ -128,12 +194,32 @@ pub fn keys() -> &'static [Key] {
             k!("ai.errorContextLines", Int(0, 50), 10),
             k!("ai.fim.enabled", Bool, false),
             k!("ai.fim.model", OptString, Value::Null),
-            k!("layout.preset", Enum(&["writing", "debug", "agent", "review"]), "writing"),
-            k!("layout.assistantMode", Enum(&["auto", "column", "tab", "hidden"]), "auto"),
-            k!("keyboard.profile", Enum(&["texstudio", "vscode"]), "texstudio"),
-            k!("keyboard.layout", Enum(&["auto", "azertyFr", "qwertyUs"]), "auto"),
+            k!(
+                "layout.preset",
+                Enum(&["writing", "debug", "agent", "review"]),
+                "writing"
+            ),
+            k!(
+                "layout.assistantMode",
+                Enum(&["auto", "column", "tab", "hidden"]),
+                "auto"
+            ),
+            k!(
+                "keyboard.profile",
+                Enum(&["texstudio", "vscode"]),
+                "texstudio"
+            ),
+            k!(
+                "keyboard.layout",
+                Enum(&["auto", "azertyFr", "qwertyUs"]),
+                "auto"
+            ),
             k!("keyboard.keepTexstudioFormatting", Bool, true),
-            k!("performance.preset", Enum(&["portable", "desktop"]), "portable"),
+            k!(
+                "performance.preset",
+                Enum(&["portable", "desktop"]),
+                "portable"
+            ),
             k!("project.rootFollowsActive", Bool, false),
             k!("files.exclude", StringArray, DEFAULT_FILES_EXCLUDE),
             k!("onboarding.completed", Bool, false),
@@ -229,7 +315,10 @@ pub fn validate(name: &str, v: &Value) -> Result<(), String> {
             Some(s) if vals.contains(&s) => {}
             _ => return bad(&format!("une valeur parmi {}", vals.join(", "))),
         },
-        Kind::Int(min, max) => match v.as_i64().or_else(|| v.as_f64().filter(|f| f.fract() == 0.0).map(|f| f as i64)) {
+        Kind::Int(min, max) => match v
+            .as_i64()
+            .or_else(|| v.as_f64().filter(|f| f.fract() == 0.0).map(|f| f as i64))
+        {
             Some(i) if i >= *min && i <= *max => {}
             _ => return bad(&format!("entier entre {min} et {max}")),
         },
@@ -240,7 +329,8 @@ pub fn validate(name: &str, v: &Value) -> Result<(), String> {
         Kind::OptFloat(min, max, step) => {
             if !v.is_null() {
                 match v.as_f64() {
-                    Some(f) if f >= *min - 1e-9 && f <= *max + 1e-9 && check_step(f, *min, *step) => {}
+                    Some(f)
+                        if f >= *min - 1e-9 && f <= *max + 1e-9 && check_step(f, *min, *step) => {}
                     _ => return bad(&format!("null ou nombre entre {min} et {max}")),
                 }
             }
@@ -262,12 +352,18 @@ pub fn validate(name: &str, v: &Value) -> Result<(), String> {
             }
         }
         Kind::Recipe => {
-            if v.as_str().and_then(crate::ipc::types::RecipeId::parse).is_none() {
+            if v.as_str()
+                .and_then(crate::ipc::types::RecipeId::parse)
+                .is_none()
+            {
                 return bad("recette inconnue");
             }
         }
         Kind::StringArray => {
-            if !v.as_array().is_some_and(|a| a.iter().all(|x| x.is_string())) {
+            if !v
+                .as_array()
+                .is_some_and(|a| a.iter().all(|x| x.is_string()))
+            {
                 return bad("liste de textes attendue");
             }
             if name == "files.exclude" {
@@ -279,12 +375,18 @@ pub fn validate(name: &str, v: &Value) -> Result<(), String> {
             }
         }
         Kind::Profiles => {
-            if serde_json::from_value::<Vec<crate::ipc::types::TerminalProfileConfig>>(v.clone()).is_err() {
+            if serde_json::from_value::<Vec<crate::ipc::types::TerminalProfileConfig>>(v.clone())
+                .is_err()
+            {
                 return bad("liste de profils de terminal attendue");
             }
         }
         Kind::OutDir => match v.as_str() {
-            Some(s) if !s.is_empty() && !s.split(['/', '\\']).any(|p| p == "..") && !std::path::Path::new(s).is_absolute() && !s.contains(':') => {}
+            Some(s)
+                if !s.is_empty()
+                    && !s.split(['/', '\\']).any(|p| p == "..")
+                    && !std::path::Path::new(s).is_absolute()
+                    && !s.contains(':') => {}
             _ => return bad("dossier relatif sans « .. »"),
         },
         Kind::KeepAlive => match v.as_str() {
@@ -332,7 +434,13 @@ mod tests {
         assert!(validate("ai.keepAlive", &json!("1h30m")).is_ok());
         assert!(validate("ai.keepAlive", &json!("demain")).is_err());
         assert!(validate("files.exclude", &json!(["[z-a"])).is_err());
-        assert!(validate("terminal.profiles", &json!([{ "id": "x", "label": "X", "command": "bash" }])).is_ok());
+        assert!(
+            validate(
+                "terminal.profiles",
+                &json!([{ "id": "x", "label": "X", "command": "bash" }])
+            )
+            .is_ok()
+        );
         assert!(validate("nope.key", &json!(1)).is_err());
     }
 }

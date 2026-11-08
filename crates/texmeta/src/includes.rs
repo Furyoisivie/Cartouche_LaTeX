@@ -57,7 +57,11 @@ impl CodeText {
             }
             code.push('\n');
         }
-        Self { code, line_starts, comments }
+        Self {
+            code,
+            line_starts,
+            comments,
+        }
     }
 
     /// Ligne (1-based) d'une position en octets.
@@ -89,10 +93,19 @@ fn read_space_arg(code: &str, pos: usize) -> Option<(&str, usize)> {
         p += 1;
     }
     let start = p;
-    while p < b.len() && !matches!(b[p], b' ' | b'\t' | b'\n' | b'\r' | b'\\' | b'{' | b'}' | b'%') {
+    while p < b.len()
+        && !matches!(
+            b[p],
+            b' ' | b'\t' | b'\n' | b'\r' | b'\\' | b'{' | b'}' | b'%'
+        )
+    {
         p += 1;
     }
-    if p > start { Some((&code[start..p], p)) } else { None }
+    if p > start {
+        Some((&code[start..p], p))
+    } else {
+        None
+    }
 }
 
 /// Extrait les inclusions d'un texte (commentaires ignorés).
@@ -121,30 +134,60 @@ pub fn scan_includes_code(ct: &CodeText) -> Vec<RawInclude> {
                 if code.as_bytes().get(p) == Some(&b'*') {
                     p += 1;
                 }
-                let Some((dir, p2)) = read_group(code, p) else { continue };
-                let Some((file, _)) = read_group(code, p2) else { continue };
-                out.push(RawInclude { kind, dir: Some(dir.trim().to_string()), arg: file.trim().to_string(), line, offset: pos });
+                let Some((dir, p2)) = read_group(code, p) else {
+                    continue;
+                };
+                let Some((file, _)) = read_group(code, p2) else {
+                    continue;
+                };
+                out.push(RawInclude {
+                    kind,
+                    dir: Some(dir.trim().to_string()),
+                    arg: file.trim().to_string(),
+                    line,
+                    offset: pos,
+                });
             }
             IncludeKind::Bibliography => {
                 let mut p = end;
                 while let Some((_, p2)) = read_optional(code, p) {
                     p = p2;
                 }
-                let Some((arg, _)) = read_group(code, p) else { continue };
+                let Some((arg, _)) = read_group(code, p) else {
+                    continue;
+                };
                 for part in arg.split(',') {
                     let part = part.trim();
                     if !part.is_empty() {
-                        out.push(RawInclude { kind, dir: None, arg: part.to_string(), line, offset: pos });
+                        out.push(RawInclude {
+                            kind,
+                            dir: None,
+                            arg: part.to_string(),
+                            line,
+                            offset: pos,
+                        });
                     }
                 }
             }
             _ => {
                 if let Some((arg, _)) = read_group(code, end) {
-                    out.push(RawInclude { kind, dir: None, arg: arg.trim().to_string(), line, offset: pos });
+                    out.push(RawInclude {
+                        kind,
+                        dir: None,
+                        arg: arg.trim().to_string(),
+                        line,
+                        offset: pos,
+                    });
                 } else if kind == IncludeKind::Input
                     && let Some((arg, _)) = read_space_arg(code, end)
                 {
-                    out.push(RawInclude { kind, dir: None, arg: arg.to_string(), line, offset: pos });
+                    out.push(RawInclude {
+                        kind,
+                        dir: None,
+                        arg: arg.to_string(),
+                        line,
+                        offset: pos,
+                    });
                 }
             }
         }
@@ -154,7 +197,10 @@ pub fn scan_includes_code(ct: &CodeText) -> Vec<RawInclude> {
 
 /// Positions des `\` dans le code.
 pub fn memchr_iter(code: &str) -> impl Iterator<Item = usize> + '_ {
-    code.bytes().enumerate().filter(|(_, b)| *b == b'\\').map(|(i, _)| i)
+    code.bytes()
+        .enumerate()
+        .filter(|(_, b)| *b == b'\\')
+        .map(|(i, _)| i)
 }
 
 /// `\includeonly{a,b}` : liste des fichiers autorisés (sans extension).
@@ -166,7 +212,12 @@ pub fn scan_includeonly(text: &str) -> Option<Vec<String>> {
         if name == "includeonly"
             && let Some((arg, _)) = read_group(code, end)
         {
-            return Some(arg.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect());
+            return Some(
+                arg.split(',')
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .collect(),
+            );
         }
     }
     None
@@ -189,7 +240,11 @@ pub fn normalize_rel(path: &str) -> Option<String> {
             s => parts.push(s),
         }
     }
-    if parts.is_empty() { None } else { Some(parts.join("/")) }
+    if parts.is_empty() {
+        None
+    } else {
+        Some(parts.join("/"))
+    }
 }
 
 /// Dossier d'un chemin relatif (`""` pour la racine du projet).
@@ -201,12 +256,11 @@ pub fn parent_dir(rel: &str) -> &str {
 }
 
 pub fn join_rel(dir: &str, path: &str) -> Option<String> {
-    if dir.is_empty() { normalize_rel(path) } else { normalize_rel(&format!("{dir}/{path}")) }
-}
-
-fn has_extension(name: &str) -> bool {
-    let base = name.rsplit('/').next().unwrap_or(name);
-    base.rfind('.').is_some_and(|i| i > 0 && i + 1 < base.len())
+    if dir.is_empty() {
+        normalize_rel(path)
+    } else {
+        normalize_rel(&format!("{dir}/{path}"))
+    }
 }
 
 /// Candidats de nom de fichier pour une inclusion, dans l'ordre de TeX.
@@ -215,13 +269,16 @@ fn candidates(kind: IncludeKind, arg: &str) -> Vec<String> {
     match kind {
         IncludeKind::Include => vec![format!("{arg}.tex")],
         IncludeKind::Bibliography => {
-            if arg.ends_with(".bib") { vec![arg] } else { vec![format!("{arg}.bib"), arg] }
+            if arg.ends_with(".bib") {
+                vec![arg]
+            } else {
+                vec![format!("{arg}.bib"), arg]
+            }
         }
         _ => {
+            // TeX essaie d'abord `<nom>.tex`, puis le nom tel quel (extension explicite).
             if arg.ends_with(".tex") {
                 vec![arg]
-            } else if has_extension(&arg) {
-                vec![format!("{arg}.tex"), arg]
             } else {
                 vec![format!("{arg}.tex"), arg]
             }
@@ -236,7 +293,12 @@ fn candidates(kind: IncludeKind, arg: &str) -> Vec<String> {
 /// - `includer_dir` : dossier du fichier qui contient la commande (repli).
 ///
 /// Renvoie (chemin, nouveau dossier de référence pour le fichier inclus).
-pub fn resolve(inc: &RawInclude, base_dir: &str, includer_dir: &str, exists: &dyn Fn(&str) -> bool) -> Option<(String, String)> {
+pub fn resolve(
+    inc: &RawInclude,
+    base_dir: &str,
+    includer_dir: &str,
+    exists: &dyn Fn(&str) -> bool,
+) -> Option<(String, String)> {
     let (search_dir, new_base) = match inc.kind {
         IncludeKind::Import => {
             let d = inc.dir.clone().unwrap_or_default();
@@ -256,7 +318,11 @@ pub fn resolve(inc: &RawInclude, base_dir: &str, includer_dir: &str, exists: &dy
             if let Some(rel) = join_rel(dir, n)
                 && exists(&rel)
             {
-                let nb = if matches!(inc.kind, IncludeKind::Import | IncludeKind::Subimport) { new_base.clone() } else { base_dir.to_string() };
+                let nb = if matches!(inc.kind, IncludeKind::Import | IncludeKind::Subimport) {
+                    new_base.clone()
+                } else {
+                    base_dir.to_string()
+                };
                 return Some((rel, nb));
             }
         }
@@ -290,21 +356,40 @@ pub struct IncludeGraph {
 
 impl IncludeGraph {
     pub fn contains(&self, rel: &str) -> bool {
-        self.files.iter().any(|f| f == rel || f.eq_ignore_ascii_case(rel))
+        self.files
+            .iter()
+            .any(|f| f == rel || f.eq_ignore_ascii_case(rel))
     }
 }
 
 /// Construit le graphe transitif à partir de `root`. Les cycles sont détectés
 /// sans boucle infinie ; la profondeur est bornée à 64.
 pub fn build_graph(root: &str, sources: &dyn SourceSet) -> IncludeGraph {
-    let mut g = IncludeGraph { root: root.to_string(), ..Default::default() };
+    let mut g = IncludeGraph {
+        root: root.to_string(),
+        ..Default::default()
+    };
     let mut visited: HashSet<String> = HashSet::new();
     let root_dir = parent_dir(root).to_string();
-    walk(root, &root_dir, sources, &mut g, &mut visited, &mut Vec::new());
+    walk(
+        root,
+        &root_dir,
+        sources,
+        &mut g,
+        &mut visited,
+        &mut Vec::new(),
+    );
     g
 }
 
-fn walk(rel: &str, base: &str, src: &dyn SourceSet, g: &mut IncludeGraph, visited: &mut HashSet<String>, stack: &mut Vec<String>) {
+fn walk(
+    rel: &str,
+    base: &str,
+    src: &dyn SourceSet,
+    g: &mut IncludeGraph,
+    visited: &mut HashSet<String>,
+    stack: &mut Vec<String>,
+) {
     let key = rel.to_ascii_lowercase();
     if stack.iter().any(|s| s == &key) {
         g.has_cycle = true;
@@ -322,7 +407,12 @@ fn walk(rel: &str, base: &str, src: &dyn SourceSet, g: &mut IncludeGraph, visite
     let mut edges = Vec::new();
     for inc in incs {
         let resolved = resolve(&inc, base, &includer_dir, &exists);
-        edges.push(IncludeEdge { kind: inc.kind, raw: inc.arg.clone(), line: inc.line, target: resolved.as_ref().map(|r| r.0.clone()) });
+        edges.push(IncludeEdge {
+            kind: inc.kind,
+            raw: inc.arg.clone(),
+            line: inc.line,
+            target: resolved.as_ref().map(|r| r.0.clone()),
+        });
         match (inc.kind, resolved) {
             (IncludeKind::Bibliography, Some((p, _))) => {
                 if !g.bib_files.contains(&p) {
@@ -346,7 +436,10 @@ mod tests {
     fn scan_forms() {
         let t = "\\input{a}\n\\input b.tex\n% \\input{commented}\n\\include{chap/c}\n\\subfile{sub/s}\n\\import{dir/}{f}\n\\subimport*{x/}{y}\n\\bibliography{r1, r2}\n\\addbibresource[location=local]{biblio.bib}\n\\input{\"chapitre 1\"}\n";
         let incs = scan_includes(t);
-        let v: Vec<(IncludeKind, Option<&str>, &str, u32)> = incs.iter().map(|i| (i.kind, i.dir.as_deref(), i.arg.as_str(), i.line)).collect();
+        let v: Vec<(IncludeKind, Option<&str>, &str, u32)> = incs
+            .iter()
+            .map(|i| (i.kind, i.dir.as_deref(), i.arg.as_str(), i.line))
+            .collect();
         assert_eq!(
             v,
             vec![

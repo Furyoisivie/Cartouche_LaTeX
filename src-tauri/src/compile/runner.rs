@@ -51,7 +51,10 @@ pub struct JobSpec {
 
 impl JobSpec {
     pub fn stem(&self) -> String {
-        Path::new(&self.root_file).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "main".into())
+        Path::new(&self.root_file)
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "main".into())
     }
     pub fn out_abs(&self) -> PathBuf {
         self.root_dir.join(&self.out_dir)
@@ -112,7 +115,12 @@ pub type BoxFut<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 pub trait Runner: Send + Sync + 'static {
     /// Ligne de commande annoncée avant le lancement.
     fn command_line(&self, spec: &JobSpec) -> String;
-    fn run<'a>(&'a self, spec: &'a JobSpec, sink: Arc<dyn JobSink>, cancel: CancellationToken) -> BoxFut<'a, RunOutcome>;
+    fn run<'a>(
+        &'a self,
+        spec: &'a JobSpec,
+        sink: Arc<dyn JobSink>,
+        cancel: CancellationToken,
+    ) -> BoxFut<'a, RunOutcome>;
 }
 
 pub const CONSOLE_MAX: usize = 8 * 1024 * 1024;
@@ -150,29 +158,76 @@ pub fn latexmk_phase(line: &str) -> Option<(CompilePhase, Option<u32>)> {
     } else {
         CompilePhase::Latex
     };
-    Some((phase, if phase == CompilePhase::Latex { n } else { None }))
+    Some((
+        phase,
+        if phase == CompilePhase::Latex {
+            n
+        } else {
+            None
+        },
+    ))
 }
 
 /// Lance un processus, transmet sa sortie, gère blocage et annulation (CMP-07, CMP-11).
-pub async fn exec(cmd: &Cmd, cwd: &Path, bin_dir: Option<&Path>, sink: &Arc<dyn JobSink>, cancel: &CancellationToken, stall: Duration, track_latexmk: bool) -> ExecResult {
+pub async fn exec(
+    cmd: &Cmd,
+    cwd: &Path,
+    bin_dir: Option<&Path>,
+    sink: &Arc<dyn JobSink>,
+    cancel: &CancellationToken,
+    stall: Duration,
+    track_latexmk: bool,
+) -> ExecResult {
     let (env, env_remove) = crate::proc::spawn::tex_env(bin_dir);
-    let spec = crate::proc::spawn::SpawnSpec { program: cmd.program.clone(), args: cmd.args.clone(), cwd: cwd.to_path_buf(), env, env_remove, stdin_null: true };
+    let spec = crate::proc::spawn::SpawnSpec {
+        program: cmd.program.clone(),
+        args: cmd.args.clone(),
+        cwd: cwd.to_path_buf(),
+        env,
+        env_remove,
+        stdin_null: true,
+    };
     let mut child = match crate::proc::spawn::spawn(&spec) {
         Ok(c) => c,
         Err(e) => {
-            let name = cmd.program.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+            let name = cmd
+                .program
+                .file_name()
+                .map(|s| s.to_string_lossy().into_owned())
+                .unwrap_or_default();
             let msg = match e.kind() {
-                std::io::ErrorKind::NotFound => format!("{name} introuvable : vérifiez la distribution TeX (Réglages > TeX)."),
-                std::io::ErrorKind::PermissionDenied => format!("{name} : exécution refusée (droits ou antivirus)."),
+                std::io::ErrorKind::NotFound => {
+                    format!("{name} introuvable : vérifiez la distribution TeX (Réglages > TeX).")
+                }
+                std::io::ErrorKind::PermissionDenied => {
+                    format!("{name} : exécution refusée (droits ou antivirus).")
+                }
                 _ => format!("Lancement de {name} impossible : {e}"),
             };
-            return ExecResult { status: ExecStatus::SpawnError, exit_code: None, output: String::new(), error: Some(msg) };
+            return ExecResult {
+                status: ExecStatus::SpawnError,
+                exit_code: None,
+                output: String::new(),
+                error: Some(msg),
+            };
         }
     };
     let (tx, mut rx) = mpsc::channel::<(OutputStream, Vec<u8>)>(64);
     for (stream, reader) in [
-        (OutputStream::Stdout, child.stdout().take().map(|r| Box::new(r) as Box<dyn tokio::io::AsyncRead + Unpin + Send>)),
-        (OutputStream::Stderr, child.stderr().take().map(|r| Box::new(r) as Box<dyn tokio::io::AsyncRead + Unpin + Send>)),
+        (
+            OutputStream::Stdout,
+            child
+                .stdout()
+                .take()
+                .map(|r| Box::new(r) as Box<dyn tokio::io::AsyncRead + Unpin + Send>),
+        ),
+        (
+            OutputStream::Stderr,
+            child
+                .stderr()
+                .take()
+                .map(|r| Box::new(r) as Box<dyn tokio::io::AsyncRead + Unpin + Send>),
+        ),
     ] {
         if let Some(mut r) = reader {
             let tx = tx.clone();
@@ -197,7 +252,11 @@ pub async fn exec(cmd: &Cmd, cwd: &Path, bin_dir: Option<&Path>, sink: &Arc<dyn 
     let mut partial: [Vec<u8>; 2] = [Vec::new(), Vec::new()];
     let mut line_buf: [String; 2] = [String::new(), String::new()];
     let mut installing: Option<String> = None;
-    let mut handle = |stream: OutputStream, bytes: Vec<u8>, timer: &mut StallTimer, output: &mut String, installing: &mut Option<String>| {
+    let mut handle = |stream: OutputStream,
+                      bytes: Vec<u8>,
+                      timer: &mut StallTimer,
+                      output: &mut String,
+                      installing: &mut Option<String>| {
         let idx = if stream == OutputStream::Stdout { 0 } else { 1 };
         let mut data = std::mem::take(&mut partial[idx]);
         data.extend_from_slice(&bytes);
@@ -232,8 +291,13 @@ pub async fn exec(cmd: &Cmd, cwd: &Path, bin_dir: Option<&Path>, sink: &Arc<dyn 
                 sink.package(&c[1], PackageInstallState::Installed);
                 timer.set_installing(false);
                 *installing = None;
-            } else if installing.is_some() && (line.contains("could not be installed") || line.contains("installation failed")) {
-                sink.package(installing.as_deref().unwrap_or(""), PackageInstallState::Failed);
+            } else if installing.is_some()
+                && (line.contains("could not be installed") || line.contains("installation failed"))
+            {
+                sink.package(
+                    installing.as_deref().unwrap_or(""),
+                    PackageInstallState::Failed,
+                );
                 timer.set_installing(false);
                 *installing = None;
             }
@@ -277,22 +341,64 @@ pub async fn exec(cmd: &Cmd, cwd: &Path, bin_dir: Option<&Path>, sink: &Arc<dyn 
         }
     };
     match w {
-        W::Done(Ok(st)) => ExecResult { status: ExecStatus::Exited, exit_code: st.code(), output, error: None },
-        W::Done(Err(e)) => ExecResult { status: ExecStatus::Exited, exit_code: None, output, error: Some(e.to_string()) },
+        W::Done(Ok(st)) => ExecResult {
+            status: ExecStatus::Exited,
+            exit_code: st.code(),
+            output,
+            error: None,
+        },
+        W::Done(Err(e)) => ExecResult {
+            status: ExecStatus::Exited,
+            exit_code: None,
+            output,
+            error: Some(e.to_string()),
+        },
         W::Cancel => {
             let _ = Box::into_pin(child.kill()).await;
-            ExecResult { status: ExecStatus::Cancelled, exit_code: None, output, error: None }
+            ExecResult {
+                status: ExecStatus::Cancelled,
+                exit_code: None,
+                output,
+                error: None,
+            }
         }
         W::Stall => {
             let _ = Box::into_pin(child.kill()).await;
-            ExecResult { status: ExecStatus::Stalled, exit_code: None, output, error: None }
+            ExecResult {
+                status: ExecStatus::Stalled,
+                exit_code: None,
+                output,
+                error: None,
+            }
         }
     }
 }
 
 /// Extensions supprimées par le nettoyage interne (le PDF et le `.synctex.gz` sont conservés).
 pub const CLEAN_EXTS: &[&str] = &[
-    "aux", "log", "out", "toc", "lof", "lot", "bbl", "blg", "bcf", "run.xml", "fls", "fdb_latexmk", "idx", "ind", "ilg", "nav", "snm", "vrb", "xdv", "glo", "gls", "glg", "ist",
+    "aux",
+    "log",
+    "out",
+    "toc",
+    "lof",
+    "lot",
+    "bbl",
+    "blg",
+    "bcf",
+    "run.xml",
+    "fls",
+    "fdb_latexmk",
+    "idx",
+    "ind",
+    "ilg",
+    "nav",
+    "snm",
+    "vrb",
+    "xdv",
+    "glo",
+    "gls",
+    "glg",
+    "ist",
 ];
 
 /// Exécuteur réel.
@@ -301,15 +407,35 @@ pub struct RealRunner;
 impl RealRunner {
     fn outcome(r: ExecResult, cmd_line: String) -> RunOutcome {
         let up_to_date = r.output.contains("are up-to-date");
-        RunOutcome { status: r.status, exit_code: r.exit_code, command_line: cmd_line, console: r.output, message: r.error, up_to_date }
+        RunOutcome {
+            status: r.status,
+            exit_code: r.exit_code,
+            command_line: cmd_line,
+            console: r.output,
+            message: r.error,
+            up_to_date,
+        }
     }
 
-    async fn run_clean(spec: &JobSpec, sink: &Arc<dyn JobSink>, cancel: &CancellationToken) -> RunOutcome {
+    async fn run_clean(
+        spec: &JobSpec,
+        sink: &Arc<dyn JobSink>,
+        cancel: &CancellationToken,
+    ) -> RunOutcome {
         if recipes::is_latexmk(spec.recipe) {
             let c = recipes::latexmk_clean(&spec.params());
             let line = c.preview();
             sink.phase(CompilePhase::Finishing, None);
-            let r = exec(&c, &spec.root_dir, spec.bin_dir().as_deref(), sink, cancel, spec.stall_timeout, false).await;
+            let r = exec(
+                &c,
+                &spec.root_dir,
+                spec.bin_dir().as_deref(),
+                sink,
+                cancel,
+                spec.stall_timeout,
+                false,
+            )
+            .await;
             return Self::outcome(r, line);
         }
         let mut removed = 0;
@@ -337,12 +463,32 @@ impl RealRunner {
         }
     }
 
-    async fn run_bib(spec: &JobSpec, sink: &Arc<dyn JobSink>, cancel: &CancellationToken) -> RunOutcome {
+    async fn run_bib(
+        spec: &JobSpec,
+        sink: &Arc<dyn JobSink>,
+        cancel: &CancellationToken,
+    ) -> RunOutcome {
         let biber = Self::wants_biber(spec);
         let c = recipes::bib_command(&spec.tex, biber, &spec.out_dir, &spec.stem());
-        sink.phase(if biber { CompilePhase::Biber } else { CompilePhase::Bibtex }, None);
+        sink.phase(
+            if biber {
+                CompilePhase::Biber
+            } else {
+                CompilePhase::Bibtex
+            },
+            None,
+        );
         let line = c.preview();
-        let r = exec(&c, &spec.root_dir, spec.bin_dir().as_deref(), sink, cancel, spec.stall_timeout, false).await;
+        let r = exec(
+            &c,
+            &spec.root_dir,
+            spec.bin_dir().as_deref(),
+            sink,
+            cancel,
+            spec.stall_timeout,
+            false,
+        )
+        .await;
         Self::outcome(r, line)
     }
 }
@@ -351,13 +497,26 @@ impl Runner for RealRunner {
     fn command_line(&self, spec: &JobSpec) -> String {
         match spec.kind {
             CompileKind::Build => recipes::main_command(&spec.params()).preview(),
-            CompileKind::Clean if recipes::is_latexmk(spec.recipe) => recipes::latexmk_clean(&spec.params()).preview(),
+            CompileKind::Clean if recipes::is_latexmk(spec.recipe) => {
+                recipes::latexmk_clean(&spec.params()).preview()
+            }
             CompileKind::Clean => format!("nettoyage de {}", spec.out_dir),
-            CompileKind::Bibliography => recipes::bib_command(&spec.tex, Self::wants_biber(spec), &spec.out_dir, &spec.stem()).preview(),
+            CompileKind::Bibliography => recipes::bib_command(
+                &spec.tex,
+                Self::wants_biber(spec),
+                &spec.out_dir,
+                &spec.stem(),
+            )
+            .preview(),
         }
     }
 
-    fn run<'a>(&'a self, spec: &'a JobSpec, sink: Arc<dyn JobSink>, cancel: CancellationToken) -> BoxFut<'a, RunOutcome> {
+    fn run<'a>(
+        &'a self,
+        spec: &'a JobSpec,
+        sink: Arc<dyn JobSink>,
+        cancel: CancellationToken,
+    ) -> BoxFut<'a, RunOutcome> {
         Box::pin(async move {
             if let Err(e) = std::fs::create_dir_all(spec.out_abs()) {
                 return RunOutcome {
@@ -365,20 +524,41 @@ impl Runner for RealRunner {
                     exit_code: None,
                     command_line: String::new(),
                     console: String::new(),
-                    message: Some(format!("Création du dossier de sortie {} impossible : {e}", spec.out_dir)),
+                    message: Some(format!(
+                        "Création du dossier de sortie {} impossible : {e}",
+                        spec.out_dir
+                    )),
                     up_to_date: false,
                 };
             }
             match spec.kind {
                 CompileKind::Clean => Self::run_clean(spec, &sink, &cancel).await,
                 CompileKind::Bibliography => Self::run_bib(spec, &sink, &cancel).await,
-                CompileKind::Build if recipes::is_direct(spec.recipe) => super::direct::run_direct(spec, &sink, &cancel).await,
+                CompileKind::Build if recipes::is_direct(spec.recipe) => {
+                    super::direct::run_direct(spec, &sink, &cancel).await
+                }
                 CompileKind::Build => {
                     let c = recipes::main_command(&spec.params());
                     let line = c.preview();
                     let latexmk = recipes::is_latexmk(spec.recipe);
-                    sink.phase(if latexmk { CompilePhase::Latex } else { CompilePhase::Tectonic }, if latexmk { Some(1) } else { None });
-                    let r = exec(&c, &spec.root_dir, spec.bin_dir().as_deref(), &sink, &cancel, spec.stall_timeout, latexmk).await;
+                    sink.phase(
+                        if latexmk {
+                            CompilePhase::Latex
+                        } else {
+                            CompilePhase::Tectonic
+                        },
+                        if latexmk { Some(1) } else { None },
+                    );
+                    let r = exec(
+                        &c,
+                        &spec.root_dir,
+                        spec.bin_dir().as_deref(),
+                        &sink,
+                        &cancel,
+                        spec.stall_timeout,
+                        latexmk,
+                    )
+                    .await;
                     Self::outcome(r, line)
                 }
             }
@@ -417,14 +597,23 @@ mod tests {
 
     #[test]
     fn phases() {
-        assert_eq!(latexmk_phase("Run number 2 of rule 'pdflatex'"), Some((CompilePhase::Latex, Some(2))));
-        assert_eq!(latexmk_phase("Run number 1 of rule 'biber main'"), Some((CompilePhase::Biber, None)));
+        assert_eq!(
+            latexmk_phase("Run number 2 of rule 'pdflatex'"),
+            Some((CompilePhase::Latex, Some(2)))
+        );
+        assert_eq!(
+            latexmk_phase("Run number 1 of rule 'biber main'"),
+            Some((CompilePhase::Biber, None))
+        );
         assert_eq!(latexmk_phase("Latexmk: applying rule"), None);
     }
 
     #[cfg(unix)]
     fn sh(script: &str) -> Cmd {
-        Cmd { program: "/bin/sh".into(), args: os(&["-c", script]) }
+        Cmd {
+            program: "/bin/sh".into(),
+            args: os(&["-c", script]),
+        }
     }
 
     #[cfg(unix)]
@@ -432,11 +621,28 @@ mod tests {
     async fn exec_streams_and_detects_install() {
         let rec = Arc::new(Rec::default());
         let sink: Arc<dyn JobSink> = rec.clone();
-        let c = sh("echo 'Run number 1 of rule '\\''pdflatex'\\'''; echo 'Installing package siunitx...'; echo 'siunitx installed.'; printf 'é€'; echo; exit 3");
-        let r = exec(&c, &std::env::temp_dir(), None, &sink, &CancellationToken::new(), Duration::from_secs(10), true).await;
+        let c = sh(
+            "echo 'Run number 1 of rule '\\''pdflatex'\\'''; echo 'Installing package siunitx...'; echo 'siunitx installed.'; printf 'é€'; echo; exit 3",
+        );
+        let r = exec(
+            &c,
+            &std::env::temp_dir(),
+            None,
+            &sink,
+            &CancellationToken::new(),
+            Duration::from_secs(10),
+            true,
+        )
+        .await;
         assert_eq!((r.status, r.exit_code), (ExecStatus::Exited, Some(3)));
         assert!(rec.out.lock().contains("é€"));
-        assert_eq!(*rec.pkgs.lock(), vec![("siunitx".into(), PackageInstallState::Installing), ("siunitx".into(), PackageInstallState::Installed)]);
+        assert_eq!(
+            *rec.pkgs.lock(),
+            vec![
+                ("siunitx".into(), PackageInstallState::Installing),
+                ("siunitx".into(), PackageInstallState::Installed)
+            ]
+        );
         assert_eq!(rec.phases.lock()[0], (CompilePhase::Latex, Some(1)));
     }
 
@@ -445,7 +651,16 @@ mod tests {
     async fn exec_stall_and_cancel() {
         let sink: Arc<dyn JobSink> = Arc::new(Rec::default());
         let t = std::time::Instant::now();
-        let r = exec(&sh("echo debut; sleep 20"), &std::env::temp_dir(), None, &sink, &CancellationToken::new(), Duration::from_millis(300), false).await;
+        let r = exec(
+            &sh("echo debut; sleep 20"),
+            &std::env::temp_dir(),
+            None,
+            &sink,
+            &CancellationToken::new(),
+            Duration::from_millis(300),
+            false,
+        )
+        .await;
         assert_eq!(r.status, ExecStatus::Stalled);
         assert!(t.elapsed() < Duration::from_secs(3));
         let tok = CancellationToken::new();
@@ -455,19 +670,53 @@ mod tests {
             t2.cancel();
         });
         let t = std::time::Instant::now();
-        let r = exec(&sh("sleep 20 & sleep 20"), &std::env::temp_dir(), None, &sink, &tok, Duration::from_secs(30), false).await;
+        let r = exec(
+            &sh("sleep 20 & sleep 20"),
+            &std::env::temp_dir(),
+            None,
+            &sink,
+            &tok,
+            Duration::from_secs(30),
+            false,
+        )
+        .await;
         assert_eq!(r.status, ExecStatus::Cancelled);
-        assert!(t.elapsed() < Duration::from_millis(800), "annulation en {:?}", t.elapsed());
+        assert!(
+            t.elapsed() < Duration::from_millis(800),
+            "annulation en {:?}",
+            t.elapsed()
+        );
         // stdin fermé : `read` échoue immédiatement au lieu de bloquer.
-        let r = exec(&sh("read x; echo \"lu:$?\""), &std::env::temp_dir(), None, &sink, &CancellationToken::new(), Duration::from_secs(5), false).await;
+        let r = exec(
+            &sh("read x; echo \"lu:$?\""),
+            &std::env::temp_dir(),
+            None,
+            &sink,
+            &CancellationToken::new(),
+            Duration::from_secs(5),
+            false,
+        )
+        .await;
         assert!(r.output.contains("lu:1"));
     }
 
     #[tokio::test]
     async fn exec_spawn_error() {
         let sink: Arc<dyn JobSink> = Arc::new(Rec::default());
-        let c = Cmd { program: "/nonexistent/pdflatex".into(), args: vec![] };
-        let r = exec(&c, &std::env::temp_dir(), None, &sink, &CancellationToken::new(), Duration::from_secs(5), false).await;
+        let c = Cmd {
+            program: "/nonexistent/pdflatex".into(),
+            args: vec![],
+        };
+        let r = exec(
+            &c,
+            &std::env::temp_dir(),
+            None,
+            &sink,
+            &CancellationToken::new(),
+            Duration::from_secs(5),
+            false,
+        )
+        .await;
         assert_eq!(r.status, ExecStatus::SpawnError);
         assert!(r.error.unwrap().contains("pdflatex"));
     }

@@ -13,7 +13,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::SourceSet;
 use crate::includes::{CodeText, IncludeKind, RawInclude, command_at, parent_dir, resolve};
-use crate::scan::{clean_title, read_group, read_optional, skip_star_and_optionals, truncate_chars};
+use crate::scan::{
+    clean_title, read_group, read_optional, skip_star_and_optionals, truncate_chars,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -79,13 +81,38 @@ struct Builder {
 
 impl Builder {
     fn new() -> Self {
-        Self { arena: vec![], parent: vec![], kids: vec![], roots: vec![], sections: vec![], float: None, counter: 0 }
+        Self {
+            arena: vec![],
+            parent: vec![],
+            kids: vec![],
+            roots: vec![],
+            sections: vec![],
+            float: None,
+            counter: 0,
+        }
     }
 
-    fn make(&mut self, kind: OutlineKind, level: u32, title: String, rel: &str, line: u32, starred: bool) -> usize {
+    fn make(
+        &mut self,
+        kind: OutlineKind,
+        level: u32,
+        title: String,
+        rel: &str,
+        line: u32,
+        starred: bool,
+    ) -> usize {
         self.counter += 1;
         let id = format!("{rel}:{line}:{}", self.counter);
-        self.arena.push(OutlineNode { id, kind, level, title, rel: rel.to_string(), line, starred, children: vec![] });
+        self.arena.push(OutlineNode {
+            id,
+            kind,
+            level,
+            title,
+            rel: rel.to_string(),
+            line,
+            starred,
+            children: vec![],
+        });
         self.parent.push(None);
         self.kids.push(vec![]);
         self.arena.len() - 1
@@ -106,7 +133,15 @@ impl Builder {
         idx
     }
 
-    fn section(&mut self, kind: OutlineKind, level: u32, title: String, rel: &str, line: u32, starred: bool) {
+    fn section(
+        &mut self,
+        kind: OutlineKind,
+        level: u32,
+        title: String,
+        rel: &str,
+        line: u32,
+        starred: bool,
+    ) {
         self.float = None;
         while let Some(&top) = self.sections.last() {
             if self.arena[top].level >= level {
@@ -135,8 +170,16 @@ impl Builder {
 
 #[derive(Debug)]
 enum Event {
-    Cmd { pos: usize, name: String, end: usize },
-    Todo { pos: usize, line: u32, text: String },
+    Cmd {
+        pos: usize,
+        name: String,
+        end: usize,
+    },
+    Todo {
+        pos: usize,
+        line: u32,
+        text: String,
+    },
 }
 
 fn todo_from_comment(c: &str) -> Option<String> {
@@ -147,7 +190,11 @@ fn todo_from_comment(c: &str) -> Option<String> {
                 return None;
             }
             let r = rest.trim_start_matches([':', ' ', '-']).trim();
-            return Some(if r.is_empty() { p.to_uppercase() } else { r.to_string() });
+            return Some(if r.is_empty() {
+                p.to_uppercase()
+            } else {
+                r.to_string()
+            });
         }
     }
     None
@@ -166,26 +213,43 @@ impl<'a> Walker<'a> {
         if depth > 64 || !self.visited.insert(rel.to_ascii_lowercase()) {
             return;
         }
-        let Some(text) = self.src.text(rel) else { return };
+        let Some(text) = self.src.text(rel) else {
+            return;
+        };
         let ct = CodeText::new(&text);
         let code = ct.code.as_str();
         let mut events: Vec<Event> = Vec::new();
         for pos in crate::includes::memchr_iter(code) {
             // Ignore `\\` (saut de ligne) : le `\` suivant n'est pas une commande.
-            if pos > 0 && code.as_bytes()[pos - 1] == b'\\' && (pos < 2 || code.as_bytes()[pos - 2] != b'\\') {
+            if pos > 0
+                && code.as_bytes()[pos - 1] == b'\\'
+                && (pos < 2 || code.as_bytes()[pos - 2] != b'\\')
+            {
                 continue;
             }
             let (name, end) = command_at(code, pos + 1);
             if name.is_empty() {
                 continue;
             }
-            events.push(Event::Cmd { pos, name: name.to_string(), end });
+            events.push(Event::Cmd {
+                pos,
+                name: name.to_string(),
+                end,
+            });
         }
         for (line, c) in &ct.comments {
             if let Some(t) = todo_from_comment(c) {
                 let lstart = ct.line_starts[(*line - 1) as usize];
-                let next = ct.line_starts.get(*line as usize).copied().unwrap_or(code.len());
-                events.push(Event::Todo { pos: next.saturating_sub(1).max(lstart), line: *line, text: t });
+                let next = ct
+                    .line_starts
+                    .get(*line as usize)
+                    .copied()
+                    .unwrap_or(code.len());
+                events.push(Event::Todo {
+                    pos: next.saturating_sub(1).max(lstart),
+                    line: *line,
+                    text: t,
+                });
             }
         }
         events.sort_by_key(|e| match e {
@@ -195,7 +259,12 @@ impl<'a> Walker<'a> {
         for ev in events {
             match ev {
                 Event::Todo { line, text, .. } => {
-                    self.b.leaf(OutlineKind::Todo, truncate_chars(&text, CAPTION_MAX), rel, line);
+                    self.b.leaf(
+                        OutlineKind::Todo,
+                        truncate_chars(&text, CAPTION_MAX),
+                        rel,
+                        line,
+                    );
                 }
                 Event::Cmd { pos, name, end } => {
                     let line = ct.line_of(pos);
@@ -206,13 +275,26 @@ impl<'a> Walker<'a> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn command(&mut self, rel: &str, base: &str, includer_dir: &str, code: &str, name: &str, end: usize, line: u32, pos: usize, depth: usize) {
+    fn command(
+        &mut self,
+        rel: &str,
+        base: &str,
+        includer_dir: &str,
+        code: &str,
+        name: &str,
+        end: usize,
+        line: u32,
+        pos: usize,
+        depth: usize,
+    ) {
         if let Some((kind, level)) = section_level(name) {
             if self.in_preamble {
                 return;
             }
             let (starred, p) = skip_star_and_optionals(code, end);
-            let title = read_group(code, p).map(|(t, _)| clean_title(t)).unwrap_or_default();
+            let title = read_group(code, p)
+                .map(|(t, _)| clean_title(t))
+                .unwrap_or_default();
             self.b.section(kind, level, title, rel, line, starred);
             return;
         }
@@ -222,14 +304,25 @@ impl<'a> Walker<'a> {
                 while let Some((_, p2)) = read_optional(code, p) {
                     p = p2;
                 }
-                let cls = read_group(code, p).map(|(t, _)| t.trim().to_string()).unwrap_or_default();
+                let cls = read_group(code, p)
+                    .map(|(t, _)| t.trim().to_string())
+                    .unwrap_or_default();
                 if self.preamble.is_none() {
-                    let idx = self.b.make(OutlineKind::Preamble, 0, "Préambule".into(), rel, line, false);
+                    let idx = self.b.make(
+                        OutlineKind::Preamble,
+                        0,
+                        "Préambule".into(),
+                        rel,
+                        line,
+                        false,
+                    );
                     self.b.attach(idx, None);
                     self.preamble = Some(idx);
                     self.in_preamble = true;
                 }
-                let idx = self.b.make(OutlineKind::Documentclass, 1, cls, rel, line, false);
+                let idx = self
+                    .b
+                    .make(OutlineKind::Documentclass, 1, cls, rel, line, false);
                 self.b.attach(idx, self.preamble);
             }
             "usepackage" | "RequirePackage" if self.in_preamble => {
@@ -241,15 +334,31 @@ impl<'a> Walker<'a> {
                     for pkg in list.split(',').map(str::trim).filter(|s| !s.is_empty()) {
                         let sty = crate::includes::join_rel(includer_dir, &format!("{pkg}.sty"))
                             .filter(|p| self.src.exists(p))
-                            .or_else(|| crate::includes::join_rel(base, &format!("{pkg}.sty")).filter(|p| self.src.exists(p)));
-                        let kind = if sty.is_some() { OutlineKind::LocalSty } else { OutlineKind::Package };
-                        let idx = self.b.make(kind, 1, pkg.to_string(), sty.as_deref().unwrap_or(rel), if sty.is_some() { 1 } else { line }, false);
+                            .or_else(|| {
+                                crate::includes::join_rel(base, &format!("{pkg}.sty"))
+                                    .filter(|p| self.src.exists(p))
+                            });
+                        let kind = if sty.is_some() {
+                            OutlineKind::LocalSty
+                        } else {
+                            OutlineKind::Package
+                        };
+                        let idx = self.b.make(
+                            kind,
+                            1,
+                            pkg.to_string(),
+                            sty.as_deref().unwrap_or(rel),
+                            if sty.is_some() { 1 } else { line },
+                            false,
+                        );
                         self.b.attach(idx, self.preamble);
                     }
                 }
             }
             "begin" => {
-                let Some((env, _)) = read_group(code, end) else { return };
+                let Some((env, _)) = read_group(code, end) else {
+                    return;
+                };
                 let env = env.trim();
                 if env == "document" {
                     self.in_preamble = false;
@@ -268,7 +377,17 @@ impl<'a> Walker<'a> {
             }
             "end" => {
                 if let Some((env, _)) = read_group(code, end)
-                    && matches!(env.trim(), "figure" | "figure*" | "wrapfigure" | "sidewaysfigure" | "table" | "table*" | "wraptable" | "sidewaystable")
+                    && matches!(
+                        env.trim(),
+                        "figure"
+                            | "figure*"
+                            | "wrapfigure"
+                            | "sidewaysfigure"
+                            | "table"
+                            | "table*"
+                            | "wraptable"
+                            | "sidewaystable"
+                    )
                     && let Some(f) = self.b.float.take()
                     && self.b.arena[f].title.is_empty()
                 {
@@ -289,26 +408,43 @@ impl<'a> Walker<'a> {
                 if self.in_preamble {
                     return;
                 }
-                let Some((l, _)) = read_group(code, end) else { return };
-                let idx = self.b.make(OutlineKind::Label, LEAF_LEVEL, l.trim().to_string(), rel, line, false);
+                let Some((l, _)) = read_group(code, end) else {
+                    return;
+                };
+                let idx = self.b.make(
+                    OutlineKind::Label,
+                    LEAF_LEVEL,
+                    l.trim().to_string(),
+                    rel,
+                    line,
+                    false,
+                );
                 let parent = self.b.float.or(self.b.sections.last().copied());
                 self.b.attach(idx, parent);
             }
             "todo" => {
                 let (_, p) = skip_star_and_optionals(code, end);
                 if let Some((t, _)) = read_group(code, p) {
-                    self.b.leaf(OutlineKind::Todo, truncate_chars(&clean_title(t), CAPTION_MAX), rel, line);
+                    self.b.leaf(
+                        OutlineKind::Todo,
+                        truncate_chars(&clean_title(t), CAPTION_MAX),
+                        rel,
+                        line,
+                    );
                 }
             }
             "appendix" if !self.in_preamble => {
                 self.b.sections.clear();
                 self.b.float = None;
                 // L'annexe se comporte comme une partie : les chapitres suivants en sont les enfants.
-                let idx = self.b.make(OutlineKind::Appendix, 0, "Annexes".into(), rel, line, false);
+                let idx = self
+                    .b
+                    .make(OutlineKind::Appendix, 0, "Annexes".into(), rel, line, false);
                 self.b.attach(idx, None);
                 self.b.sections.push(idx);
             }
-            "input" | "include" | "subfile" | "import" | "subimport" | "inputfrom" | "includefrom" | "subinputfrom" | "subincludefrom" => {
+            "input" | "include" | "subfile" | "import" | "subimport" | "inputfrom"
+            | "includefrom" | "subinputfrom" | "subincludefrom" => {
                 // Réutilise le balayage d'inclusions sur la portion de code de la commande.
                 let snippet_end = (end + 512).min(code.len());
                 let mut snippet_end = snippet_end;
@@ -316,7 +452,9 @@ impl<'a> Walker<'a> {
                     snippet_end -= 1;
                 }
                 let incs: Vec<RawInclude> = crate::includes::scan_includes(&code[pos..snippet_end]);
-                let Some(mut inc) = incs.into_iter().next() else { return };
+                let Some(mut inc) = incs.into_iter().next() else {
+                    return;
+                };
                 inc.line = line;
                 if inc.kind == IncludeKind::Bibliography {
                     return;
@@ -330,7 +468,9 @@ impl<'a> Walker<'a> {
                 if self.in_preamble {
                     // Fichier de macros inclus dans le préambule.
                     if let Some((p, nb)) = resolved {
-                        let idx = self.b.make(OutlineKind::Include, 1, title, rel, line, false);
+                        let idx = self
+                            .b
+                            .make(OutlineKind::Include, 1, title, rel, line, false);
                         self.b.attach(idx, self.preamble);
                         self.walk_file(&p, &nb, depth + 1);
                     }
@@ -348,7 +488,13 @@ impl<'a> Walker<'a> {
 
 /// Construit le plan à partir de la racine `root` (chemin relatif au projet).
 pub fn build_outline(root: &str, sources: &dyn SourceSet) -> Vec<OutlineNode> {
-    let mut w = Walker { src: sources, b: Builder::new(), visited: HashSet::new(), in_preamble: false, preamble: None };
+    let mut w = Walker {
+        src: sources,
+        b: Builder::new(),
+        visited: HashSet::new(),
+        in_preamble: false,
+        preamble: None,
+    };
     let base = parent_dir(root).to_string();
     w.walk_file(root, &base, 0);
     w.b.finish()
@@ -373,7 +519,10 @@ mod tests {
 
     #[test]
     fn todo_comments() {
-        assert_eq!(todo_from_comment(" TODO: relire").as_deref(), Some("relire"));
+        assert_eq!(
+            todo_from_comment(" TODO: relire").as_deref(),
+            Some("relire")
+        );
         assert_eq!(todo_from_comment(" todo"), Some("TODO".into()));
         assert_eq!(todo_from_comment(" Todos du jour"), None);
     }

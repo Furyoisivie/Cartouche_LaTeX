@@ -52,12 +52,22 @@ pub struct Project {
 }
 
 fn file_name(p: &Path) -> String {
-    p.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| crate::files::paths::display_abs(p))
+    p.file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_else(|| crate::files::paths::display_abs(p))
 }
 
 impl Project {
-    pub fn sources<'a>(&self, files: &'a [String], overlay: &'a HashMap<String, String>) -> ProjectSources<'a> {
-        ProjectSources { root_dir: self.dir.clone(), files, overlay }
+    pub fn sources<'a>(
+        &self,
+        files: &'a [String],
+        overlay: &'a HashMap<String, String>,
+    ) -> ProjectSources<'a> {
+        ProjectSources {
+            root_dir: self.dir.clone(),
+            files,
+            overlay,
+        }
     }
 
     pub fn root_rel(&self) -> Option<String> {
@@ -66,9 +76,16 @@ impl Project {
 
     /// Dossier de sortie relatif au projet pour la racine courante.
     pub fn out_dir_rel(&self, out_dir: &str) -> String {
-        let root_parent = self.root_rel().map(|r| texmeta::parent_dir(&r).to_string()).unwrap_or_default();
+        let root_parent = self
+            .root_rel()
+            .map(|r| texmeta::parent_dir(&r).to_string())
+            .unwrap_or_default();
         let o = out_dir.trim_matches(['/', '\\']).replace('\\', "/");
-        if root_parent.is_empty() { o } else { format!("{root_parent}/{o}") }
+        if root_parent.is_empty() {
+            o
+        } else {
+            format!("{root_parent}/{o}")
+        }
     }
 }
 
@@ -88,7 +105,9 @@ pub fn scan_tree(dir: &Path, exclude: &Option<GlobSet>) -> (Vec<FsEntry>, Vec<St
         })
         .build();
     for e in walker.flatten() {
-        let Some(rel) = crate::files::paths::to_rel(dir, e.path()) else { continue };
+        let Some(rel) = crate::files::paths::to_rel(dir, e.path()) else {
+            continue;
+        };
         if rel.ends_with(".cartouche-tmp") {
             continue;
         }
@@ -98,14 +117,20 @@ pub fn scan_tree(dir: &Path, exclude: &Option<GlobSet>) -> (Vec<FsEntry>, Vec<St
         }
         let Ok(meta) = e.metadata() else { continue };
         let is_dir = meta.is_dir();
-        let excluded = exclude.as_ref().is_some_and(|g| g.is_match(&rel) || (is_dir && g.is_match(format!("{rel}/x"))));
+        let excluded = exclude
+            .as_ref()
+            .is_some_and(|g| g.is_match(&rel) || (is_dir && g.is_match(format!("{rel}/x"))));
         if !is_dir {
             files.push(rel.clone());
         }
         entries.push(FsEntry {
             role: crate::files::role_of(&rel, is_dir),
             rel,
-            kind: if is_dir { EntryKind::Dir } else { EntryKind::File },
+            kind: if is_dir {
+                EntryKind::Dir
+            } else {
+                EntryKind::File
+            },
             size_bytes: if is_dir { 0 } else { meta.len() },
             mtime_ms: crate::files::mtime_ms(&meta),
             excluded,
@@ -116,11 +141,20 @@ pub fn scan_tree(dir: &Path, exclude: &Option<GlobSet>) -> (Vec<FsEntry>, Vec<St
 
 impl Core {
     fn files_exclude(&self) -> Vec<String> {
-        self.setting("files.exclude").as_array().map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default()
+        self.setting("files.exclude")
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(String::from))
+                    .collect()
+            })
+            .unwrap_or_default()
     }
 
     fn recipe_setting(&self) -> RecipeId {
-        self.setting_str("compile.recipe").and_then(|s| RecipeId::parse(&s)).unwrap_or(RecipeId::LatexmkPdf)
+        self.setting_str("compile.recipe")
+            .and_then(|s| RecipeId::parse(&s))
+            .unwrap_or(RecipeId::LatexmkPdf)
     }
 
     /// Calcule `RootInfo` pour l'état courant du projet.
@@ -130,11 +164,42 @@ impl Core {
         let src = p.sources(&files, &overlay);
         let explicit = p.explicit_root.read().clone();
         let active = p.active.read().clone();
-        let det = texmeta::detect_root(&texmeta::RootQuery { explicit: explicit.as_deref(), active: active.as_deref(), folder_name: &p.name }, &src);
-        let magic = det.root.as_deref().and_then(|r| texmeta::SourceSet::text(&src, r)).map(|t| texmeta::parse_magic(&t)).unwrap_or_default();
-        let includes = det.root.as_deref().map(|r| texmeta::build_graph(r, &src).files.into_iter().skip(1).collect()).unwrap_or_default();
-        let (recipe, from_magic) = crate::compile::recipes::choose(self.recipe_setting(), magic.program, &self.tex());
-        RootInfo { root_rel: det.root, reason: det.reason, candidates: det.candidates, magic, recipe, recipe_from_magic: from_magic, includes }
+        let det = texmeta::detect_root(
+            &texmeta::RootQuery {
+                explicit: explicit.as_deref(),
+                active: active.as_deref(),
+                folder_name: &p.name,
+            },
+            &src,
+        );
+        let magic = det
+            .root
+            .as_deref()
+            .and_then(|r| texmeta::SourceSet::text(&src, r))
+            .map(|t| texmeta::parse_magic(&t))
+            .unwrap_or_default();
+        let includes = det
+            .root
+            .as_deref()
+            .map(|r| {
+                texmeta::build_graph(r, &src)
+                    .files
+                    .into_iter()
+                    .skip(1)
+                    .collect()
+            })
+            .unwrap_or_default();
+        let (recipe, from_magic) =
+            crate::compile::recipes::choose(self.recipe_setting(), magic.program, &self.tex());
+        RootInfo {
+            root_rel: det.root,
+            reason: det.reason,
+            candidates: det.candidates,
+            magic,
+            recipe,
+            recipe_from_magic: from_magic,
+            includes,
+        }
     }
 
     /// Recalcule la racine ; émet `project://root-changed` si elle change.
@@ -143,7 +208,9 @@ impl Core {
         let changed = *p.root.read() != r;
         *p.root.write() = r.clone();
         // Dossier de sortie à ignorer par le watcher.
-        let out = self.setting_str("compile.outDir").unwrap_or_else(|| ".build".into());
+        let out = self
+            .setting_str("compile.outDir")
+            .unwrap_or_else(|| ".build".into());
         let mut outs = vec![out.trim_matches('/').to_string(), p.out_dir_rel(&out)];
         outs.dedup();
         *p.out_dirs.write() = outs;
@@ -161,8 +228,15 @@ impl Core {
         let overlay = p.overlay.read().clone();
         let src = p.sources(&files, &overlay);
         let root = p.root_rel();
-        let nodes = root.as_deref().map(|r| texmeta::build_outline(r, &src)).unwrap_or_default();
-        Outline { root_rel: root, nodes, generated_at_ms: now_ms() }
+        let nodes = root
+            .as_deref()
+            .map(|r| texmeta::build_outline(r, &src))
+            .unwrap_or_default();
+        Outline {
+            root_rel: root,
+            nodes,
+            generated_at_ms: now_ms(),
+        }
     }
 
     /// Plan recalculé après 300 ms sans nouvelle demande, puis émis.
@@ -176,7 +250,9 @@ impl Core {
         let proj = Arc::downgrade(p);
         self.rt.spawn(async move {
             tokio::time::sleep(OUTLINE_DEBOUNCE).await;
-            let (Some(core), Some(p)) = (core.upgrade(), proj.upgrade()) else { return };
+            let (Some(core), Some(p)) = (core.upgrade(), proj.upgrade()) else {
+                return;
+            };
             if *p.outline_gen.lock() != generation {
                 return;
             }
@@ -194,16 +270,26 @@ impl Core {
     }
 
     fn project_info(&self, p: &Project) -> ProjectInfo {
-        let out = self.setting_str("compile.outDir").unwrap_or_else(|| ".build".into());
+        let out = self
+            .setting_str("compile.outDir")
+            .unwrap_or_else(|| ".build".into());
         let root = p.root.read().clone();
-        let pdf_up_to_date = root.root_rel.as_deref().map(|r| self.pdf_freshness(p, r, &out).is_some_and(|stale| !stale)).unwrap_or(false);
+        let pdf_up_to_date = root
+            .root_rel
+            .as_deref()
+            .map(|r| self.pdf_freshness(p, r, &out).is_some_and(|stale| !stale))
+            .unwrap_or(false);
         ProjectInfo {
             root_dir: crate::files::paths::display_abs(&p.dir),
             name: p.name.clone(),
             single_file: p.single_file,
             trust: *p.trust.read(),
             trust_reasons: p.trust_reasons.read().clone(),
-            has_tex_files: p.files.read().iter().any(|f| f.to_ascii_lowercase().ends_with(".tex")),
+            has_tex_files: p
+                .files
+                .read()
+                .iter()
+                .any(|f| f.to_ascii_lowercase().ends_with(".tex")),
             out_dir: p.out_dir_rel(&out),
             pdf_up_to_date,
             root,
@@ -219,7 +305,12 @@ impl Core {
         let pdf_t = std::fs::metadata(&pdf).ok()?.modified().ok()?;
         let mut srcs = vec![root_rel.to_string()];
         srcs.extend(p.root.read().includes.iter().cloned());
-        let stale = srcs.iter().any(|s| std::fs::metadata(p.dir.join(s)).ok().and_then(|m| m.modified().ok()).is_some_and(|t| t > pdf_t));
+        let stale = srcs.iter().any(|s| {
+            std::fs::metadata(p.dir.join(s))
+                .ok()
+                .and_then(|m| m.modified().ok())
+                .is_some_and(|t| t > pdf_t)
+        });
         Some(stale)
     }
 
@@ -233,21 +324,41 @@ impl Core {
         let (dir, single_file, explicit) = if meta.is_dir() {
             (p.clone(), false, None)
         } else {
-            let parent = p.parent().ok_or_else(|| IpcError::invalid("Fichier sans dossier parent."))?.to_path_buf();
+            let parent = p
+                .parent()
+                .ok_or_else(|| IpcError::invalid("Fichier sans dossier parent."))?
+                .to_path_buf();
             (parent, true, Some(file_name(&p)))
         };
-        let dir = dunce::canonicalize(&dir).map_err(|e| IpcError::io(&e, "Ouverture du projet impossible"))?;
+        let dir = dunce::canonicalize(&dir)
+            .map_err(|e| IpcError::io(&e, "Ouverture du projet impossible"))?;
         self.close_project();
         let name = file_name(&dir);
         let abs = crate::files::paths::display_abs(&dir);
         // Réglages du projet.
         let cart = dir.join(".cartouche");
-        if let Some(bad) = self.settings.lock().open_project(cart.join("settings.json")) {
-            self.notify.warning(NotificationSource::Project, "Les réglages du projet étaient illisibles : valeurs par défaut utilisées.", Some(crate::files::paths::display_abs(&bad)));
+        if let Some(bad) = self
+            .settings
+            .lock()
+            .open_project(cart.join("settings.json"))
+        {
+            self.notify.warning(
+                NotificationSource::Project,
+                "Les réglages du projet étaient illisibles : valeurs par défaut utilisées.",
+                Some(crate::files::paths::display_abs(&bad)),
+            );
         }
         let exclude = crate::search::globset(&self.files_exclude()).ok().flatten();
         let (entries, files, truncated) = scan_tree(&dir, &exclude);
-        let explicit = explicit.or_else(|| if single_file { None } else { self.recents.lock().explicit_root(&abs) }).filter(|r| files.iter().any(|f| f == r));
+        let explicit = explicit
+            .or_else(|| {
+                if single_file {
+                    None
+                } else {
+                    self.recents.lock().explicit_root(&abs)
+                }
+            })
+            .filter(|r| files.iter().any(|f| f == r));
         let project = Arc::new(Project {
             dir: dir.clone(),
             name: name.clone(),
@@ -291,7 +402,10 @@ impl Core {
             r.save(&self.dirs.recent());
         }
         // Compilation : fournisseur de jobs.
-        self.compile.set_provider(Some(Arc::new(ProjectSpecProvider { core: Arc::downgrade(self) })));
+        self.compile
+            .set_provider(Some(Arc::new(ProjectSpecProvider {
+                core: Arc::downgrade(self),
+            })));
         // Surveillance.
         self.start_watch(&project);
         self.schedule_outline(&project);
@@ -316,10 +430,17 @@ impl Core {
     fn start_watch(self: &Arc<Self>, p: &Arc<Project>) {
         let core = Arc::downgrade(self);
         let proj = Arc::downgrade(p);
-        let res = crate::fs_watch::watch(p.dir.clone(), p.out_dirs.clone(), self.selfw.clone(), move |batch| {
-            let (Some(core), Some(p)) = (core.upgrade(), proj.upgrade()) else { return };
-            core.on_fs_batch(&p, batch);
-        });
+        let res = crate::fs_watch::watch(
+            p.dir.clone(),
+            p.out_dirs.clone(),
+            self.selfw.clone(),
+            move |batch| {
+                let (Some(core), Some(p)) = (core.upgrade(), proj.upgrade()) else {
+                    return;
+                };
+                core.on_fs_batch(&p, batch);
+            },
+        );
         match res {
             Ok(w) => *p.watcher.lock() = Some(w),
             Err(e) => self.notify.warning(NotificationSource::Project, "La surveillance du dossier est indisponible : les modifications externes ne seront pas détectées.", Some(e.to_string())),
@@ -360,10 +481,14 @@ impl Core {
                             files.push(c.rel.clone());
                             tree_changed = true;
                         }
-                        let entry = crate::files::entry_for(&p.dir, &c.rel, false).ok().map(|mut e| {
-                            e.excluded = exclude.as_ref().is_some_and(|g| g.is_match(&e.rel));
-                            e
-                        });
+                        let entry =
+                            crate::files::entry_for(&p.dir, &c.rel, false)
+                                .ok()
+                                .map(|mut e| {
+                                    e.excluded =
+                                        exclude.as_ref().is_some_and(|g| g.is_match(&e.rel));
+                                    e
+                                });
                         if let Some(e) = entry {
                             match entries.iter_mut().find(|x| x.rel == e.rel) {
                                 Some(x) => *x = e,
@@ -379,19 +504,35 @@ impl Core {
             }
             files.sort();
         }
-        self.emitter.emit(events::FS_CHANGED, &FsChangedEvent { changes: batch.changes.clone() });
+        self.emitter.emit(
+            events::FS_CHANGED,
+            &FsChangedEvent {
+                changes: batch.changes.clone(),
+            },
+        );
         // Confiance : nouveau latexmkrc.
-        let has_rc = batch.changes.iter().any(|c| c.kind != FsChangeKind::Removed && c.rel.rsplit('/').next().is_some_and(|n| n == "latexmkrc" || n == ".latexmkrc"));
+        let has_rc = batch.changes.iter().any(|c| {
+            c.kind != FsChangeKind::Removed
+                && c.rel
+                    .rsplit('/')
+                    .next()
+                    .is_some_and(|n| n == "latexmkrc" || n == ".latexmkrc")
+        });
         if has_rc && !p.trust_reasons.read().contains(&TrustReason::Latexmkrc) {
             p.trust_reasons.write().push(TrustReason::Latexmkrc);
-            if *p.trust.read() == TrustState::Trusted && !self.trust.lock().contains_key(&trust::key(&p.dir)) {
+            if *p.trust.read() == TrustState::Trusted
+                && !self.trust.lock().contains_key(&trust::key(&p.dir))
+            {
                 *p.trust.write() = TrustState::Unknown;
             }
             let info = self.project_info(p);
             self.emitter.emit(events::PROJECT_TRUST_CHANGED, &info);
         }
         // Racine et plan.
-        let tex_touched = batch.changes.iter().any(|c| c.rel.to_ascii_lowercase().ends_with(".tex") || c.rel.to_ascii_lowercase().ends_with(".sty"));
+        let tex_touched = batch.changes.iter().any(|c| {
+            c.rel.to_ascii_lowercase().ends_with(".tex")
+                || c.rel.to_ascii_lowercase().ends_with(".sty")
+        });
         if tex_touched || tree_changed {
             self.refresh_root(p, false);
             self.schedule_outline(p);
@@ -401,7 +542,11 @@ impl Core {
         if !ext.is_empty() {
             self.compile.on_external_activity();
             let outs = p.out_dirs.read().clone();
-            if ext.iter().any(|c| c.kind != FsChangeKind::Removed && crate::fs_watch::is_compilable(&c.rel) && !crate::fs_watch::ignored(&c.rel, &outs)) {
+            if ext.iter().any(|c| {
+                c.kind != FsChangeKind::Removed
+                    && crate::fs_watch::is_compilable(&c.rel)
+                    && !crate::fs_watch::ignored(&c.rel, &outs)
+            }) {
                 self.compile.on_external_change();
             }
         }
@@ -412,7 +557,9 @@ impl Core {
         let p = self.require_project()?;
         if let Some(r) = &rel {
             if !r.to_ascii_lowercase().ends_with(".tex") {
-                return Err(IpcError::invalid(format!("« {r} » n'est pas un fichier .tex.")));
+                return Err(IpcError::invalid(format!(
+                    "« {r} » n'est pas un fichier .tex."
+                )));
             }
             crate::files::paths::parse_rel(r)?;
             if !p.files.read().iter().any(|f| f == r) {
@@ -440,7 +587,13 @@ impl Core {
             let files = p.files.read().clone();
             let overlay = p.overlay.read().clone();
             let src = p.sources(&files, &overlay);
-            texmeta::should_redetect_on_active_change(explicit, follows, current.as_deref(), rel.as_deref(), &src)
+            texmeta::should_redetect_on_active_change(
+                explicit,
+                follows,
+                current.as_deref(),
+                rel.as_deref(),
+                &src,
+            )
         };
         if redetect {
             let r = self.refresh_root(&p, false);
@@ -454,11 +607,16 @@ impl Core {
 
     pub fn set_trust(&self, trusted: bool) -> Result<ProjectInfo, IpcError> {
         let p = self.require_project()?;
-        let state = if trusted { TrustState::Trusted } else { TrustState::Restricted };
+        let state = if trusted {
+            TrustState::Trusted
+        } else {
+            TrustState::Restricted
+        };
         *p.trust.write() = state;
         let mut t = self.trust.lock();
         t.insert(trust::key(&p.dir), state);
-        trust::save(&self.dirs.trust(), &t).map_err(|e| IpcError::io(&e, "Enregistrement de la confiance impossible"))?;
+        trust::save(&self.dirs.trust(), &t)
+            .map_err(|e| IpcError::io(&e, "Enregistrement de la confiance impossible"))?;
         drop(t);
         let info = self.project_info(&p);
         self.emitter.emit(events::PROJECT_TRUST_CHANGED, &info);
@@ -469,7 +627,10 @@ impl Core {
         let p = self.require_project()?;
         let mut entries = p.entries.read().clone();
         entries.sort_by(|a, b| a.rel.cmp(&b.rel));
-        Ok(FileTreeSnapshot { entries, truncated: *p.truncated.read() })
+        Ok(FileTreeSnapshot {
+            entries,
+            truncated: *p.truncated.read(),
+        })
     }
 
     pub fn outline(&self) -> Result<Outline, IpcError> {
@@ -488,7 +649,8 @@ impl Core {
         let mut changed = false;
         {
             let mut ov = p.overlay.write();
-            let open: std::collections::HashSet<&str> = r.buffers.iter().map(|b| b.rel.as_str()).collect();
+            let open: std::collections::HashSet<&str> =
+                r.buffers.iter().map(|b| b.rel.as_str()).collect();
             let before = ov.len();
             ov.retain(|k, _| open.contains(k.as_str()));
             changed |= ov.len() != before;
@@ -519,7 +681,14 @@ impl Core {
     }
 
     /// `JobSpec` pour une demande de compilation.
-    pub fn job_spec(&self, kind: CompileKind, trigger: CompileTrigger, recipe: Option<RecipeId>, root_rel: Option<&str>, job_id: &str) -> Result<JobSpec, IpcError> {
+    pub fn job_spec(
+        &self,
+        kind: CompileKind,
+        trigger: CompileTrigger,
+        recipe: Option<RecipeId>,
+        root_rel: Option<&str>,
+        job_id: &str,
+    ) -> Result<JobSpec, IpcError> {
         let p = self.require_project()?;
         let root = match root_rel {
             Some(r) => r.to_string(),
@@ -551,17 +720,32 @@ impl Core {
                 },
             ));
         }
-        if kind == CompileKind::Bibliography && !tex.tools.contains_key(&TexTool::Biber) && !tex.tools.contains_key(&TexTool::Bibtex) {
-            return Err(IpcError::unavailable("Ni biber ni bibtex n'ont été trouvés."));
+        if kind == CompileKind::Bibliography
+            && !tex.tools.contains_key(&TexTool::Biber)
+            && !tex.tools.contains_key(&TexTool::Bibtex)
+        {
+            return Err(IpcError::unavailable(
+                "Ni biber ni bibtex n'ont été trouvés.",
+            ));
         }
         let files = p.files.read().clone();
         let overlay = p.overlay.read().clone();
         let src = p.sources(&files, &overlay);
         let graph = texmeta::build_graph(&root, &src);
         let trusted = *p.trust.read() == TrustState::Trusted;
-        let extra: Vec<String> = self.setting("compile.extraArgs").as_array().map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default();
+        let extra: Vec<String> = self
+            .setting("compile.extraArgs")
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(String::from))
+                    .collect()
+            })
+            .unwrap_or_default();
         let root_dir = root_abs.parent().unwrap_or(&p.dir).to_path_buf();
-        let out_dir = self.setting_str("compile.outDir").unwrap_or_else(|| ".build".into());
+        let out_dir = self
+            .setting_str("compile.outDir")
+            .unwrap_or_else(|| ".build".into());
         Ok(JobSpec {
             job_id: job_id.to_string(),
             kind,
@@ -573,12 +757,19 @@ impl Core {
             out_dir,
             tex,
             trusted,
-            shell_escape: self.setting_bool("compile.shellEscape") || (trusted && info.magic.wants_shell_escape),
+            shell_escape: self.setting_bool("compile.shellEscape")
+                || (trusted && info.magic.wants_shell_escape),
             extra_args: extra,
-            stall_timeout: Duration::from_millis(self.setting_u64("compile.stallTimeoutMs").max(10_000)),
+            stall_timeout: Duration::from_millis(
+                self.setting_u64("compile.stallTimeoutMs").max(10_000),
+            ),
             miktex_enable_installer: self.setting_bool("tex.miktexEnableInstaller"),
             bib_program: info.magic.bib_program,
-            has_bibliography: graph.edges.values().flatten().any(|e| e.kind == texmeta::IncludeKind::Bibliography),
+            has_bibliography: graph
+                .edges
+                .values()
+                .flatten()
+                .any(|e| e.kind == texmeta::IncludeKind::Bibliography),
             bib_files: graph.bib_files.iter().map(|b| p.dir.join(b)).collect(),
             copy_pdf_to_root_dir: self.setting_bool("compile.copyPdfToRootDir"),
             root_dir,
@@ -586,17 +777,34 @@ impl Core {
     }
 
     /// `pdf_open_existing`.
-    pub fn open_existing_pdf(&self, root_rel: Option<String>) -> Result<Option<PdfDocumentRef>, IpcError> {
+    pub fn open_existing_pdf(
+        &self,
+        root_rel: Option<String>,
+    ) -> Result<Option<PdfDocumentRef>, IpcError> {
         let p = self.require_project()?;
-        let Some(root) = root_rel.or_else(|| p.root_rel()) else { return Ok(None) };
-        let out = self.setting_str("compile.outDir").unwrap_or_else(|| ".build".into());
-        let Some(stale) = self.pdf_freshness(&p, &root, &out) else { return Ok(None) };
+        let Some(root) = root_rel.or_else(|| p.root_rel()) else {
+            return Ok(None);
+        };
+        let out = self
+            .setting_str("compile.outDir")
+            .unwrap_or_else(|| ".build".into());
+        let Some(stale) = self.pdf_freshness(&p, &root, &out) else {
+            return Ok(None);
+        };
         let root_abs = p.dir.join(&root);
         let root_dir = root_abs.parent().unwrap_or(&p.dir).to_path_buf();
-        let stem = root_abs.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+        let stem = root_abs
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
         let pdf = root_dir.join(&out).join(format!("{stem}.pdf"));
-        let r = self.pdf.load(&pdf, stale).map_err(|e| IpcError::io(&e, "Lecture du PDF impossible"))?;
-        let backend = self.setting_str("synctex.backend").unwrap_or_else(|| "auto".into());
+        let r = self
+            .pdf
+            .load(&pdf, stale)
+            .map_err(|e| IpcError::io(&e, "Lecture du PDF impossible"))?;
+        let backend = self
+            .setting_str("synctex.backend")
+            .unwrap_or_else(|| "auto".into());
         self.synctex.load(&r.build_id, &pdf, &root_dir, &backend);
         self.compile.set_last_success_pdf(r.clone());
         Ok(Some(r))
@@ -609,14 +817,33 @@ pub struct ProjectSpecProvider {
 }
 
 impl SpecProvider for ProjectSpecProvider {
-    fn spec(&self, kind: CompileKind, trigger: CompileTrigger, recipe: Option<RecipeId>, root_rel: Option<&str>, job_id: &str) -> Result<JobSpec, IpcError> {
-        self.core.upgrade().ok_or_else(IpcError::no_project)?.job_spec(kind, trigger, recipe, root_rel, job_id)
+    fn spec(
+        &self,
+        kind: CompileKind,
+        trigger: CompileTrigger,
+        recipe: Option<RecipeId>,
+        root_rel: Option<&str>,
+        job_id: &str,
+    ) -> Result<JobSpec, IpcError> {
+        self.core
+            .upgrade()
+            .ok_or_else(IpcError::no_project)?
+            .job_spec(kind, trigger, recipe, root_rel, job_id)
     }
     fn auto_enabled(&self) -> bool {
-        self.core.upgrade().is_some_and(|c| matches!(c.setting_str("compile.autoMode").as_deref(), Some("onSave") | Some("idle")))
+        self.core.upgrade().is_some_and(|c| {
+            matches!(
+                c.setting_str("compile.autoMode").as_deref(),
+                Some("onSave") | Some("idle")
+            )
+        })
     }
     fn quiet_ms(&self) -> u64 {
-        self.core.upgrade().map(|c| c.setting_u64("compile.externalQuietMs")).filter(|&v| v > 0).unwrap_or(1000)
+        self.core
+            .upgrade()
+            .map(|c| c.setting_u64("compile.externalQuietMs"))
+            .filter(|&v| v > 0)
+            .unwrap_or(1000)
     }
 }
 
@@ -627,8 +854,15 @@ impl AfterBuild for AfterBuildHook {
     fn after_build(&self, spec: &JobSpec, result: &CompileResult) {
         let Some(core) = self.0.upgrade() else { return };
         if let Some(pdf) = &result.pdf {
-            let backend = core.setting_str("synctex.backend").unwrap_or_else(|| "auto".into());
-            core.synctex.load(&pdf.build_id, &spec.out_file("pdf"), &spec.root_dir, &backend);
+            let backend = core
+                .setting_str("synctex.backend")
+                .unwrap_or_else(|| "auto".into());
+            core.synctex.load(
+                &pdf.build_id,
+                &spec.out_file("pdf"),
+                &spec.root_dir,
+                &backend,
+            );
         }
     }
 }

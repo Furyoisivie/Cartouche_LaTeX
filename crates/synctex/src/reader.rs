@@ -42,7 +42,9 @@ pub struct ReadOptions {
 pub fn decompress(bytes: &[u8]) -> Result<Vec<u8>, ReadError> {
     if bytes.len() >= 2 && bytes[0] == 0x1f && bytes[1] == 0x8b {
         let mut out = Vec::with_capacity(bytes.len() * 6);
-        flate2::read::MultiGzDecoder::new(bytes).read_to_end(&mut out).map_err(|e| ReadError::Gzip(e.to_string()))?;
+        flate2::read::MultiGzDecoder::new(bytes)
+            .read_to_end(&mut out)
+            .map_err(|e| ReadError::Gzip(e.to_string()))?;
         Ok(out)
     } else {
         Ok(bytes.to_vec())
@@ -65,7 +67,9 @@ impl<'a> Cursor<'a> {
         let start = self.i;
         let mut v: i64 = 0;
         while self.i < s.len() && s[self.i].is_ascii_digit() {
-            v = v.saturating_mul(10).saturating_add((s[self.i] - b'0') as i64);
+            v = v
+                .saturating_mul(10)
+                .saturating_add((s[self.i] - b'0') as i64);
             self.i += 1;
         }
         if self.i == start {
@@ -92,13 +96,21 @@ struct Conv {
 impl Conv {
     fn new(p: &Preamble) -> Self {
         let unit = if p.unit > 0.0 { p.unit } else { 1.0 };
-        let mag = if p.magnification > 0.0 { p.magnification } else { 1000.0 };
+        let mag = if p.magnification > 0.0 {
+            p.magnification
+        } else {
+            1000.0
+        };
         // sp -> pt TeX -> points PDF.
         // Comme synctex_parser.c : 65781.76 = 65536 * 72.27 / 72 ; les décalages
         // sont exprimés en sp, sans facteur d'unité.
         const SP_PER_BP: f64 = 65536.0 * 72.27 / 72.0;
         let k = unit * (mag / 1000.0) / SP_PER_BP;
-        Self { k, xo: p.x_offset / SP_PER_BP, yo: p.y_offset / SP_PER_BP }
+        Self {
+            k,
+            xo: p.x_offset / SP_PER_BP,
+            yo: p.y_offset / SP_PER_BP,
+        }
     }
     fn x(&self, v: i64) -> f64 {
         v as f64 * self.k + self.xo
@@ -115,8 +127,11 @@ fn parse_float(s: &str) -> f64 {
     s.trim().parse::<f64>().unwrap_or(0.0)
 }
 
+/// Champs d'un enregistrement : tag, ligne, colonne, h, v, dimensions, nombre de dimensions.
+type Record = (u32, u32, Option<u32>, i64, i64, [i64; 3], usize);
+
 /// Lit un enregistrement `tag,line[,column]:h,v[:W[,H,D]]`.
-fn parse_record(rest: &[u8]) -> Option<(u32, u32, Option<u32>, i64, i64, [i64; 3], usize)> {
+fn parse_record(rest: &[u8]) -> Option<Record> {
     let mut c = Cursor { s: rest, i: 0 };
     let tag = c.int()?;
     if !c.eat(b',') {
@@ -151,7 +166,14 @@ fn parse_record(rest: &[u8]) -> Option<(u32, u32, Option<u32>, i64, i64, [i64; 3
 
 /// Analyse le contenu SyncTeX (déjà décompressé).
 pub fn parse_text(text: &[u8], opts: &ReadOptions) -> Result<SynctexIndex, ReadError> {
-    let mut pre = Preamble { version: 0, output: None, magnification: 1000.0, unit: 1.0, x_offset: 0.0, y_offset: 0.0 };
+    let mut pre = Preamble {
+        version: 0,
+        output: None,
+        magnification: 1000.0,
+        unit: 1.0,
+        x_offset: 0.0,
+        y_offset: 0.0,
+    };
     let mut inputs: Vec<InputFile> = Vec::new();
     let mut nodes: Vec<Node> = Vec::new();
     let mut lines = text.split(|&b| b == b'\n').enumerate();
@@ -164,13 +186,19 @@ pub fn parse_text(text: &[u8], opts: &ReadOptions) -> Result<SynctexIndex, ReadE
             let path = path.trim_end_matches('\r');
             let norm = normalize_path(opts.base_dir.as_deref(), path, opts.case_insensitive);
             inputs.retain(|i| i.tag != tag);
-            inputs.push(InputFile { tag, raw: path.to_string(), path: norm });
+            inputs.push(InputFile {
+                tag,
+                raw: path.to_string(),
+                path: norm,
+            });
         }
     };
 
     // Préambule.
     for (_, raw) in lines.by_ref() {
-        let line = std::str::from_utf8(raw).unwrap_or("").trim_end_matches('\r');
+        let line = std::str::from_utf8(raw)
+            .unwrap_or("")
+            .trim_end_matches('\r');
         if let Some(v) = line.strip_prefix("SyncTeX Version:") {
             pre.version = v.trim().parse().unwrap_or(1);
             saw_header = true;
@@ -208,7 +236,10 @@ pub fn parse_text(text: &[u8], opts: &ReadOptions) -> Result<SynctexIndex, ReadE
         let rest = &raw[1..];
         match first {
             b'{' => {
-                page = std::str::from_utf8(rest).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(page + 1);
+                page = std::str::from_utf8(rest)
+                    .ok()
+                    .and_then(|s| s.trim().parse().ok())
+                    .unwrap_or(page + 1);
                 page_count = page_count.max(page);
                 stack.clear();
             }
@@ -224,7 +255,10 @@ pub fn parse_text(text: &[u8], opts: &ReadOptions) -> Result<SynctexIndex, ReadE
                         // Lignes non reconnues du postambule ou d'extensions : ignorées.
                         continue;
                     }
-                    return Err(ReadError::Format(lineno + 1, String::from_utf8_lossy(&raw[..raw.len().min(60)]).into_owned()));
+                    return Err(ReadError::Format(
+                        lineno + 1,
+                        String::from_utf8_lossy(&raw[..raw.len().min(60)]).into_owned(),
+                    ));
                 };
                 let kind = match first {
                     b'[' => NodeKind::VBox,

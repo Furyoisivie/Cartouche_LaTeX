@@ -20,7 +20,12 @@ pub struct SynctexIndex {
 }
 
 impl SynctexIndex {
-    pub(crate) fn build(preamble: Preamble, inputs: Vec<InputFile>, nodes: Vec<Node>, page_count: u32) -> Self {
+    pub(crate) fn build(
+        preamble: Preamble,
+        inputs: Vec<InputFile>,
+        nodes: Vec<Node>,
+        page_count: u32,
+    ) -> Self {
         let pages = page_count.max(nodes.iter().map(|n| n.page).max().unwrap_or(0)) as usize;
         let mut by_page = vec![Vec::new(); pages];
         let mut by_line: HashMap<(u32, u32), Vec<u32>> = HashMap::new();
@@ -39,7 +44,15 @@ impl SynctexIndex {
         for v in lines_of_tag.values_mut() {
             v.sort_unstable();
         }
-        Self { preamble, inputs, nodes, page_count: pages as u32, by_page, by_line, lines_of_tag }
+        Self {
+            preamble,
+            inputs,
+            nodes,
+            page_count: pages as u32,
+            by_page,
+            by_line,
+            lines_of_tag,
+        }
     }
 
     pub fn input_by_tag(&self, tag: u32) -> Option<&InputFile> {
@@ -48,16 +61,35 @@ impl SynctexIndex {
 
     /// Tags dont le chemin normalisé correspond à `path` (déjà normalisé).
     pub fn tags_for_path(&self, path: &str, case_insensitive: bool) -> Vec<u32> {
-        let eq = |a: &str, b: &str| if case_insensitive { a == b || a.to_lowercase() == b.to_lowercase() } else { a == b };
-        let exact: Vec<u32> = self.inputs.iter().filter(|i| eq(&i.path, path)).map(|i| i.tag).collect();
+        let eq = |a: &str, b: &str| {
+            if case_insensitive {
+                a == b || a.to_lowercase() == b.to_lowercase()
+            } else {
+                a == b
+            }
+        };
+        let exact: Vec<u32> = self
+            .inputs
+            .iter()
+            .filter(|i| eq(&i.path, path))
+            .map(|i| i.tag)
+            .collect();
         if !exact.is_empty() {
             return exact;
         }
         // Repli : correspondance par suffixe de chemin (chemins relatifs ou dossiers différents).
         let suffix = |full: &str, part: &str| {
-            let (f, p) = if case_insensitive { (full.to_lowercase(), part.to_lowercase()) } else { (full.to_string(), part.to_string()) };
+            let (f, p) = if case_insensitive {
+                (full.to_lowercase(), part.to_lowercase())
+            } else {
+                (full.to_string(), part.to_string())
+            };
             f == p || f.ends_with(&format!("/{p}")) || p.ends_with(&format!("/{f}"))
         };
-        self.inputs.iter().filter(|i| suffix(&i.path, path)).map(|i| i.tag).collect()
+        self.inputs
+            .iter()
+            .filter(|i| suffix(&i.path, path))
+            .map(|i| i.tag)
+            .collect()
     }
 }

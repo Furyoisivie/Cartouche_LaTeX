@@ -27,7 +27,11 @@ pub struct Artifact {
 
 pub fn artifact() -> Option<Artifact> {
     if cfg!(all(windows, target_arch = "x86_64")) {
-        Some(Artifact { url: WINDOWS_URL.into(), sha256: WINDOWS_SHA256.into(), exe_name: "tectonic.exe".into() })
+        Some(Artifact {
+            url: WINDOWS_URL.into(),
+            sha256: WINDOWS_SHA256.into(),
+            exe_name: "tectonic.exe".into(),
+        })
     } else {
         // Non livré hors Windows au MVP.
         None
@@ -55,9 +59,20 @@ pub async fn download(
         r = client.get(&art.url).send() => r,
         _ = cancel.cancelled() => return Err(IpcError::cancelled()),
     }
-    .map_err(|e| IpcError::new(ErrorCode::Network, format!("Téléchargement de Tectonic impossible : {e}")))?;
+    .map_err(|e| {
+        IpcError::new(
+            ErrorCode::Network,
+            format!("Téléchargement de Tectonic impossible : {e}"),
+        )
+    })?;
     if !resp.status().is_success() {
-        return Err(IpcError::new(ErrorCode::Network, format!("Téléchargement de Tectonic impossible : HTTP {}", resp.status())));
+        return Err(IpcError::new(
+            ErrorCode::Network,
+            format!(
+                "Téléchargement de Tectonic impossible : HTTP {}",
+                resp.status()
+            ),
+        ));
     }
     let total = resp.content_length();
     let mut stream = resp.bytes_stream();
@@ -73,17 +88,27 @@ pub async fn download(
                 buf.extend_from_slice(&chunk);
                 progress(buf.len() as u64, total);
             }
-            Some(Err(e)) => return Err(IpcError::new(ErrorCode::Network, format!("Téléchargement interrompu : {e}"))),
+            Some(Err(e)) => {
+                return Err(IpcError::new(
+                    ErrorCode::Network,
+                    format!("Téléchargement interrompu : {e}"),
+                ));
+            }
         }
     }
     let got = sha256_hex(&buf);
     if !got.eq_ignore_ascii_case(&art.sha256) {
-        return Err(IpcError::new(ErrorCode::Integrity, "L'archive de Tectonic téléchargée ne correspond pas à l'empreinte attendue. Rien n'a été installé."));
+        return Err(IpcError::new(
+            ErrorCode::Integrity,
+            "L'archive de Tectonic téléchargée ne correspond pas à l'empreinte attendue. Rien n'a été installé.",
+        ));
     }
-    std::fs::create_dir_all(dest_dir).map_err(|e| IpcError::io(&e, "Création du dossier d'outils impossible"))?;
+    std::fs::create_dir_all(dest_dir)
+        .map_err(|e| IpcError::io(&e, "Création du dossier d'outils impossible"))?;
     let exe_bytes = extract_exe(&buf, &art.exe_name)?;
     let target = dest_dir.join(&art.exe_name);
-    crate::files::atomic::write_atomic(&target, &exe_bytes).map_err(|e| IpcError::io(&e, "Installation de Tectonic impossible"))?;
+    crate::files::atomic::write_atomic(&target, &exe_bytes)
+        .map_err(|e| IpcError::io(&e, "Installation de Tectonic impossible"))?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -93,18 +118,31 @@ pub async fn download(
 }
 
 fn extract_exe(zip_bytes: &[u8], exe_name: &str) -> Result<Vec<u8>, IpcError> {
-    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(zip_bytes))
-        .map_err(|e| IpcError::new(ErrorCode::Integrity, format!("Archive de Tectonic illisible : {e}")))?;
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(zip_bytes)).map_err(|e| {
+        IpcError::new(
+            ErrorCode::Integrity,
+            format!("Archive de Tectonic illisible : {e}"),
+        )
+    })?;
     for i in 0..zip.len() {
-        let mut f = zip.by_index(i).map_err(|e| IpcError::new(ErrorCode::Integrity, e.to_string()))?;
-        let name = f.name().map(|n| n.rsplit('/').next().unwrap_or("").to_string()).unwrap_or_default();
+        let mut f = zip
+            .by_index(i)
+            .map_err(|e| IpcError::new(ErrorCode::Integrity, e.to_string()))?;
+        let name = f
+            .name()
+            .map(|n| n.rsplit('/').next().unwrap_or("").to_string())
+            .unwrap_or_default();
         if name.eq_ignore_ascii_case(exe_name) {
             let mut out = Vec::with_capacity(f.size() as usize);
-            f.read_to_end(&mut out).map_err(|e| IpcError::io(&e, "Extraction de Tectonic impossible"))?;
+            f.read_to_end(&mut out)
+                .map_err(|e| IpcError::io(&e, "Extraction de Tectonic impossible"))?;
             return Ok(out);
         }
     }
-    Err(IpcError::new(ErrorCode::Integrity, format!("{exe_name} absent de l'archive.")))
+    Err(IpcError::new(
+        ErrorCode::Integrity,
+        format!("{exe_name} absent de l'archive."),
+    ))
 }
 
 #[cfg(test)]
@@ -118,7 +156,8 @@ mod tests {
         let mut buf = std::io::Cursor::new(Vec::new());
         {
             let mut w = zip::ZipWriter::new(&mut buf);
-            w.start_file("tectonic.exe", zip::write::SimpleFileOptions::default()).unwrap();
+            w.start_file("tectonic.exe", zip::write::SimpleFileOptions::default())
+                .unwrap();
             w.write_all(b"MZ fake tectonic").unwrap();
             w.finish().unwrap();
         }
@@ -129,11 +168,27 @@ mod tests {
     async fn verified_download_and_extract() {
         let server = MockServer::start().await;
         let z = make_zip();
-        Mock::given(method("GET")).and(path("/t.zip")).respond_with(ResponseTemplate::new(200).set_body_bytes(z.clone())).mount(&server).await;
+        Mock::given(method("GET"))
+            .and(path("/t.zip"))
+            .respond_with(ResponseTemplate::new(200).set_body_bytes(z.clone()))
+            .mount(&server)
+            .await;
         let d = tempfile::tempdir().unwrap();
-        let art = Artifact { url: format!("{}/t.zip", server.uri()), sha256: sha256_hex(&z), exe_name: "tectonic.exe".into() };
+        let art = Artifact {
+            url: format!("{}/t.zip", server.uri()),
+            sha256: sha256_hex(&z),
+            exe_name: "tectonic.exe".into(),
+        };
         let mut calls = 0;
-        let p = download(&reqwest::Client::new(), &art, d.path(), CancellationToken::new(), |_, _| calls += 1).await.unwrap();
+        let p = download(
+            &reqwest::Client::new(),
+            &art,
+            d.path(),
+            CancellationToken::new(),
+            |_, _| calls += 1,
+        )
+        .await
+        .unwrap();
         assert_eq!(std::fs::read(p).unwrap(), b"MZ fake tectonic");
         assert!(calls >= 1);
     }
@@ -141,10 +196,25 @@ mod tests {
     #[tokio::test]
     async fn integrity_failure_installs_nothing() {
         let server = MockServer::start().await;
-        Mock::given(method("GET")).respond_with(ResponseTemplate::new(200).set_body_bytes(make_zip())).mount(&server).await;
+        Mock::given(method("GET"))
+            .respond_with(ResponseTemplate::new(200).set_body_bytes(make_zip()))
+            .mount(&server)
+            .await;
         let d = tempfile::tempdir().unwrap();
-        let art = Artifact { url: format!("{}/t.zip", server.uri()), sha256: "00".repeat(32), exe_name: "tectonic.exe".into() };
-        let e = download(&reqwest::Client::new(), &art, &d.path().join("t"), CancellationToken::new(), |_, _| {}).await.unwrap_err();
+        let art = Artifact {
+            url: format!("{}/t.zip", server.uri()),
+            sha256: "00".repeat(32),
+            exe_name: "tectonic.exe".into(),
+        };
+        let e = download(
+            &reqwest::Client::new(),
+            &art,
+            &d.path().join("t"),
+            CancellationToken::new(),
+            |_, _| {},
+        )
+        .await
+        .unwrap_err();
         assert_eq!(e.code, ErrorCode::Integrity);
         assert!(!d.path().join("t").exists());
     }
@@ -152,8 +222,16 @@ mod tests {
     #[tokio::test]
     async fn cancel_and_http_error() {
         let server = MockServer::start().await;
-        Mock::given(method("GET")).and(path("/slow")).respond_with(ResponseTemplate::new(200).set_delay(std::time::Duration::from_secs(5))).mount(&server).await;
-        Mock::given(method("GET")).and(path("/404")).respond_with(ResponseTemplate::new(404)).mount(&server).await;
+        Mock::given(method("GET"))
+            .and(path("/slow"))
+            .respond_with(ResponseTemplate::new(200).set_delay(std::time::Duration::from_secs(5)))
+            .mount(&server)
+            .await;
+        Mock::given(method("GET"))
+            .and(path("/404"))
+            .respond_with(ResponseTemplate::new(404))
+            .mount(&server)
+            .await;
         let d = tempfile::tempdir().unwrap();
         let tok = CancellationToken::new();
         let t2 = tok.clone();
@@ -161,10 +239,35 @@ mod tests {
             tokio::time::sleep(std::time::Duration::from_millis(50)).await;
             t2.cancel();
         });
-        let art = Artifact { url: format!("{}/slow", server.uri()), sha256: String::new(), exe_name: "tectonic.exe".into() };
-        assert_eq!(download(&reqwest::Client::new(), &art, d.path(), tok, |_, _| {}).await.unwrap_err().code, ErrorCode::Cancelled);
-        let art = Artifact { url: format!("{}/404", server.uri()), ..art };
-        assert_eq!(download(&reqwest::Client::new(), &art, d.path(), CancellationToken::new(), |_, _| {}).await.unwrap_err().code, ErrorCode::Network);
+        let art = Artifact {
+            url: format!("{}/slow", server.uri()),
+            sha256: String::new(),
+            exe_name: "tectonic.exe".into(),
+        };
+        assert_eq!(
+            download(&reqwest::Client::new(), &art, d.path(), tok, |_, _| {})
+                .await
+                .unwrap_err()
+                .code,
+            ErrorCode::Cancelled
+        );
+        let art = Artifact {
+            url: format!("{}/404", server.uri()),
+            ..art
+        };
+        assert_eq!(
+            download(
+                &reqwest::Client::new(),
+                &art,
+                d.path(),
+                CancellationToken::new(),
+                |_, _| {}
+            )
+            .await
+            .unwrap_err()
+            .code,
+            ErrorCode::Network
+        );
     }
 
     #[test]

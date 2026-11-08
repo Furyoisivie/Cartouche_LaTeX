@@ -378,7 +378,11 @@ pub enum EnvCommand {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "type",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
 pub enum EnvAction {
     Link { label: String, url: String },
     Command { label: String, command: EnvCommand },
@@ -555,7 +559,11 @@ pub struct KeybindingsFile {
 
 impl Default for KeybindingsFile {
     fn default() -> Self {
-        Self { version: 1, profile: KeyboardProfile::Texstudio, overrides: vec![] }
+        Self {
+            version: 1,
+            profile: KeyboardProfile::Texstudio,
+            overrides: vec![],
+        }
     }
 }
 
@@ -1328,12 +1336,27 @@ pub struct ChatStats {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "type",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
 pub enum ChatStreamEvent {
-    Loading { model: String, size_bytes: Option<u64> },
-    Delta { content: String, thinking: Option<String> },
-    Done { stats: ChatStats, done_reason: Option<String> },
-    Error { error: IpcError },
+    Loading {
+        model: String,
+        size_bytes: Option<u64>,
+    },
+    Delta {
+        content: String,
+        thinking: Option<String>,
+    },
+    Done {
+        stats: ChatStats,
+        done_reason: Option<String>,
+    },
+    Error {
+        error: IpcError,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1410,24 +1433,51 @@ req!(PullIdReq { pull_id: String });
 req!(PullIdRes { pull_id: String });
 req!(RequestIdReq { request_id: String });
 req!(RequestIdRes { request_id: String });
-req!(EnvDetectReq { #[serde(default)] force: bool });
-req!(OllamaStatusReq { #[serde(default)] probe: bool });
+req!(EnvDetectReq {
+    #[serde(default)]
+    force: bool
+});
+req!(OllamaStatusReq {
+    #[serde(default)]
+    probe: bool
+});
 req!(OllamaPullReq { model: String });
 req!(CompileLogReadReq { #[serde(default)] job_id: Option<String> });
 req!(PdfOpenExistingReq { #[serde(default)] root_rel: Option<RelPath> });
 req!(FsReadFileReq { rel: RelPath, #[serde(default)] encoding: Option<TextEncoding> });
-req!(FsCreateReq { rel: RelPath, kind: EntryKind });
-req!(FsRenameReq { from_rel: RelPath, to_rel: RelPath });
-req!(PtyWriteReq { session_id: String, data: String });
-req!(PtyResizeReq { session_id: String, cols: u16, rows: u16 });
+req!(FsCreateReq {
+    rel: RelPath,
+    kind: EntryKind
+});
+req!(FsRenameReq {
+    from_rel: RelPath,
+    to_rel: RelPath
+});
+req!(PtyWriteReq {
+    session_id: String,
+    data: String
+});
+req!(PtyResizeReq {
+    session_id: String,
+    cols: u16,
+    rows: u16
+});
 req!(ProjectSetTrustReq { trusted: bool });
 req!(SettingsSetReq { scope: SettingsScope, patch: serde_json::Map<String, Value> });
-req!(TexMiktexSetAutoinstallReq { mode: MiktexAutoInstall });
+req!(TexMiktexSetAutoinstallReq {
+    mode: MiktexAutoInstall
+});
 req!(ChatCreateReq { title: String, #[serde(default)] model: Option<String> });
 req!(ChatAppendReq { id: String, turns: Vec<ChatTurnRecord> });
-req!(AppNotifyActionReq { id: String, action_id: String });
+req!(AppNotifyActionReq {
+    id: String,
+    action_id: String
+});
 
 /// Horodatage courant en millisecondes Unix.
 pub fn now_ms() -> i64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0)
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0)
 }

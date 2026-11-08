@@ -29,7 +29,10 @@ fn valid_id(id: &str) -> bool {
 
 impl ChatStore {
     pub fn new(global: PathBuf) -> Self {
-        Self { global, project: Mutex::new(None) }
+        Self {
+            global,
+            project: Mutex::new(None),
+        }
     }
 
     pub fn set_project(&self, dir: Option<PathBuf>) {
@@ -37,7 +40,10 @@ impl ChatStore {
     }
 
     fn dir(&self) -> PathBuf {
-        self.project.lock().clone().unwrap_or_else(|| self.global.clone())
+        self.project
+            .lock()
+            .clone()
+            .unwrap_or_else(|| self.global.clone())
     }
 
     fn path(&self, id: &str) -> Result<PathBuf, IpcError> {
@@ -74,20 +80,39 @@ impl ChatStore {
             .filter(|e| e.path().extension().is_some_and(|x| x == "jsonl"))
             .filter_map(|e| Self::read(&e.path()).map(|c| c.meta))
             .collect();
-        v.sort_by(|a, b| b.updated_at_ms.cmp(&a.updated_at_ms));
+        v.sort_by_key(|b| std::cmp::Reverse(b.updated_at_ms));
         v
     }
 
     pub fn create(&self, title: &str, model: Option<String>) -> Result<ConversationMeta, IpcError> {
         let dir = self.dir();
-        if let Some(proj) = dir.parent().filter(|p| p.file_name().is_some_and(|n| n == ".cartouche")).and_then(|p| p.parent()) {
-            crate::project::workspace::ensure_cartouche_dir(proj).map_err(|e| IpcError::io(&e, "Création de .cartouche impossible"))?;
+        if let Some(proj) = dir
+            .parent()
+            .filter(|p| p.file_name().is_some_and(|n| n == ".cartouche"))
+            .and_then(|p| p.parent())
+        {
+            crate::project::workspace::ensure_cartouche_dir(proj)
+                .map_err(|e| IpcError::io(&e, "Création de .cartouche impossible"))?;
         }
-        std::fs::create_dir_all(&dir).map_err(|e| IpcError::io(&e, "Création du dossier des conversations impossible"))?;
+        std::fs::create_dir_all(&dir)
+            .map_err(|e| IpcError::io(&e, "Création du dossier des conversations impossible"))?;
         let now = now_ms();
-        let meta = ConversationMeta { id: uuid::Uuid::new_v4().to_string(), title: title.chars().take(200).collect(), model, created_at_ms: now, updated_at_ms: now, turn_count: 0 };
-        let line = serde_json::to_string(&Line::Meta { meta: meta.clone() }).map_err(|e| IpcError::internal(e.to_string()))? + "\n";
-        crate::files::atomic::write_atomic(&dir.join(format!("{}.jsonl", meta.id)), line.as_bytes()).map_err(|e| IpcError::io(&e, "Création de la conversation impossible"))?;
+        let meta = ConversationMeta {
+            id: uuid::Uuid::new_v4().to_string(),
+            title: title.chars().take(200).collect(),
+            model,
+            created_at_ms: now,
+            updated_at_ms: now,
+            turn_count: 0,
+        };
+        let line = serde_json::to_string(&Line::Meta { meta: meta.clone() })
+            .map_err(|e| IpcError::internal(e.to_string()))?
+            + "\n";
+        crate::files::atomic::write_atomic(
+            &dir.join(format!("{}.jsonl", meta.id)),
+            line.as_bytes(),
+        )
+        .map_err(|e| IpcError::io(&e, "Création de la conversation impossible"))?;
         Ok(meta)
     }
 
@@ -100,13 +125,21 @@ impl ChatStore {
         if !p.exists() {
             return Err(IpcError::not_found("Conversation"));
         }
-        let mut f = std::fs::OpenOptions::new().append(true).open(&p).map_err(|e| IpcError::io(&e, "Enregistrement de la conversation impossible"))?;
+        let mut f = std::fs::OpenOptions::new()
+            .append(true)
+            .open(&p)
+            .map_err(|e| IpcError::io(&e, "Enregistrement de la conversation impossible"))?;
         let mut buf = String::new();
         for t in turns {
-            buf.push_str(&serde_json::to_string(&Line::Turn { turn: t.clone() }).map_err(|e| IpcError::internal(e.to_string()))?);
+            buf.push_str(
+                &serde_json::to_string(&Line::Turn { turn: t.clone() })
+                    .map_err(|e| IpcError::internal(e.to_string()))?,
+            );
             buf.push('\n');
         }
-        f.write_all(buf.as_bytes()).and_then(|_| f.sync_data()).map_err(|e| IpcError::io(&e, "Enregistrement de la conversation impossible"))?;
+        f.write_all(buf.as_bytes())
+            .and_then(|_| f.sync_data())
+            .map_err(|e| IpcError::io(&e, "Enregistrement de la conversation impossible"))?;
         let mut c = self.load(id)?;
         c.meta.updated_at_ms = c.meta.updated_at_ms.max(now_ms());
         Ok(c.meta)
@@ -118,24 +151,48 @@ mod tests {
     use super::*;
 
     fn turn(id: &str, role: ChatRole, at: i64) -> ChatTurnRecord {
-        ChatTurnRecord { id: id.into(), role, content: "texte".into(), model: None, at_ms: at, chips: vec![], stats: None, error: None }
+        ChatTurnRecord {
+            id: id.into(),
+            role,
+            content: "texte".into(),
+            model: None,
+            at_ms: at,
+            chips: vec![],
+            stats: None,
+            error: None,
+        }
     }
 
     #[test]
     fn create_append_list_load() {
         let d = tempfile::tempdir().unwrap();
         let s = ChatStore::new(d.path().join("global"));
-        let a = s.create("Première conversation", Some("qwen3.5:4b".into())).unwrap();
+        let a = s
+            .create("Première conversation", Some("qwen3.5:4b".into()))
+            .unwrap();
         std::thread::sleep(std::time::Duration::from_millis(5));
         let b = s.create("Seconde", None).unwrap();
-        s.append(&a.id, &[turn("t1", ChatRole::User, now_ms() + 10), turn("t2", ChatRole::Assistant, now_ms() + 20)]).unwrap();
+        s.append(
+            &a.id,
+            &[
+                turn("t1", ChatRole::User, now_ms() + 10),
+                turn("t2", ChatRole::Assistant, now_ms() + 20),
+            ],
+        )
+        .unwrap();
         let l = s.list();
         assert_eq!(l.len(), 2);
         assert_eq!(l[0].id, a.id, "tri par updatedAtMs décroissant");
         assert_eq!(l[0].turn_count, 2);
         assert_eq!(s.load(&b.id).unwrap().turns.len(), 0);
-        assert_eq!(s.load("../x").unwrap_err().code, crate::ipc::error::ErrorCode::NotFound);
-        assert_eq!(s.append("absent", &[]).unwrap_err().code, crate::ipc::error::ErrorCode::NotFound);
+        assert_eq!(
+            s.load("../x").unwrap_err().code,
+            crate::ipc::error::ErrorCode::NotFound
+        );
+        assert_eq!(
+            s.append("absent", &[]).unwrap_err().code,
+            crate::ipc::error::ErrorCode::NotFound
+        );
         // Projet : .cartouche/.gitignore créé.
         let proj = d.path().join("proj");
         std::fs::create_dir_all(&proj).unwrap();
@@ -145,8 +202,15 @@ mod tests {
         assert!(proj.join(".cartouche/.gitignore").exists());
         // Ligne tronquée ignorée.
         let c = s.list()[0].clone();
-        let p = proj.join(".cartouche/chats").join(format!("{}.jsonl", c.id));
-        std::fs::OpenOptions::new().append(true).open(&p).unwrap().write_all(b"{\"kind\":\"turn\",\"tu").unwrap();
+        let p = proj
+            .join(".cartouche/chats")
+            .join(format!("{}.jsonl", c.id));
+        std::fs::OpenOptions::new()
+            .append(true)
+            .open(&p)
+            .unwrap()
+            .write_all(b"{\"kind\":\"turn\",\"tu")
+            .unwrap();
         assert_eq!(s.load(&c.id).unwrap().turns.len(), 0);
     }
 }

@@ -81,7 +81,13 @@ impl SynctexService {
         }
         *self.reason.lock() = reason;
         let mut l = self.loaded.lock();
-        l.push_back(Arc::new(Loaded { build_id: build_id.to_string(), index, pdf: pdf.to_path_buf(), synctex_file: file, base_dir: base_dir.to_path_buf() }));
+        l.push_back(Arc::new(Loaded {
+            build_id: build_id.to_string(),
+            index,
+            pdf: pdf.to_path_buf(),
+            synctex_file: file,
+            base_dir: base_dir.to_path_buf(),
+        }));
         while l.len() > 2 {
             l.pop_front();
         }
@@ -97,11 +103,19 @@ impl SynctexService {
     }
 
     fn by_build(&self, id: &str) -> Option<Arc<Loaded>> {
-        self.loaded.lock().iter().find(|l| l.build_id == id).cloned()
+        self.loaded
+            .lock()
+            .iter()
+            .find(|l| l.build_id == id)
+            .cloned()
     }
 
     fn record(&self, forward: bool, ms: f64, backend: SynctexBackend) {
-        let q = if forward { &self.forward_ms } else { &self.inverse_ms };
+        let q = if forward {
+            &self.forward_ms
+        } else {
+            &self.inverse_ms
+        };
         let mut q = q.lock();
         q.push_back(ms);
         while q.len() > LATENCY_WINDOW {
@@ -111,62 +125,152 @@ impl SynctexService {
     }
 
     pub fn metrics(&self) -> SynctexMetrics {
-        SynctexMetrics { median_forward_ms: median(&self.forward_ms.lock()), median_inverse_ms: median(&self.inverse_ms.lock()), backend: *self.last_backend.lock() }
+        SynctexMetrics {
+            median_forward_ms: median(&self.forward_ms.lock()),
+            median_inverse_ms: median(&self.inverse_ms.lock()),
+            backend: *self.last_backend.lock(),
+        }
     }
 
     pub fn status(&self, cli_available: bool) -> SynctexStatus {
         let cur = self.current();
-        let all: VecDeque<f64> = self.forward_ms.lock().iter().chain(self.inverse_ms.lock().iter()).copied().collect();
+        let all: VecDeque<f64> = self
+            .forward_ms
+            .lock()
+            .iter()
+            .chain(self.inverse_ms.lock().iter())
+            .copied()
+            .collect();
         match cur {
             Some(c) => {
-                let backend = if c.index.is_some() { Some(SynctexBackend::Native) } else if cli_available && c.synctex_file.is_some() { Some(SynctexBackend::Cli) } else { None };
-                SynctexStatus { available: backend.is_some(), backend, build_id: Some(c.build_id.clone()), median_query_ms: median(&all), reason: self.reason.lock().clone() }
+                let backend = if c.index.is_some() {
+                    Some(SynctexBackend::Native)
+                } else if cli_available && c.synctex_file.is_some() {
+                    Some(SynctexBackend::Cli)
+                } else {
+                    None
+                };
+                SynctexStatus {
+                    available: backend.is_some(),
+                    backend,
+                    build_id: Some(c.build_id.clone()),
+                    median_query_ms: median(&all),
+                    reason: self.reason.lock().clone(),
+                }
             }
-            None => SynctexStatus { available: false, backend: None, build_id: None, median_query_ms: None, reason: Some("Pas encore de PDF compilé.".into()) },
+            None => SynctexStatus {
+                available: false,
+                backend: None,
+                build_id: None,
+                median_query_ms: None,
+                reason: Some("Pas encore de PDF compilé.".into()),
+            },
         }
     }
 
     /// Requête avant. `abs` : chemin absolu du fichier source.
-    pub async fn forward(&self, abs: &Path, line: u32, column: Option<u32>, cli: Option<&Path>) -> Result<SyncForwardResult, IpcError> {
-        let cur = self.current().ok_or_else(|| IpcError::unavailable("SyncTeX indisponible : aucun PDF compilé."))?;
+    pub async fn forward(
+        &self,
+        abs: &Path,
+        line: u32,
+        column: Option<u32>,
+        cli: Option<&Path>,
+    ) -> Result<SyncForwardResult, IpcError> {
+        let cur = self
+            .current()
+            .ok_or_else(|| IpcError::unavailable("SyncTeX indisponible : aucun PDF compilé."))?;
         let t = Instant::now();
         if let Some(idx) = &cur.index {
             let path = synctex::normalize_path(None, &abs.to_string_lossy(), cfg!(windows));
             let r = idx.forward(&path, line, cfg!(windows));
-            self.record(true, t.elapsed().as_secs_f64() * 1000.0, SynctexBackend::Native);
-            return Ok(SyncForwardResult { build_id: cur.build_id.clone(), rects: r.rects.into_iter().map(to_rect).collect() });
+            self.record(
+                true,
+                t.elapsed().as_secs_f64() * 1000.0,
+                SynctexBackend::Native,
+            );
+            return Ok(SyncForwardResult {
+                build_id: cur.build_id.clone(),
+                rects: r.rects.into_iter().map(to_rect).collect(),
+            });
         }
         let Some(cli) = cli else {
-            return Err(IpcError::unavailable(self.reason.lock().clone().unwrap_or_else(|| "SyncTeX indisponible.".into())));
+            return Err(IpcError::unavailable(
+                self.reason
+                    .lock()
+                    .clone()
+                    .unwrap_or_else(|| "SyncTeX indisponible.".into()),
+            ));
         };
         let rects = cli::view(cli, &cur.pdf, abs, line, column.unwrap_or(0), &cur.base_dir).await?;
-        self.record(true, t.elapsed().as_secs_f64() * 1000.0, SynctexBackend::Cli);
-        Ok(SyncForwardResult { build_id: cur.build_id.clone(), rects })
+        self.record(
+            true,
+            t.elapsed().as_secs_f64() * 1000.0,
+            SynctexBackend::Cli,
+        );
+        Ok(SyncForwardResult {
+            build_id: cur.build_id.clone(),
+            rects,
+        })
     }
 
     /// Requête inverse. Renvoie le chemin absolu du fichier source trouvé.
-    pub async fn inverse(&self, build_id: &str, page: u32, x: f64, y: f64, cli: Option<&Path>) -> Result<Option<(PathBuf, u32, Option<u32>)>, IpcError> {
-        let l = self.by_build(build_id).ok_or_else(|| IpcError::new(ErrorCode::Stale, "Le PDF affiché n'est plus le plus récent : la requête doit être refaite."))?;
+    pub async fn inverse(
+        &self,
+        build_id: &str,
+        page: u32,
+        x: f64,
+        y: f64,
+        cli: Option<&Path>,
+    ) -> Result<Option<(PathBuf, u32, Option<u32>)>, IpcError> {
+        let l = self.by_build(build_id).ok_or_else(|| {
+            IpcError::new(
+                ErrorCode::Stale,
+                "Le PDF affiché n'est plus le plus récent : la requête doit être refaite.",
+            )
+        })?;
         let t = Instant::now();
         if let Some(idx) = &l.index {
             let hit = idx.inverse(page, x, y);
-            self.record(false, t.elapsed().as_secs_f64() * 1000.0, SynctexBackend::Native);
+            self.record(
+                false,
+                t.elapsed().as_secs_f64() * 1000.0,
+                SynctexBackend::Native,
+            );
             return Ok(hit.map(|h| {
                 // Chemin d'origine (casse conservée) plutôt que la version normalisée en minuscules.
-                let raw = idx.input_by_tag(h.tag).map(|i| i.raw.clone()).unwrap_or(h.path.clone());
-                let p = PathBuf::from(synctex::normalize_path(Some(&l.base_dir.to_string_lossy()), &raw, false));
+                let raw = idx
+                    .input_by_tag(h.tag)
+                    .map(|i| i.raw.clone())
+                    .unwrap_or(h.path.clone());
+                let p = PathBuf::from(synctex::normalize_path(
+                    Some(&l.base_dir.to_string_lossy()),
+                    &raw,
+                    false,
+                ));
                 (p, h.line, h.column)
             }));
         }
-        let Some(cli) = cli else { return Err(IpcError::unavailable("SyncTeX indisponible.")) };
+        let Some(cli) = cli else {
+            return Err(IpcError::unavailable("SyncTeX indisponible."));
+        };
         let r = cli::edit(cli, &l.pdf, page, x, y, &l.base_dir).await?;
-        self.record(false, t.elapsed().as_secs_f64() * 1000.0, SynctexBackend::Cli);
+        self.record(
+            false,
+            t.elapsed().as_secs_f64() * 1000.0,
+            SynctexBackend::Cli,
+        );
         Ok(r)
     }
 }
 
 fn to_rect(r: synctex::Rect) -> PdfRect {
-    PdfRect { page: r.page, x: r.x, y: r.y, width: r.width, height: r.height }
+    PdfRect {
+        page: r.page,
+        x: r.x,
+        y: r.y,
+        width: r.width,
+        height: r.height,
+    }
 }
 
 #[cfg(test)]
@@ -184,9 +288,18 @@ mod tests {
         std::fs::write(out.join("main.pdf"), "%PDF").unwrap();
         std::fs::write(out.join("main.synctex"), SAMPLE).unwrap();
         let s = SynctexService::new();
-        assert_eq!(s.forward(&base.join("main.tex"), 5, None, None).await.unwrap_err().code, ErrorCode::Unavailable);
+        assert_eq!(
+            s.forward(&base.join("main.tex"), 5, None, None)
+                .await
+                .unwrap_err()
+                .code,
+            ErrorCode::Unavailable
+        );
         s.load("b1", &out.join("main.pdf"), &base, "auto");
-        let r = s.forward(&base.join("main.tex"), 5, None, None).await.unwrap();
+        let r = s
+            .forward(&base.join("main.tex"), 5, None, None)
+            .await
+            .unwrap();
         assert_eq!(r.build_id, "b1");
         assert_eq!(r.rects.len(), 1);
         assert!((r.rects[0].x - 10.0).abs() < 0.01 && (r.rects[0].y - 19.0).abs() < 0.01);
@@ -194,10 +307,16 @@ mod tests {
         assert_eq!((p, line), (base.join("main.tex"), 5));
         s.load("b2", &out.join("main.pdf"), &base, "auto");
         s.load("b3", &out.join("main.pdf"), &base, "auto");
-        assert_eq!(s.inverse("b1", 1, 20.0, 19.5, None).await.unwrap_err().code, ErrorCode::Stale);
+        assert_eq!(
+            s.inverse("b1", 1, 20.0, 19.5, None).await.unwrap_err().code,
+            ErrorCode::Stale
+        );
         assert!(s.inverse("b2", 1, 20.0, 19.5, None).await.is_ok());
         let st = s.status(false);
-        assert_eq!((st.available, st.backend, st.build_id.as_deref()), (true, Some(SynctexBackend::Native), Some("b3")));
+        assert_eq!(
+            (st.available, st.backend, st.build_id.as_deref()),
+            (true, Some(SynctexBackend::Native), Some("b3"))
+        );
         assert!(st.median_query_ms.unwrap() < 10.0);
         // Sans fichier SyncTeX.
         std::fs::remove_file(out.join("main.synctex")).unwrap();

@@ -14,13 +14,26 @@ pub fn resolve_file(project_dir: &Path, root_dir: &Path, out_dir: &Path, raw: &s
     } else {
         // Les journaux de Biber/BibTeX citent parfois des fichiers relatifs à outDir.
         let cand = root_dir.join(&p);
-        if cand.exists() || !out_dir.join(&p).exists() { cand } else { out_dir.join(&p) }
+        if cand.exists() || !out_dir.join(&p).exists() {
+            cand
+        } else {
+            out_dir.join(&p)
+        }
     };
     let abs = normalize_abs(&abs);
     let rel = crate::files::paths::to_rel(project_dir, &abs);
     // Casse réelle du disque sous Windows.
-    let rel = rel.map(|r| if cfg!(windows) { real_case(project_dir, &r).unwrap_or(r) } else { r });
-    FileLoc { rel, abs: crate::files::paths::display_abs(&abs) }
+    let rel = rel.map(|r| {
+        if cfg!(windows) {
+            real_case(project_dir, &r).unwrap_or(r)
+        } else {
+            r
+        }
+    });
+    FileLoc {
+        rel,
+        abs: crate::files::paths::display_abs(&abs),
+    }
 }
 
 fn normalize_abs(p: &Path) -> PathBuf {
@@ -41,7 +54,11 @@ fn real_case(root: &Path, rel: &str) -> Option<String> {
     let mut cur = root.to_path_buf();
     let mut parts = Vec::new();
     for seg in rel.split('/') {
-        let found = std::fs::read_dir(&cur).ok()?.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).find(|n| n.eq_ignore_ascii_case(seg))?;
+        let found = std::fs::read_dir(&cur)
+            .ok()?
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .find(|n| n.eq_ignore_ascii_case(seg))?;
         cur.push(&found);
         parts.push(found);
     }
@@ -62,13 +79,26 @@ pub fn counts(d: &[Diagnostic]) -> DiagnosticCounts {
 }
 
 /// Convertit, déduplique (fichier, ligne, message) et trie par fichier puis ligne.
-pub fn convert(entries: Vec<texlog::LogEntry>, project_dir: &Path, root_dir: &Path, out_dir: &Path, root_rel: &str) -> Vec<Diagnostic> {
+pub fn convert(
+    entries: Vec<texlog::LogEntry>,
+    project_dir: &Path,
+    root_dir: &Path,
+    out_dir: &Path,
+    root_rel: &str,
+) -> Vec<Diagnostic> {
     let mut out: Vec<Diagnostic> = Vec::with_capacity(entries.len());
     let mut seen = std::collections::HashSet::new();
     for (i, e) in entries.into_iter().enumerate() {
-        let file = e.file.as_deref().map(|f| resolve_file(project_dir, root_dir, out_dir, f));
+        let file = e
+            .file
+            .as_deref()
+            .map(|f| resolve_file(project_dir, root_dir, out_dir, f));
         // Les messages latexmk sans fichier sont rattachés à la racine s'ils sont des erreurs.
-        let key = (file.as_ref().map(|f| f.abs.to_lowercase()), e.line, e.message.clone());
+        let key = (
+            file.as_ref().map(|f| f.abs.to_lowercase()),
+            e.line,
+            e.message.clone(),
+        );
         if !seen.insert(key) {
             continue;
         }
@@ -90,12 +120,20 @@ pub fn convert(entries: Vec<texlog::LogEntry>, project_dir: &Path, root_dir: &Pa
     }
     let _ = root_rel;
     out.sort_by(|a, b| {
-        let fa = a.file.as_ref().map(|f| f.rel.clone().unwrap_or_else(|| f.abs.clone()));
-        let fb = b.file.as_ref().map(|f| f.rel.clone().unwrap_or_else(|| f.abs.clone()));
+        let fa = a
+            .file
+            .as_ref()
+            .map(|f| f.rel.clone().unwrap_or_else(|| f.abs.clone()));
+        let fb = b
+            .file
+            .as_ref()
+            .map(|f| f.rel.clone().unwrap_or_else(|| f.abs.clone()));
         match (&fa, &fb) {
             (None, Some(_)) => std::cmp::Ordering::Greater,
             (Some(_), None) => std::cmp::Ordering::Less,
-            _ => fa.cmp(&fb).then(a.line.unwrap_or(u32::MAX).cmp(&b.line.unwrap_or(u32::MAX))),
+            _ => fa
+                .cmp(&fb)
+                .then(a.line.unwrap_or(u32::MAX).cmp(&b.line.unwrap_or(u32::MAX))),
         }
     });
     for (i, d) in out.iter_mut().enumerate() {
@@ -114,10 +152,23 @@ mod tests {
         let proj = dunce::canonicalize(d.path()).unwrap();
         std::fs::create_dir_all(proj.join("Mémoire 2026/chapitres")).unwrap();
         let root_dir = proj.join("Mémoire 2026");
-        let f = resolve_file(&proj, &root_dir, &root_dir.join(".build"), "./chapitres\\chapitre 1.tex");
-        assert_eq!(f.rel.as_deref(), Some("Mémoire 2026/chapitres/chapitre 1.tex"));
+        let f = resolve_file(
+            &proj,
+            &root_dir,
+            &root_dir.join(".build"),
+            "./chapitres\\chapitre 1.tex",
+        );
+        assert_eq!(
+            f.rel.as_deref(),
+            Some("Mémoire 2026/chapitres/chapitre 1.tex")
+        );
         assert!(!f.abs.starts_with("\\\\?\\"));
-        let f = resolve_file(&proj, &root_dir, &root_dir.join(".build"), "/usr/share/texmf/article.cls");
+        let f = resolve_file(
+            &proj,
+            &root_dir,
+            &root_dir.join(".build"),
+            "/usr/share/texmf/article.cls",
+        );
         assert_eq!(f.rel, None);
         let mk = |file: Option<&str>, line: Option<u32>, msg: &str| texlog::LogEntry {
             severity: Severity::Error,
@@ -134,14 +185,29 @@ mod tests {
             source: DiagnosticSource::Latex,
         };
         let v = convert(
-            vec![mk(Some("b.tex"), Some(3), "x"), mk(None, None, "global"), mk(Some("a.tex"), Some(9), "y"), mk(Some("./a.tex"), Some(9), "y"), mk(Some("a.tex"), Some(2), "z")],
+            vec![
+                mk(Some("b.tex"), Some(3), "x"),
+                mk(None, None, "global"),
+                mk(Some("a.tex"), Some(9), "y"),
+                mk(Some("./a.tex"), Some(9), "y"),
+                mk(Some("a.tex"), Some(2), "z"),
+            ],
             &proj,
             &root_dir,
             &root_dir.join(".build"),
             "Mémoire 2026/main.tex",
         );
-        let order: Vec<(Option<u32>, &str)> = v.iter().map(|d| (d.line, d.message.as_str())).collect();
-        assert_eq!(order, vec![(Some(2), "z"), (Some(9), "y"), (Some(3), "x"), (None, "global")]);
+        let order: Vec<(Option<u32>, &str)> =
+            v.iter().map(|d| (d.line, d.message.as_str())).collect();
+        assert_eq!(
+            order,
+            vec![
+                (Some(2), "z"),
+                (Some(9), "y"),
+                (Some(3), "x"),
+                (None, "global")
+            ]
+        );
         assert_eq!(v[0].id, "d0");
         assert_eq!(counts(&v).errors, 4);
     }

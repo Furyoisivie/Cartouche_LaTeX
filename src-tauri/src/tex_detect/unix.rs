@@ -5,11 +5,19 @@ use std::path::PathBuf;
 
 pub fn known_bin_dirs() -> Vec<PathBuf> {
     let mut v = Vec::new();
-    let arch = if cfg!(target_arch = "aarch64") { "aarch64-linux" } else { "x86_64-linux" };
+    let arch = if cfg!(target_arch = "aarch64") {
+        "aarch64-linux"
+    } else {
+        "x86_64-linux"
+    };
     for year in (2018..=2030).rev() {
-        v.push(PathBuf::from(format!("/usr/local/texlive/{year}/bin/{arch}")));
+        v.push(PathBuf::from(format!(
+            "/usr/local/texlive/{year}/bin/{arch}"
+        )));
         if cfg!(target_os = "macos") {
-            v.push(PathBuf::from(format!("/usr/local/texlive/{year}/bin/universal-darwin")));
+            v.push(PathBuf::from(format!(
+                "/usr/local/texlive/{year}/bin/universal-darwin"
+            )));
         }
     }
     if cfg!(target_os = "macos") {

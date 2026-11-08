@@ -29,7 +29,14 @@ pub enum NodeKind {
 
 impl NodeKind {
     pub fn is_box(self) -> bool {
-        matches!(self, NodeKind::VBox | NodeKind::HBox | NodeKind::VoidVBox | NodeKind::VoidHBox | NodeKind::Form)
+        matches!(
+            self,
+            NodeKind::VBox
+                | NodeKind::HBox
+                | NodeKind::VoidVBox
+                | NodeKind::VoidHBox
+                | NodeKind::Form
+        )
     }
     pub fn is_horizontal_box(self) -> bool {
         matches!(self, NodeKind::HBox | NodeKind::VoidHBox)
@@ -71,7 +78,13 @@ impl Node {
         x >= self.left() && x <= self.right() && y >= self.top() && y <= self.bottom()
     }
     pub fn rect(&self) -> Rect {
-        Rect { page: self.page, x: self.left(), y: self.top(), width: (self.right() - self.left()), height: self.bottom() - self.top() }
+        Rect {
+            page: self.page,
+            x: self.left(),
+            y: self.top(),
+            width: (self.right() - self.left()),
+            height: self.bottom() - self.top(),
+        }
     }
 }
 
@@ -96,11 +109,21 @@ impl Rect {
     pub fn union(&self, o: &Rect) -> Rect {
         let x = self.x.min(o.x);
         let y = self.y.min(o.y);
-        Rect { page: self.page, x, y, width: self.right().max(o.right()) - x, height: self.bottom().max(o.bottom()) - y }
+        Rect {
+            page: self.page,
+            x,
+            y,
+            width: self.right().max(o.right()) - x,
+            height: self.bottom().max(o.bottom()) - y,
+        }
     }
     pub fn contains_rect(&self, o: &Rect) -> bool {
         let e = 0.01;
-        self.page == o.page && o.x >= self.x - e && o.y >= self.y - e && o.right() <= self.right() + e && o.bottom() <= self.bottom() + e
+        self.page == o.page
+            && o.x >= self.x - e
+            && o.y >= self.y - e
+            && o.right() <= self.right() + e
+            && o.bottom() <= self.bottom() + e
     }
 }
 

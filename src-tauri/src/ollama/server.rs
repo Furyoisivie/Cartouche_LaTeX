@@ -7,7 +7,15 @@ use std::path::{Path, PathBuf};
 use crate::proc::resolve::{RealFs, resolve_program};
 
 pub fn find_binary() -> Option<PathBuf> {
-    resolve_program(&RealFs, "ollama", &["%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe", "/usr/local/bin/ollama", "/usr/bin/ollama"])
+    resolve_program(
+        &RealFs,
+        "ollama",
+        &[
+            "%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe",
+            "/usr/local/bin/ollama",
+            "/usr/bin/ollama",
+        ],
+    )
 }
 
 /// Lance le serveur ; renvoie le chemin du journal de la commande.
@@ -17,7 +25,10 @@ pub fn spawn_detached(bin: &Path, host: &str) -> std::io::Result<Option<PathBuf>
     let mut cmd = std::process::Command::new(bin);
     cmd.arg("serve");
     // `OLLAMA_HOST` attend `hôte:port` sans schéma.
-    let h = host.trim_start_matches("http://").trim_start_matches("https://").trim_end_matches('/');
+    let h = host
+        .trim_start_matches("http://")
+        .trim_start_matches("https://")
+        .trim_end_matches('/');
     if !h.is_empty() && h != "127.0.0.1:11434" {
         cmd.env("OLLAMA_HOST", h);
     }

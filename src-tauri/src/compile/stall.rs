@@ -17,10 +17,18 @@ pub struct StallTimer {
 
 impl StallTimer {
     pub fn new(normal: Duration) -> Self {
-        Self { normal, installing: false, deadline: Instant::now() + normal }
+        Self {
+            normal,
+            installing: false,
+            deadline: Instant::now() + normal,
+        }
     }
     fn current(&self) -> Duration {
-        if self.installing { self.normal.max(MIKTEX_INSTALL_TIMEOUT) } else { self.normal }
+        if self.installing {
+            self.normal.max(MIKTEX_INSTALL_TIMEOUT)
+        } else {
+            self.normal
+        }
     }
     /// Sortie reçue : réarme.
     pub fn touch(&mut self) {

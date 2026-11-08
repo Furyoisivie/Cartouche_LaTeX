@@ -8,7 +8,11 @@ use std::time::Duration;
 
 /// Exécute un outil court (sonde `--version`) avec délai maximal, sans console.
 /// Renvoie (code de sortie, stdout + stderr).
-pub async fn run_probe(program: &std::path::Path, args: &[&str], timeout: Duration) -> Option<(Option<i32>, String)> {
+pub async fn run_probe(
+    program: &std::path::Path,
+    args: &[&str],
+    timeout: Duration,
+) -> Option<(Option<i32>, String)> {
     let spec = spawn::SpawnSpec {
         program: program.to_path_buf(),
         args: args.iter().map(|a| a.into()).collect(),

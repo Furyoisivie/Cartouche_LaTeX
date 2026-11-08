@@ -87,7 +87,11 @@ pub fn logical_lines(text: &str, max_print_line: Option<usize>) -> Vec<Line<'_>>
     }
     let phys: Vec<&str> = physical_lines(text).collect();
     // Le dernier élément est vide si le texte finit par un saut de ligne.
-    let n = if phys.last().is_some_and(|l| l.is_empty()) { phys.len() - 1 } else { phys.len() };
+    let n = if phys.last().is_some_and(|l| l.is_empty()) {
+        phys.len() - 1
+    } else {
+        phys.len()
+    };
     let mut out = Vec::with_capacity(n);
     let mut i = 0;
     while i < n {
@@ -106,9 +110,15 @@ pub fn logical_lines(text: &str, max_print_line: Option<usize>) -> Vec<Line<'_>>
                     break;
                 }
             }
-            out.push(Line { text: std::borrow::Cow::Owned(s), log_line: (start + 1) as u32 });
+            out.push(Line {
+                text: std::borrow::Cow::Owned(s),
+                log_line: (start + 1) as u32,
+            });
         } else {
-            out.push(Line { text: std::borrow::Cow::Borrowed(first), log_line: (start + 1) as u32 });
+            out.push(Line {
+                text: std::borrow::Cow::Borrowed(first),
+                log_line: (start + 1) as u32,
+            });
         }
         i += 1;
     }

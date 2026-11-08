@@ -8,7 +8,9 @@ use std::time::Duration;
 
 use notify::EventKind;
 use notify::event::{ModifyKind, RenameMode};
-use notify_debouncer_full::{DebounceEventResult, DebouncedEvent, Debouncer, RecommendedCache, new_debouncer};
+use notify_debouncer_full::{
+    DebounceEventResult, DebouncedEvent, Debouncer, RecommendedCache, new_debouncer,
+};
 
 use crate::files::selfwrites::SelfWrites;
 use crate::ipc::types::*;
@@ -25,10 +27,17 @@ pub fn ignored(rel: &str, out_dir_rels: &[String]) -> bool {
     if rel.starts_with(".cartouche/chats/") || rel == ".cartouche/chats" {
         return true;
     }
-    if rel.ends_with(".cartouche-tmp") || rel.rsplit('/').next().is_some_and(|n| n.starts_with(".#") || n.ends_with('~')) {
+    if rel.ends_with(".cartouche-tmp")
+        || rel
+            .rsplit('/')
+            .next()
+            .is_some_and(|n| n.starts_with(".#") || n.ends_with('~'))
+    {
         return true;
     }
-    out_dir_rels.iter().any(|o| rel == o || rel.starts_with(&format!("{o}/")))
+    out_dir_rels
+        .iter()
+        .any(|o| rel == o || rel.starts_with(&format!("{o}/")))
 }
 
 /// Fichier qui déclenche une compilation externe (CMP-10).
@@ -53,11 +62,15 @@ fn hash_of(p: &Path) -> Option<String> {
     if !meta.is_file() || meta.len() > crate::files::MAX_READ {
         return None;
     }
-    std::fs::read(p).ok().map(|b| crate::files::textfile::hash_bytes(&b))
+    std::fs::read(p)
+        .ok()
+        .map(|b| crate::files::textfile::hash_bytes(&b))
 }
 
 fn mtime_of(p: &Path) -> Option<i64> {
-    std::fs::metadata(p).ok().map(|m| crate::files::mtime_ms(&m))
+    std::fs::metadata(p)
+        .ok()
+        .map(|m| crate::files::mtime_ms(&m))
 }
 
 impl Batch {
@@ -78,7 +91,9 @@ impl Batch {
                         c.kind = FsChangeKind::Created;
                     }
                     // Une auto-écriture suivie d'une écriture externe reste externe.
-                    c.external |= self.changes[i].external && c.kind != FsChangeKind::Removed && c.hash == self.changes[i].hash;
+                    c.external |= self.changes[i].external
+                        && c.kind != FsChangeKind::Removed
+                        && c.hash == self.changes[i].hash;
                     self.changes[i] = c;
                 }
                 None => self.changes.push(c),
@@ -95,13 +110,23 @@ impl Batch {
 pub type Known = std::collections::HashSet<String>;
 
 fn known_key(rel: &str) -> String {
-    if cfg!(windows) { rel.to_lowercase() } else { rel.to_string() }
+    if cfg!(windows) {
+        rel.to_lowercase()
+    } else {
+        rel.to_string()
+    }
 }
 
 /// Inventaire initial des fichiers (hors dossiers ignorés).
 pub fn scan_known(root: &Path, out_dir_rels: &[String]) -> Known {
     let mut k = Known::new();
-    let walker = ignore::WalkBuilder::new(root).hidden(false).git_ignore(false).ignore(false).parents(false).max_depth(Some(32)).build();
+    let walker = ignore::WalkBuilder::new(root)
+        .hidden(false)
+        .git_ignore(false)
+        .ignore(false)
+        .parents(false)
+        .max_depth(Some(32))
+        .build();
     for e in walker.flatten().take(50_000) {
         if let Some(rel) = crate::files::paths::to_rel(root, e.path())
             && !ignored(&rel, out_dir_rels)
@@ -141,7 +166,12 @@ pub fn apply_known(known: &mut Known, batch: &mut Batch) {
 }
 
 /// Convertit les événements regroupés en `FsChange` (renommages atomiques vers `modified`).
-pub fn convert(root: &Path, events: &[DebouncedEvent], out_dir_rels: &[String], selfw: &SelfWrites) -> Batch {
+pub fn convert(
+    root: &Path,
+    events: &[DebouncedEvent],
+    out_dir_rels: &[String],
+    selfw: &SelfWrites,
+) -> Batch {
     let mut b = Batch::default();
     let mut seen: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
     let mut push = |b: &mut Batch, c: FsChange| {
@@ -179,14 +209,24 @@ pub fn convert(root: &Path, events: &[DebouncedEvent], out_dir_rels: &[String], 
             let (from, to) = (&paths[0], &paths[1]);
             let (fr, tr) = (rel_of(from), rel_of(to));
             if let Some(tr) = &tr {
-                if out_dir_rels.iter().any(|o| tr.starts_with(&format!("{o}/"))) && tr.ends_with(".pdf") {
+                if out_dir_rels
+                    .iter()
+                    .any(|o| tr.starts_with(&format!("{o}/")))
+                    && tr.ends_with(".pdf")
+                {
                     b.out_pdf_changed = true;
                 }
                 if tr == ".cartouche/settings.json" {
                     b.settings_changed = true;
                 }
             }
-            let from_tmp = fr.as_deref().is_none_or(|f| f.ends_with(".cartouche-tmp") || f.rsplit('/').next().is_some_and(|n| n.starts_with('.') && n.contains("tmp")) || ignored(f, out_dir_rels));
+            let from_tmp = fr.as_deref().is_none_or(|f| {
+                f.ends_with(".cartouche-tmp")
+                    || f.rsplit('/')
+                        .next()
+                        .is_some_and(|n| n.starts_with('.') && n.contains("tmp"))
+                    || ignored(f, out_dir_rels)
+            });
             match tr {
                 Some(tr) if !ignored(&tr, out_dir_rels) => {
                     let is_dir = to.is_dir();
@@ -194,9 +234,39 @@ pub fn convert(root: &Path, events: &[DebouncedEvent], out_dir_rels: &[String], 
                     let external = !selfw.is_self(&tr, hash.as_deref());
                     if from_tmp {
                         // Écriture temporaire puis renommage : `modified` de la cible (FS-07).
-                        push(&mut b, FsChange { rel: tr, kind: FsChangeKind::Modified, from_rel: None, entry_kind: if is_dir { EntryKind::Dir } else { EntryKind::File }, external, hash, mtime_ms: mtime_of(to) });
+                        push(
+                            &mut b,
+                            FsChange {
+                                rel: tr,
+                                kind: FsChangeKind::Modified,
+                                from_rel: None,
+                                entry_kind: if is_dir {
+                                    EntryKind::Dir
+                                } else {
+                                    EntryKind::File
+                                },
+                                external,
+                                hash,
+                                mtime_ms: mtime_of(to),
+                            },
+                        );
                     } else {
-                        push(&mut b, FsChange { rel: tr, kind: FsChangeKind::Renamed, from_rel: fr, entry_kind: if is_dir { EntryKind::Dir } else { EntryKind::File }, external, hash, mtime_ms: mtime_of(to) });
+                        push(
+                            &mut b,
+                            FsChange {
+                                rel: tr,
+                                kind: FsChangeKind::Renamed,
+                                from_rel: fr,
+                                entry_kind: if is_dir {
+                                    EntryKind::Dir
+                                } else {
+                                    EntryKind::File
+                                },
+                                external,
+                                hash,
+                                mtime_ms: mtime_of(to),
+                            },
+                        );
                     }
                 }
                 _ => {
@@ -204,7 +274,18 @@ pub fn convert(root: &Path, events: &[DebouncedEvent], out_dir_rels: &[String], 
                         && !ignored(&fr, out_dir_rels)
                     {
                         let external = !selfw.is_self(&fr, None);
-                        push(&mut b, FsChange { rel: fr, kind: FsChangeKind::Removed, from_rel: None, entry_kind: EntryKind::File, external, hash: None, mtime_ms: None });
+                        push(
+                            &mut b,
+                            FsChange {
+                                rel: fr,
+                                kind: FsChangeKind::Removed,
+                                from_rel: None,
+                                entry_kind: EntryKind::File,
+                                external,
+                                hash: None,
+                                mtime_ms: None,
+                            },
+                        );
                     }
                 }
             }
@@ -212,7 +293,11 @@ pub fn convert(root: &Path, events: &[DebouncedEvent], out_dir_rels: &[String], 
         }
         for p in paths {
             let Some(rel) = rel_of(p) else { continue };
-            if out_dir_rels.iter().any(|o| rel.starts_with(&format!("{o}/"))) && rel.ends_with(".pdf") {
+            if out_dir_rels
+                .iter()
+                .any(|o| rel.starts_with(&format!("{o}/")))
+                && rel.ends_with(".pdf")
+            {
                 b.out_pdf_changed = true;
             }
             if rel == ".cartouche/settings.json" {
@@ -258,7 +343,11 @@ pub fn convert(root: &Path, events: &[DebouncedEvent], out_dir_rels: &[String], 
             if is_dir && ck == FsChangeKind::Modified {
                 continue;
             }
-            let hash = if ck == FsChangeKind::Removed || is_dir { None } else { hash_of(p) };
+            let hash = if ck == FsChangeKind::Removed || is_dir {
+                None
+            } else {
+                hash_of(p)
+            };
             let external = !selfw.is_self(&rel, hash.as_deref());
             push(
                 &mut b,
@@ -266,10 +355,18 @@ pub fn convert(root: &Path, events: &[DebouncedEvent], out_dir_rels: &[String], 
                     rel,
                     kind: ck,
                     from_rel: None,
-                    entry_kind: if is_dir { EntryKind::Dir } else { EntryKind::File },
+                    entry_kind: if is_dir {
+                        EntryKind::Dir
+                    } else {
+                        EntryKind::File
+                    },
                     external,
                     hash,
-                    mtime_ms: if ck == FsChangeKind::Removed { None } else { mtime_of(p) },
+                    mtime_ms: if ck == FsChangeKind::Removed {
+                        None
+                    } else {
+                        mtime_of(p)
+                    },
                 },
             );
         }
@@ -281,7 +378,12 @@ pub type Watcher = Debouncer<notify::RecommendedWatcher, RecommendedCache>;
 
 /// Lance la surveillance récursive de `root`. `on_batch` reçoit chaque lot
 /// converti, au plus un lot toutes les 100 ms (FS-07).
-pub fn watch(root: PathBuf, out_dir_rels: Arc<parking_lot::RwLock<Vec<String>>>, selfw: Arc<SelfWrites>, on_batch: impl Fn(Batch) + Send + 'static) -> notify::Result<Watcher> {
+pub fn watch(
+    root: PathBuf,
+    out_dir_rels: Arc<parking_lot::RwLock<Vec<String>>>,
+    selfw: Arc<SelfWrites>,
+    on_batch: impl Fn(Batch) + Send + 'static,
+) -> notify::Result<Watcher> {
     let (tx, rx) = std::sync::mpsc::channel::<Batch>();
     let root2 = root.clone();
     let outs0 = out_dir_rels.read().clone();
@@ -293,7 +395,11 @@ pub fn watch(root: PathBuf, out_dir_rels: Arc<parking_lot::RwLock<Vec<String>>>,
             let mut pending = Batch::default();
             let mut last_emit = std::time::Instant::now() - DEBOUNCE;
             loop {
-                let wait = if pending.is_empty() { Duration::from_secs(3600) } else { DEBOUNCE.saturating_sub(last_emit.elapsed()) };
+                let wait = if pending.is_empty() {
+                    Duration::from_secs(3600)
+                } else {
+                    DEBOUNCE.saturating_sub(last_emit.elapsed())
+                };
                 match rx.recv_timeout(wait) {
                     Ok(mut b) => {
                         apply_known(&mut known, &mut b);
@@ -305,14 +411,26 @@ pub fn watch(root: PathBuf, out_dir_rels: Arc<parking_lot::RwLock<Vec<String>>>,
                 if !pending.is_empty() && last_emit.elapsed() >= DEBOUNCE {
                     let batch = std::mem::take(&mut pending);
                     last_emit = std::time::Instant::now();
-                    let Batch { changes, out_pdf_changed, settings_changed } = batch;
+                    let Batch {
+                        changes,
+                        out_pdf_changed,
+                        settings_changed,
+                    } = batch;
                     if changes.is_empty() {
-                        on_batch(Batch { changes, out_pdf_changed, settings_changed });
+                        on_batch(Batch {
+                            changes,
+                            out_pdf_changed,
+                            settings_changed,
+                        });
                         continue;
                     }
                     let mut first = true;
                     for chunk in changes.chunks(MAX_BATCH) {
-                        on_batch(Batch { changes: chunk.to_vec(), out_pdf_changed: first && out_pdf_changed, settings_changed: first && settings_changed });
+                        on_batch(Batch {
+                            changes: chunk.to_vec(),
+                            out_pdf_changed: first && out_pdf_changed,
+                            settings_changed: first && settings_changed,
+                        });
                         first = false;
                     }
                 }
@@ -352,7 +470,9 @@ mod tests {
         assert!(!ignored(".cartouche/settings.json", &outs));
         assert!(ignored("a/.main.tex.cartouche-tmp", &outs));
         assert!(!ignored("chap/a.tex", &outs));
-        assert!(is_compilable("fig/a.PNG") && is_compilable("refs.bib") && !is_compilable("notes.txt"));
+        assert!(
+            is_compilable("fig/a.PNG") && is_compilable("refs.bib") && !is_compilable("notes.txt")
+        );
     }
 
     fn collect() -> (Arc<Mutex<Vec<Batch>>>, impl Fn(Batch) + Send + 'static) {
@@ -379,30 +499,61 @@ mod tests {
         std::fs::write(root.join("a.tex"), "v0").unwrap();
         let selfw = Arc::new(SelfWrites::new());
         let (v, cb) = collect();
-        let _w = watch(root.clone(), Arc::new(parking_lot::RwLock::new(vec![".build".into()])), selfw.clone(), cb).unwrap();
+        let _w = watch(
+            root.clone(),
+            Arc::new(parking_lot::RwLock::new(vec![".build".into()])),
+            selfw.clone(),
+            cb,
+        )
+        .unwrap();
         std::thread::sleep(Duration::from_millis(150));
         // Auto-écriture via le module fichiers.
-        let req = WriteFileReq { rel: "a.tex".into(), text: "v1".into(), encoding: TextEncoding::Utf8, eol: Eol::Lf, expected_hash: None, force: false, create: false };
+        let req = WriteFileReq {
+            rel: "a.tex".into(),
+            text: "v1".into(),
+            encoding: TextEncoding::Utf8,
+            eol: Eol::Lf,
+            expected_hash: None,
+            force: false,
+            create: false,
+        };
         crate::files::write_file(&root, &req, &selfw).unwrap();
-        assert!(wait_for(&v, |b| b.iter().flat_map(|x| &x.changes).any(|c| c.rel == "a.tex")));
+        assert!(wait_for(&v, |b| b
+            .iter()
+            .flat_map(|x| &x.changes)
+            .any(|c| c.rel == "a.tex")));
         let all: Vec<FsChange> = v.lock().iter().flat_map(|b| b.changes.clone()).collect();
         let c = all.iter().rfind(|c| c.rel == "a.tex").unwrap();
-        assert_eq!(c.kind, FsChangeKind::Modified, "renommage atomique rapporté comme modified : {all:?}");
+        assert_eq!(
+            c.kind,
+            FsChangeKind::Modified,
+            "renommage atomique rapporté comme modified : {all:?}"
+        );
         assert!(!c.external, "{all:?}");
         assert!(!all.iter().any(|c| c.rel.contains("cartouche-tmp")));
         v.lock().clear();
         // Écriture externe (agent).
         std::thread::sleep(Duration::from_millis(50));
         std::fs::write(root.join("a.tex"), "agent").unwrap();
-        assert!(wait_for(&v, |b| b.iter().flat_map(|x| &x.changes).any(|c| c.rel == "a.tex" && c.external)));
+        assert!(wait_for(&v, |b| b
+            .iter()
+            .flat_map(|x| &x.changes)
+            .any(|c| c.rel == "a.tex" && c.external)));
         let all: Vec<FsChange> = v.lock().iter().flat_map(|b| b.changes.clone()).collect();
         let c = all.iter().rfind(|c| c.rel == "a.tex").unwrap();
-        assert_eq!(c.hash.as_deref(), Some(crate::files::textfile::hash_bytes(b"agent").as_str()));
+        assert_eq!(
+            c.hash.as_deref(),
+            Some(crate::files::textfile::hash_bytes(b"agent").as_str())
+        );
         v.lock().clear();
         // PDF de sortie : pas dans fs://changed mais signalé.
         std::fs::write(root.join(".build/main.pdf"), "%PDF").unwrap();
         assert!(wait_for(&v, |b| b.iter().any(|x| x.out_pdf_changed)));
-        assert!(v.lock().iter().all(|b| b.changes.iter().all(|c| !c.rel.starts_with(".build"))));
+        assert!(
+            v.lock()
+                .iter()
+                .all(|b| b.changes.iter().all(|c| !c.rel.starts_with(".build")))
+        );
     }
 
     #[test]
@@ -410,7 +561,13 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let root = dunce::canonicalize(d.path()).unwrap();
         let (v, cb) = collect();
-        let _w = watch(root.clone(), Arc::new(parking_lot::RwLock::new(vec![])), Arc::new(SelfWrites::new()), cb).unwrap();
+        let _w = watch(
+            root.clone(),
+            Arc::new(parking_lot::RwLock::new(vec![])),
+            Arc::new(SelfWrites::new()),
+            cb,
+        )
+        .unwrap();
         std::thread::sleep(Duration::from_millis(150));
         let t = std::time::Instant::now();
         for i in 0..500 {
@@ -421,8 +578,15 @@ mod tests {
         std::thread::sleep(Duration::from_millis(400));
         let n = v.lock().len();
         let budget = (elapsed.as_millis() as usize / 100) + 3;
-        assert!(n <= budget.max(12), "{n} lots pour une rafale de {elapsed:?}");
-        let files: std::collections::HashSet<String> = v.lock().iter().flat_map(|b| b.changes.iter().map(|c| c.rel.clone())).collect();
+        assert!(
+            n <= budget.max(12),
+            "{n} lots pour une rafale de {elapsed:?}"
+        );
+        let files: std::collections::HashSet<String> = v
+            .lock()
+            .iter()
+            .flat_map(|b| b.changes.iter().map(|c| c.rel.clone()))
+            .collect();
         assert_eq!(files.len(), 50);
     }
 }

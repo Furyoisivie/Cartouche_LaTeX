@@ -72,7 +72,10 @@ fn match_file_line(line: &str) -> Option<(String, u32, String)> {
     }
     let c = res().file_line.captures(line)?;
     let path = c.get(1)?.as_str();
-    let path = path.strip_prefix('"').and_then(|p| p.strip_suffix('"')).unwrap_or(path);
+    let path = path
+        .strip_prefix('"')
+        .and_then(|p| p.strip_suffix('"'))
+        .unwrap_or(path);
     if path.starts_with(' ') || path.starts_with('(') || path.starts_with('!') {
         return None;
     }
@@ -96,9 +99,16 @@ pub(crate) fn classify_error(msg: &str) -> (DiagnosticCode, Option<String>, Stri
     let m = msg.trim();
     let r = res();
     if m.starts_with("Undefined control sequence") {
-        return (DiagnosticCode::UndefinedControlSequence, None, m.to_string());
+        return (
+            DiagnosticCode::UndefinedControlSequence,
+            None,
+            m.to_string(),
+        );
     }
-    if let Some(rest) = m.strip_prefix("LaTeX Error: ").or_else(|| m.strip_prefix("LaTeX3 Error: ")) {
+    if let Some(rest) = m
+        .strip_prefix("LaTeX Error: ")
+        .or_else(|| m.strip_prefix("LaTeX3 Error: "))
+    {
         let code = if rest.contains("not found") && rest.starts_with("File ") {
             DiagnosticCode::MissingFile
         } else if r.env_undef.is_match(rest) {
@@ -121,7 +131,11 @@ pub(crate) fn classify_error(msg: &str) -> (DiagnosticCode, Option<String>, Stri
         return (code, Some(pkg), rest);
     }
     if let Some(c) = r.class_error.captures(m) {
-        return (DiagnosticCode::ClassError, Some(c[1].to_string()), c[2].to_string());
+        return (
+            DiagnosticCode::ClassError,
+            Some(c[1].to_string()),
+            c[2].to_string(),
+        );
     }
     if m.starts_with("Missing $ inserted") || m.starts_with("Display math should end with $$") {
         return (DiagnosticCode::MissingDollar, None, m.to_string());
@@ -137,7 +151,11 @@ pub(crate) fn classify_error(msg: &str) -> (DiagnosticCode, Option<String>, Stri
         return (DiagnosticCode::EmergencyStop, None, m.to_string());
     }
     if m.contains("==> Fatal error occurred") {
-        return (DiagnosticCode::Fatal, None, m.trim_start_matches("==>").trim().to_string());
+        return (
+            DiagnosticCode::Fatal,
+            None,
+            m.trim_start_matches("==>").trim().to_string(),
+        );
     }
     if m.starts_with("I can't find file") {
         return (DiagnosticCode::MissingFile, None, m.to_string());
@@ -149,7 +167,12 @@ pub(crate) fn classify_error(msg: &str) -> (DiagnosticCode, Option<String>, Stri
 fn classify_warning(full: &str) -> Option<(Severity, DiagnosticCode, Option<String>, String)> {
     let r = res();
     if let Some(rest) = full.strip_prefix("LaTeX Font Warning: ") {
-        return Some((Severity::Warning, DiagnosticCode::FontWarning, None, rest.to_string()));
+        return Some((
+            Severity::Warning,
+            DiagnosticCode::FontWarning,
+            None,
+            rest.to_string(),
+        ));
     }
     if let Some(rest) = full.strip_prefix("LaTeX Warning: ") {
         if rest.starts_with("There were undefined references")
@@ -180,7 +203,10 @@ fn classify_warning(full: &str) -> Option<(Severity, DiagnosticCode, Option<Stri
             DiagnosticCode::UndefinedCitation
         } else if rest.starts_with("Reference") && rest.contains("undefined") {
             DiagnosticCode::UndefinedReference
-        } else if rest.contains("Rerun to get") || rest.contains("Rerun LaTeX") || rest.contains("rerun LaTeX") {
+        } else if rest.contains("Rerun to get")
+            || rest.contains("Rerun LaTeX")
+            || rest.contains("rerun LaTeX")
+        {
             DiagnosticCode::RerunNeeded
         } else {
             DiagnosticCode::PackageWarning
@@ -188,7 +214,12 @@ fn classify_warning(full: &str) -> Option<(Severity, DiagnosticCode, Option<Stri
         return Some((Severity::Warning, code, Some(pkg), rest));
     }
     if let Some(c) = r.class_warning.captures(full) {
-        return Some((Severity::Warning, DiagnosticCode::ClassWarning, Some(c[1].to_string()), c[2].to_string()));
+        return Some((
+            Severity::Warning,
+            DiagnosticCode::ClassWarning,
+            Some(c[1].to_string()),
+            c[2].to_string(),
+        ));
     }
     None
 }
@@ -201,7 +232,10 @@ fn is_warning_start(line: &str) -> bool {
 }
 
 fn input_line(msg: &str) -> Option<u32> {
-    res().input_line.captures(msg).and_then(|c| c[1].parse().ok())
+    res()
+        .input_line
+        .captures(msg)
+        .and_then(|c| c[1].parse().ok())
 }
 
 fn note_rerun(out: &mut ParsedLog, line: &str) {
@@ -293,14 +327,20 @@ fn parse_error_block(
         end = j;
     }
     let command = if code == DiagnosticCode::UndefinedControlSequence {
-        ctx_top.as_deref().and_then(|top| r.cs.find_iter(top).last().map(|m| m.as_str().to_string()))
+        ctx_top
+            .as_deref()
+            .and_then(|top| r.cs.find_iter(top).last().map(|m| m.as_str().to_string()))
     } else {
         None
     };
     if code == DiagnosticCode::Other && runaway.is_some() {
         code = DiagnosticCode::RunawayArgument;
     }
-    let mut detail = if detail_lines.is_empty() { None } else { Some(detail_lines.join("\n")) };
+    let mut detail = if detail_lines.is_empty() {
+        None
+    } else {
+        Some(detail_lines.join("\n"))
+    };
     if let Some(rw) = runaway {
         message = format!("Runaway argument? {message}");
         detail = Some(match detail {
@@ -322,7 +362,10 @@ fn parse_error_block(
         raw: truncate(&raw.join("\n"), 4000),
         source,
     };
-    ErrorBlock { entry, next: end.max(start + 1) }
+    ErrorBlock {
+        entry,
+        next: end.max(start + 1),
+    }
 }
 
 fn push_missing(out: &mut ParsedLog, e: &LogEntry) {
@@ -349,8 +392,19 @@ pub fn parse_tex(text: &str, ctx: &LogContext) -> ParsedLog {
         // 1. Erreurs au format -file-line-error.
         if let Some((file, n, msg)) = match_file_line(line) {
             // Un avertissement LaTeX n'est jamais préfixé ; si c'est le cas (Tectonic), le traiter ailleurs.
-            let b = parse_error_block(&lines, i, Some(file), Some(n), &msg, runaway.take(), EntrySource::Latex);
-            if matches!(b.entry.code, DiagnosticCode::EmergencyStop | DiagnosticCode::Fatal) {
+            let b = parse_error_block(
+                &lines,
+                i,
+                Some(file),
+                Some(n),
+                &msg,
+                runaway.take(),
+                EntrySource::Latex,
+            );
+            if matches!(
+                b.entry.code,
+                DiagnosticCode::EmergencyStop | DiagnosticCode::Fatal
+            ) {
                 out.fatal = true;
             }
             push_missing(&mut out, &b.entry);
@@ -359,15 +413,33 @@ pub fn parse_tex(text: &str, ctx: &LogContext) -> ParsedLog {
             continue;
         }
         // 2. Erreurs `! message`.
-        if let Some(msg) = line.strip_prefix("! ").or(if line == "!" { Some("") } else { None }) {
+        if let Some(msg) = line
+            .strip_prefix("! ")
+            .or(if line == "!" { Some("") } else { None })
+        {
             let msg = msg.trim();
             if msg.is_empty() {
                 i += 1;
                 continue;
             }
-            let file = if msg.contains("==> Fatal error occurred") { None } else { stack.current().map(|s| s.to_string()) };
-            let b = parse_error_block(&lines, i, file, None, msg, runaway.take(), EntrySource::Latex);
-            if matches!(b.entry.code, DiagnosticCode::EmergencyStop | DiagnosticCode::Fatal) {
+            let file = if msg.contains("==> Fatal error occurred") {
+                None
+            } else {
+                stack.current().map(|s| s.to_string())
+            };
+            let b = parse_error_block(
+                &lines,
+                i,
+                file,
+                None,
+                msg,
+                runaway.take(),
+                EntrySource::Latex,
+            );
+            if matches!(
+                b.entry.code,
+                DiagnosticCode::EmergencyStop | DiagnosticCode::Fatal
+            ) {
                 out.fatal = true;
             }
             push_missing(&mut out, &b.entry);
@@ -376,8 +448,14 @@ pub fn parse_tex(text: &str, ctx: &LogContext) -> ParsedLog {
             continue;
         }
         // 3. Argument non terminé : la ligne suivante est le texte de l'argument.
-        if line.starts_with("Runaway argument?") || line.starts_with("Runaway definition?") || line.starts_with("Runaway text?") {
-            let arg = lines.get(i + 1).map(|l| l.text.to_string()).unwrap_or_default();
+        if line.starts_with("Runaway argument?")
+            || line.starts_with("Runaway definition?")
+            || line.starts_with("Runaway text?")
+        {
+            let arg = lines
+                .get(i + 1)
+                .map(|l| l.text.to_string())
+                .unwrap_or_default();
             runaway = Some(arg);
             i += 2;
             continue;
@@ -399,7 +477,11 @@ pub fn parse_tex(text: &str, ctx: &LogContext) -> ParsedLog {
                 let t: &str = &lines[j].text;
                 let is_cont = match r.continuation.captures(t) {
                     Some(c) => cont_name.as_deref() == Some(&c[1]),
-                    None => line.starts_with("LaTeX Warning") && t.starts_with("    ") && !t.trim().is_empty(),
+                    None => {
+                        line.starts_with("LaTeX Warning")
+                            && t.starts_with("    ")
+                            && !t.trim().is_empty()
+                    }
                 };
                 if !is_cont {
                     break;
@@ -446,7 +528,10 @@ pub fn parse_tex(text: &str, ctx: &LogContext) -> ParsedLog {
                 _ => DiagnosticCode::UnderfullVbox,
             };
             let (l1, l2) = if let Some(m) = r.lines_range.captures(line) {
-                (m[1].parse::<u32>().ok(), m.get(2).and_then(|x| x.as_str().parse::<u32>().ok()))
+                (
+                    m[1].parse::<u32>().ok(),
+                    m.get(2).and_then(|x| x.as_str().parse::<u32>().ok()),
+                )
             } else if let Some(m) = r.detected_line.captures(line) {
                 (m[1].parse::<u32>().ok(), None)
             } else {
@@ -461,7 +546,11 @@ pub fn parse_tex(text: &str, ctx: &LogContext) -> ParsedLog {
                     j += 1;
                     break;
                 }
-                if is_error_start(t) || is_warning_start(t) || t.starts_with("Overfull \\") || t.starts_with("Underfull \\") {
+                if is_error_start(t)
+                    || is_warning_start(t)
+                    || t.starts_with("Overfull \\")
+                    || t.starts_with("Underfull \\")
+                {
                     break;
                 }
                 if detail.is_none() && t.trim() != "[]" {
@@ -506,7 +595,10 @@ pub fn parse_tex(text: &str, ctx: &LogContext) -> ParsedLog {
             continue;
         }
         // 7. Avertissements des moteurs (pdfTeX, LuaTeX, XeTeX).
-        if line.starts_with("pdfTeX warning") || line.starts_with("LuaTeX warning") || line.starts_with("XeTeX warning") {
+        if line.starts_with("pdfTeX warning")
+            || line.starts_with("LuaTeX warning")
+            || line.starts_with("XeTeX warning")
+        {
             out.entries.push(LogEntry {
                 severity: Severity::Warning,
                 code: DiagnosticCode::Other,
@@ -600,19 +692,32 @@ pub fn parse_latexmk(text: &str) -> ParsedLog {
             continue;
         };
         if rest.starts_with("Missing input file") {
-            let name = r.latexmk_missing.captures(rest).map(|c| c[1].trim().to_string());
+            let name = r
+                .latexmk_missing
+                .captures(rest)
+                .map(|c| c[1].trim().to_string());
             if let Some(n) = &name
                 && !out.missing_files.contains(n)
             {
                 out.missing_files.push(n.clone());
             }
-            out.entries.push(mk(Severity::Error, DiagnosticCode::MissingFile, rest.to_string()));
+            out.entries.push(mk(
+                Severity::Error,
+                DiagnosticCode::MissingFile,
+                rest.to_string(),
+            ));
         } else if rest.starts_with("Could not find file") || rest.contains("Cannot find file") {
-            out.entries.push(mk(Severity::Error, DiagnosticCode::MissingFile, rest.to_string()));
+            out.entries.push(mk(
+                Severity::Error,
+                DiagnosticCode::MissingFile,
+                rest.to_string(),
+            ));
         } else if rest.starts_with("Errors, so I did not complete making targets") {
-            out.entries.push(mk(Severity::Error, DiagnosticCode::Other, rest.to_string()));
+            out.entries
+                .push(mk(Severity::Error, DiagnosticCode::Other, rest.to_string()));
         } else if rest.contains("gave an error") || rest.starts_with("Failure to make") {
-            out.entries.push(mk(Severity::Info, DiagnosticCode::Other, rest.to_string()));
+            out.entries
+                .push(mk(Severity::Info, DiagnosticCode::Other, rest.to_string()));
         }
     }
     out
@@ -623,7 +728,9 @@ pub fn parse_tectonic(text: &str) -> ParsedLog {
     let r = res();
     let mut out = ParsedLog::default();
     for (idx, line) in crate::tokenizer::physical_lines(text).enumerate() {
-        let Some(c) = r.tectonic.captures(line) else { continue };
+        let Some(c) = r.tectonic.captures(line) else {
+            continue;
+        };
         let kind = &c[1];
         let body = c[2].trim();
         if kind == "note" {
@@ -676,7 +783,10 @@ pub fn parse_tectonic(text: &str) -> ParsedLog {
             raw: line.to_string(),
             source: EntrySource::Tectonic,
         };
-        if matches!(entry.code, DiagnosticCode::EmergencyStop | DiagnosticCode::Fatal) {
+        if matches!(
+            entry.code,
+            DiagnosticCode::EmergencyStop | DiagnosticCode::Fatal
+        ) {
             out.fatal = true;
         }
         push_missing(&mut out, &entry);
@@ -691,8 +801,15 @@ mod tests {
 
     #[test]
     fn file_line_matcher() {
-        assert_eq!(match_file_line("./main.tex:5: Undefined control sequence.").unwrap().1, 5);
-        let (f, _, _) = match_file_line("C:/Users/x/Mémoire 2026/chapitre 1.tex:12: Missing $ inserted.").unwrap();
+        assert_eq!(
+            match_file_line("./main.tex:5: Undefined control sequence.")
+                .unwrap()
+                .1,
+            5
+        );
+        let (f, _, _) =
+            match_file_line("C:/Users/x/Mémoire 2026/chapitre 1.tex:12: Missing $ inserted.")
+                .unwrap();
         assert_eq!(f, "C:/Users/x/Mémoire 2026/chapitre 1.tex");
         assert!(match_file_line("Package: hyperref 2025/07/01 v7.01").is_none());
         assert!(match_file_line("! Undefined control sequence.").is_none());
@@ -700,13 +817,29 @@ mod tests {
 
     #[test]
     fn classify() {
-        assert_eq!(classify_error("LaTeX Error: File `foo.sty' not found.").0, DiagnosticCode::MissingFile);
-        assert_eq!(classify_error("LaTeX Error: Environment foo undefined.").0, DiagnosticCode::UnknownEnvironment);
         assert_eq!(
-            classify_error("LaTeX Error: \\begin{itemize} on input line 5 ended by \\end{enumerate}.").0,
+            classify_error("LaTeX Error: File `foo.sty' not found.").0,
+            DiagnosticCode::MissingFile
+        );
+        assert_eq!(
+            classify_error("LaTeX Error: Environment foo undefined.").0,
+            DiagnosticCode::UnknownEnvironment
+        );
+        assert_eq!(
+            classify_error(
+                "LaTeX Error: \\begin{itemize} on input line 5 ended by \\end{enumerate}."
+            )
+            .0,
             DiagnosticCode::BeginEndMismatch
         );
         let (c, p, m) = classify_error("Package siunitx Error: Invalid number 'abc'.");
-        assert_eq!((c, p.as_deref(), m.as_str()), (DiagnosticCode::PackageError, Some("siunitx"), "Invalid number 'abc'."));
+        assert_eq!(
+            (c, p.as_deref(), m.as_str()),
+            (
+                DiagnosticCode::PackageError,
+                Some("siunitx"),
+                "Invalid number 'abc'."
+            )
+        );
     }
 }

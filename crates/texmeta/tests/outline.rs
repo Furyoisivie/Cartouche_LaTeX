@@ -71,12 +71,16 @@ fn outline_uses_overlay_text() {
     let s = MemSources::new().with("main.tex", "\\documentclass{article}\n\\begin{document}\n\\section{Tampon non enregistré}\n\\end{document}\n");
     let o = build_outline("main.tex", &s);
     let flat = flatten(&o);
-    assert!(flat.iter().any(|n| n.kind == OutlineKind::Section && n.title == "Tampon non enregistré"));
+    assert!(
+        flat.iter()
+            .any(|n| n.kind == OutlineKind::Section && n.title == "Tampon non enregistré")
+    );
 }
 
 #[test]
 fn outline_10000_lines_fast() {
-    let mut text = String::from("\\documentclass{report}\n\\usepackage{amsmath}\n\\begin{document}\n");
+    let mut text =
+        String::from("\\documentclass{report}\n\\usepackage{amsmath}\n\\begin{document}\n");
     for i in 0..2000 {
         text.push_str(&format!("\\section{{Section {i}}}\\label{{sec:{i}}}\nDu texte avec $x^2$ et \\textbf{{gras}}.\n% TODO: point {i}\n\\begin{{figure}}\\caption{{Fig {i}}}\\end{{figure}}\n\n"));
     }
@@ -86,7 +90,13 @@ fn outline_10000_lines_fast() {
     let t = Instant::now();
     let o = build_outline("main.tex", &s);
     let ms = t.elapsed().as_secs_f64() * 1000.0;
-    assert_eq!(flatten(&o).iter().filter(|n| n.kind == OutlineKind::Section).count(), 2000);
+    assert_eq!(
+        flatten(&o)
+            .iter()
+            .filter(|n| n.kind == OutlineKind::Section)
+            .count(),
+        2000
+    );
     // Budget de 50 ms en release ; marge large en debug.
     let budget = if cfg!(debug_assertions) { 1000.0 } else { 50.0 };
     assert!(ms < budget, "plan de 10 000 lignes en {ms:.1} ms");

@@ -15,7 +15,9 @@ use crate::ipc::types::*;
 pub const MAX_PASSES: u32 = 4;
 
 fn file_hash(p: &Path) -> Option<u64> {
-    std::fs::read(p).ok().map(|b| xxhash_rust::xxh3::xxh3_64(&b))
+    std::fs::read(p)
+        .ok()
+        .map(|b| xxhash_rust::xxh3::xxh3_64(&b))
 }
 
 fn mtime(p: &Path) -> Option<std::time::SystemTime> {
@@ -36,7 +38,13 @@ pub fn needs_bib(spec: &JobSpec, aux_changed: bool) -> Option<bool> {
         Some(texmeta::BibProgram::Bibtex) => false,
         None => bcf.is_file(),
     };
-    let has_input = if biber { bcf.is_file() } else { std::fs::read_to_string(&aux).map(|s| s.contains("\\bibdata")).unwrap_or(false) };
+    let has_input = if biber {
+        bcf.is_file()
+    } else {
+        std::fs::read_to_string(&aux)
+            .map(|s| s.contains("\\bibdata"))
+            .unwrap_or(false)
+    };
     if !has_input {
         return None;
     }
@@ -44,14 +52,30 @@ pub fn needs_bib(spec: &JobSpec, aux_changed: bool) -> Option<bool> {
     let bbl_time = mtime(&bbl);
     let stale = match bbl_time {
         None => true,
-        Some(t) => spec.bib_files.iter().any(|b| mtime(b).is_some_and(|bt| bt > t)) || (aux_changed && !biber),
+        Some(t) => {
+            spec.bib_files
+                .iter()
+                .any(|b| mtime(b).is_some_and(|bt| bt > t))
+                || (aux_changed && !biber)
+        }
     };
     stale.then_some(biber)
 }
 
 /// Faut-il une nouvelle passe ?
-pub fn needs_rerun(log: &texlog::ParsedLog, aux_before: Option<u64>, aux_after: Option<u64>) -> bool {
-    log.rerun_needed || (aux_before.is_some() && aux_before != aux_after) || (aux_before.is_none() && aux_after.is_some() && log.entries.iter().any(|e| e.code == texlog::DiagnosticCode::UndefinedReference))
+pub fn needs_rerun(
+    log: &texlog::ParsedLog,
+    aux_before: Option<u64>,
+    aux_after: Option<u64>,
+) -> bool {
+    log.rerun_needed
+        || (aux_before.is_some() && aux_before != aux_after)
+        || (aux_before.is_none()
+            && aux_after.is_some()
+            && log
+                .entries
+                .iter()
+                .any(|e| e.code == texlog::DiagnosticCode::UndefinedReference))
 }
 
 fn read_log(p: &Path) -> texlog::ParsedLog {
@@ -61,7 +85,11 @@ fn read_log(p: &Path) -> texlog::ParsedLog {
     }
 }
 
-pub async fn run_direct(spec: &JobSpec, sink: &Arc<dyn JobSink>, cancel: &CancellationToken) -> RunOutcome {
+pub async fn run_direct(
+    spec: &JobSpec,
+    sink: &Arc<dyn JobSink>,
+    cancel: &CancellationToken,
+) -> RunOutcome {
     let engine_cmd = recipes::main_command(&spec.params());
     let command_line = engine_cmd.preview();
     let bin = spec.bin_dir();
@@ -75,10 +103,26 @@ pub async fn run_direct(spec: &JobSpec, sink: &Arc<dyn JobSink>, cancel: &Cancel
         pass += 1;
         sink.phase(CompilePhase::Latex, Some(pass));
         let aux_before = file_hash(&aux);
-        let r = exec(&engine_cmd, &spec.root_dir, bin.as_deref(), sink, cancel, spec.stall_timeout, false).await;
+        let r = exec(
+            &engine_cmd,
+            &spec.root_dir,
+            bin.as_deref(),
+            sink,
+            cancel,
+            spec.stall_timeout,
+            false,
+        )
+        .await;
         console.push_str(&r.output);
         if r.status != ExecStatus::Exited {
-            return RunOutcome { status: r.status, exit_code: r.exit_code, command_line, console, message: r.error, up_to_date: false };
+            return RunOutcome {
+                status: r.status,
+                exit_code: r.exit_code,
+                command_line,
+                console,
+                message: r.error,
+                up_to_date: false,
+            };
         }
         last_exit = r.exit_code;
         let log = read_log(&log_path);
@@ -89,16 +133,40 @@ pub async fn run_direct(spec: &JobSpec, sink: &Arc<dyn JobSink>, cancel: &Cancel
         let aux_changed = aux_before != aux_after;
         let mut rerun = pass < MAX_PASSES && needs_rerun(&log, aux_before, aux_after);
         // Bibliographie entre la passe 1 et la passe 2.
-        if pass == 1 && !bib_done
+        if pass == 1
+            && !bib_done
             && let Some(biber) = needs_bib(spec, aux_changed)
         {
             bib_done = true;
             let c = recipes::bib_command(&spec.tex, biber, &spec.out_dir, &spec.stem());
-            sink.phase(if biber { CompilePhase::Biber } else { CompilePhase::Bibtex }, None);
-            let br = exec(&c, &spec.root_dir, bin.as_deref(), sink, cancel, spec.stall_timeout, false).await;
+            sink.phase(
+                if biber {
+                    CompilePhase::Biber
+                } else {
+                    CompilePhase::Bibtex
+                },
+                None,
+            );
+            let br = exec(
+                &c,
+                &spec.root_dir,
+                bin.as_deref(),
+                sink,
+                cancel,
+                spec.stall_timeout,
+                false,
+            )
+            .await;
             console.push_str(&br.output);
             if matches!(br.status, ExecStatus::Cancelled | ExecStatus::Stalled) {
-                return RunOutcome { status: br.status, exit_code: br.exit_code, command_line, console, message: br.error, up_to_date: false };
+                return RunOutcome {
+                    status: br.status,
+                    exit_code: br.exit_code,
+                    command_line,
+                    console,
+                    message: br.error,
+                    up_to_date: false,
+                };
             }
             rerun = true;
         }
@@ -106,10 +174,26 @@ pub async fn run_direct(spec: &JobSpec, sink: &Arc<dyn JobSink>, cancel: &Cancel
         if pass == 1 && spec.out_file("idx").is_file() {
             let c = recipes::makeindex_command(&spec.tex, &spec.out_dir, &spec.stem());
             sink.phase(CompilePhase::Makeindex, None);
-            let mr = exec(&c, &spec.root_dir, bin.as_deref(), sink, cancel, spec.stall_timeout, false).await;
+            let mr = exec(
+                &c,
+                &spec.root_dir,
+                bin.as_deref(),
+                sink,
+                cancel,
+                spec.stall_timeout,
+                false,
+            )
+            .await;
             console.push_str(&mr.output);
             if matches!(mr.status, ExecStatus::Cancelled | ExecStatus::Stalled) {
-                return RunOutcome { status: mr.status, exit_code: mr.exit_code, command_line, console, message: mr.error, up_to_date: false };
+                return RunOutcome {
+                    status: mr.status,
+                    exit_code: mr.exit_code,
+                    command_line,
+                    console,
+                    message: mr.error,
+                    up_to_date: false,
+                };
             }
             rerun = true;
         }
@@ -117,7 +201,14 @@ pub async fn run_direct(spec: &JobSpec, sink: &Arc<dyn JobSink>, cancel: &Cancel
             break;
         }
     }
-    RunOutcome { status: ExecStatus::Exited, exit_code: last_exit, command_line, console, message: None, up_to_date: false }
+    RunOutcome {
+        status: ExecStatus::Exited,
+        exit_code: last_exit,
+        command_line,
+        console,
+        message: None,
+        up_to_date: false,
+    }
 }
 
 #[cfg(test)]

@@ -26,16 +26,27 @@ pub fn mode_value(m: MiktexAutoInstall) -> &'static str {
 
 pub async fn read_auto_install(initexmf: Option<&Path>) -> Option<MiktexAutoInstall> {
     let exe = initexmf?;
-    let (_, out) = crate::proc::run_probe(exe, &["--show-config-value=[MPM]AutoInstall"], Duration::from_secs(5)).await?;
+    let (_, out) = crate::proc::run_probe(
+        exe,
+        &["--show-config-value=[MPM]AutoInstall"],
+        Duration::from_secs(5),
+    )
+    .await?;
     parse_auto_install(&out)
 }
 
 /// Écrit le réglage (sur clic explicite seulement). Renvoie le mode relu.
-pub async fn write_auto_install(initexmf: &Path, mode: MiktexAutoInstall) -> Result<Option<MiktexAutoInstall>, String> {
+pub async fn write_auto_install(
+    initexmf: &Path,
+    mode: MiktexAutoInstall,
+) -> Result<Option<MiktexAutoInstall>, String> {
     let arg = format!("--set-config-value=[MPM]AutoInstall={}", mode_value(mode));
     match crate::proc::run_probe(initexmf, &[&arg], Duration::from_secs(10)).await {
         Some((Some(0), _)) => Ok(read_auto_install(Some(initexmf)).await.or(Some(mode))),
-        Some((code, out)) => Err(format!("initexmf a échoué (code {code:?}) : {}", out.trim())),
+        Some((code, out)) => Err(format!(
+            "initexmf a échoué (code {code:?}) : {}",
+            out.trim()
+        )),
         None => Err("initexmf n'a pas répondu.".into()),
     }
 }

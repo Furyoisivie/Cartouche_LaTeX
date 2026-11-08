@@ -53,8 +53,15 @@ pub fn memory() -> (u64, Option<u64>) {
     use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System};
     let me = sysinfo::get_current_pid().ok();
     let mut sys = System::new();
-    sys.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing().with_memory());
-    let core = me.and_then(|p| sys.process(p)).map(|p| p.memory()).unwrap_or(0);
+    sys.refresh_processes_specifics(
+        ProcessesToUpdate::All,
+        true,
+        ProcessRefreshKind::nothing().with_memory(),
+    );
+    let core = me
+        .and_then(|p| sys.process(p))
+        .map(|p| p.memory())
+        .unwrap_or(0);
     let Some(me) = me else { return (core, None) };
     let mut total = 0u64;
     let mut found = false;
@@ -65,7 +72,10 @@ pub fn memory() -> (u64, Option<u64>) {
             if proc_.parent() == Some(p) && seen.insert(*pid) {
                 frontier.push(*pid);
                 let name = proc_.name().to_string_lossy().to_ascii_lowercase();
-                if name.starts_with("msedgewebview2") || name.starts_with("webkitwebprocess") || name.starts_with("webkitnetworkprocess") {
+                if name.starts_with("msedgewebview2")
+                    || name.starts_with("webkitwebprocess")
+                    || name.starts_with("webkitnetworkprocess")
+                {
                     total += proc_.memory();
                     found = true;
                 }
@@ -83,7 +93,16 @@ mod tests {
     fn overhead() {
         let m = Metrics::default();
         m.note_build("b1", 1000);
-        m.report(vec![MetricMark { name: "pdfPainted:b1".into(), at_ms: 1180.5 }, MetricMark { name: "firstPaint".into(), at_ms: 5.0 }]);
+        m.report(vec![
+            MetricMark {
+                name: "pdfPainted:b1".into(),
+                at_ms: 1180.5,
+            },
+            MetricMark {
+                name: "firstPaint".into(),
+                at_ms: 5.0,
+            },
+        ]);
         assert_eq!(*m.last_overhead_ms.lock(), Some(180));
         assert_eq!(m.marks().len(), 2);
         let (core, _) = memory();

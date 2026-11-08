@@ -27,7 +27,10 @@ pub struct NotifyCenter {
 
 impl NotifyCenter {
     pub fn new(emitter: Emitter) -> Self {
-        Self { emitter, actions: Mutex::new(HashMap::new()) }
+        Self {
+            emitter,
+            actions: Mutex::new(HashMap::new()),
+        }
     }
 
     pub fn publish(&self, n: AppNotification, actions: Vec<(String, CoreAction)>) {
@@ -40,9 +43,27 @@ impl NotifyCenter {
         self.emitter.emit(events::APP_NOTIFY, &n);
     }
 
-    pub fn simple(&self, level: NotificationLevel, source: NotificationSource, message: &str, detail: Option<String>) -> String {
+    pub fn simple(
+        &self,
+        level: NotificationLevel,
+        source: NotificationSource,
+        message: &str,
+        detail: Option<String>,
+    ) -> String {
         let id = uuid::Uuid::new_v4().to_string();
-        self.publish(AppNotification { id: id.clone(), level, source, message: message.into(), detail, actions: vec![], sticky: level == NotificationLevel::Error, progress: None }, vec![]);
+        self.publish(
+            AppNotification {
+                id: id.clone(),
+                level,
+                source,
+                message: message.into(),
+                detail,
+                actions: vec![],
+                sticky: level == NotificationLevel::Error,
+                progress: None,
+            },
+            vec![],
+        );
         id
     }
 
@@ -57,11 +78,23 @@ impl NotifyCenter {
         let mut ui = Vec::new();
         for (i, c) in candidates.iter().take(8).enumerate() {
             let aid = format!("root-{i}");
-            ui.push(NotificationAction { id: aid.clone(), label: c.clone() });
+            ui.push(NotificationAction {
+                id: aid.clone(),
+                label: c.clone(),
+            });
             acts.push((aid, CoreAction::SetRoot(c.clone())));
         }
         self.publish(
-            AppNotification { id, level: NotificationLevel::Info, source: NotificationSource::Project, message: "Plusieurs documents racine possibles.".into(), detail: Some("Choisissez le document à compiler.".into()), actions: ui, sticky: true, progress: None },
+            AppNotification {
+                id,
+                level: NotificationLevel::Info,
+                source: NotificationSource::Project,
+                message: "Plusieurs documents racine possibles.".into(),
+                detail: Some("Choisissez le document à compiler.".into()),
+                actions: ui,
+                sticky: true,
+                progress: None,
+            },
             acts,
         );
     }
@@ -72,6 +105,8 @@ impl NotifyCenter {
         if !a.keys().any(|(n, _)| n == id) {
             return Err(IpcError::not_found("Notification"));
         }
-        Ok(a.get(&(id.to_string(), action_id.to_string())).cloned().unwrap_or(CoreAction::None))
+        Ok(a.get(&(id.to_string(), action_id.to_string()))
+            .cloned()
+            .unwrap_or(CoreAction::None))
     }
 }

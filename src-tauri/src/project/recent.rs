@@ -32,7 +32,10 @@ fn same(a: &str, b: &str) -> bool {
 
 impl Recents {
     pub fn load(path: &Path) -> Self {
-        let items = std::fs::read(path).ok().and_then(|b| serde_json::from_slice::<Vec<Stored>>(&b).ok()).unwrap_or_default();
+        let items = std::fs::read(path)
+            .ok()
+            .and_then(|b| serde_json::from_slice::<Vec<Stored>>(&b).ok())
+            .unwrap_or_default();
         Self { items }
     }
     pub fn save(&self, path: &Path) {
@@ -43,16 +46,32 @@ impl Recents {
         let _ = crate::files::atomic::write_atomic(path, text.as_bytes());
     }
     pub fn touch(&mut self, path: &str, name: &str, single_file: bool, now: i64) {
-        let explicit = self.items.iter().find(|i| same(&i.path, path)).and_then(|i| i.explicit_root.clone());
+        let explicit = self
+            .items
+            .iter()
+            .find(|i| same(&i.path, path))
+            .and_then(|i| i.explicit_root.clone());
         self.items.retain(|i| !same(&i.path, path));
-        self.items.insert(0, Stored { path: path.into(), name: name.into(), opened_at_ms: now, single_file, explicit_root: explicit });
+        self.items.insert(
+            0,
+            Stored {
+                path: path.into(),
+                name: name.into(),
+                opened_at_ms: now,
+                single_file,
+                explicit_root: explicit,
+            },
+        );
         self.items.truncate(MAX);
     }
     pub fn remove(&mut self, path: &str) {
         self.items.retain(|i| !same(&i.path, path));
     }
     pub fn explicit_root(&self, path: &str) -> Option<String> {
-        self.items.iter().find(|i| same(&i.path, path)).and_then(|i| i.explicit_root.clone())
+        self.items
+            .iter()
+            .find(|i| same(&i.path, path))
+            .and_then(|i| i.explicit_root.clone())
     }
     pub fn set_explicit_root(&mut self, path: &str, root: Option<String>) {
         if let Some(i) = self.items.iter_mut().find(|i| same(&i.path, path)) {
@@ -62,7 +81,13 @@ impl Recents {
     pub fn list(&self) -> Vec<RecentProject> {
         self.items
             .iter()
-            .map(|i| RecentProject { path: i.path.clone(), name: i.name.clone(), opened_at_ms: i.opened_at_ms, single_file: i.single_file, exists: Path::new(&i.path).exists() })
+            .map(|i| RecentProject {
+                path: i.path.clone(),
+                name: i.name.clone(),
+                opened_at_ms: i.opened_at_ms,
+                single_file: i.single_file,
+                exists: Path::new(&i.path).exists(),
+            })
             .collect()
     }
 }

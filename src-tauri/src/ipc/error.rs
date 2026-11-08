@@ -45,7 +45,11 @@ pub type R<T> = Result<T, IpcError>;
 
 impl IpcError {
     pub fn new(code: ErrorCode, message: impl Into<String>) -> Self {
-        Self { code, message: message.into(), details: None }
+        Self {
+            code,
+            message: message.into(),
+            details: None,
+        }
     }
     pub fn with_details(mut self, details: serde_json::Value) -> Self {
         self.details = Some(details);
@@ -85,7 +89,9 @@ pub fn io_message(err: &std::io::Error) -> String {
         StorageFull => "disque plein".into(),
         _ => match err.raw_os_error() {
             // ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION
-            Some(32) | Some(33) if cfg!(windows) => "fichier verrouillé par un autre processus".into(),
+            Some(32) | Some(33) if cfg!(windows) => {
+                "fichier verrouillé par un autre processus".into()
+            }
             _ => err.to_string(),
         },
     }
@@ -109,6 +115,9 @@ mod tests {
     #[test]
     fn serializes_with_null_details() {
         let e = IpcError::new(ErrorCode::OutsideProject, "x");
-        assert_eq!(serde_json::to_string(&e).unwrap(), r#"{"code":"outsideProject","message":"x","details":null}"#);
+        assert_eq!(
+            serde_json::to_string(&e).unwrap(),
+            r#"{"code":"outsideProject","message":"x","details":null}"#
+        );
     }
 }

@@ -66,7 +66,14 @@ pub struct CoreOptions {
 
 impl CoreOptions {
     pub fn new(dirs: AppDirs, sink: Arc<dyn EventSink>) -> Self {
-        Self { dirs, sink, runner: Arc::new(RealRunner), process_start_ms: now_ms(), open_request: vec![], hardware: None }
+        Self {
+            dirs,
+            sink,
+            runner: Arc::new(RealRunner),
+            process_start_ms: now_ms(),
+            open_request: vec![],
+            hardware: None,
+        }
     }
 }
 
@@ -76,14 +83,23 @@ impl Core {
         let emitter = Emitter(opts.sink);
         let hardware = opts.hardware.unwrap_or_else(crate::sys::hardware::detect);
         let first_run = !opts.dirs.settings().exists();
-        let (settings, invalid) = SettingsStore::new(opts.dirs.settings(), hardware.recommended_preset);
+        let (settings, invalid) =
+            SettingsStore::new(opts.dirs.settings(), hardware.recommended_preset);
         let keybindings = crate::settings::keybindings::load(&opts.dirs.keybindings());
         let recents = Recents::load(&opts.dirs.recent());
         let trust = crate::project::trust::load(&opts.dirs.trust());
         let pdf = PdfCache::new();
         let compile = CompileService::new(rt.clone(), opts.runner, emitter.clone(), pdf.clone());
-        let http = reqwest::Client::builder().connect_timeout(std::time::Duration::from_secs(5)).build().unwrap_or_default();
-        let ollama = OllamaService::new(rt.clone(), emitter.clone(), http.clone(), opts.dirs.model_cache());
+        let http = reqwest::Client::builder()
+            .connect_timeout(std::time::Duration::from_secs(5))
+            .build()
+            .unwrap_or_default();
+        let ollama = OllamaService::new(
+            rt.clone(),
+            emitter.clone(),
+            http.clone(),
+            opts.dirs.model_cache(),
+        );
         let core = Arc::new(Self {
             rt: rt.clone(),
             chats: ChatStore::new(opts.dirs.global_chats()),
@@ -111,12 +127,18 @@ impl Core {
             hardware,
             http,
         });
-        core.compile.set_after_build(Some(Arc::new(crate::project::AfterBuildHook(Arc::downgrade(&core)))));
+        core.compile
+            .set_after_build(Some(Arc::new(crate::project::AfterBuildHook(
+                Arc::downgrade(&core),
+            ))));
         if let Some(p) = invalid {
             core.notify.warning(
                 NotificationSource::App,
                 "Le fichier de réglages était illisible : les valeurs par défaut sont utilisées.",
-                Some(format!("Copie conservée : {}", crate::files::paths::display_abs(&p))),
+                Some(format!(
+                    "Copie conservée : {}",
+                    crate::files::paths::display_abs(&p)
+                )),
             );
         }
         // Cache de détection de l'environnement.
@@ -133,16 +155,26 @@ impl Core {
     }
 
     pub fn require_project(&self) -> Result<Arc<Project>, crate::ipc::error::IpcError> {
-        self.project().ok_or_else(crate::ipc::error::IpcError::no_project)
+        self.project()
+            .ok_or_else(crate::ipc::error::IpcError::no_project)
     }
 
     /// Distribution TeX connue (dernière détection), `none` sinon.
     pub fn tex(&self) -> TexDistribution {
-        self.env.read().as_ref().map(|e| e.tex.clone()).unwrap_or_else(TexDistribution::none)
+        self.env
+            .read()
+            .as_ref()
+            .map(|e| e.tex.clone())
+            .unwrap_or_else(TexDistribution::none)
     }
 
     pub fn setting(&self, key: &str) -> serde_json::Value {
-        self.settings.lock().effective().get(key).cloned().unwrap_or(serde_json::Value::Null)
+        self.settings
+            .lock()
+            .effective()
+            .get(key)
+            .cloned()
+            .unwrap_or(serde_json::Value::Null)
     }
     pub fn setting_str(&self, key: &str) -> Option<String> {
         self.setting(key).as_str().map(str::to_string)

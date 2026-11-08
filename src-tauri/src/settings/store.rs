@@ -23,20 +23,33 @@ pub struct LoadOutcome {
 
 /// Lit un fichier de réglages ; un fichier illisible est renommé et ignoré (3.6).
 pub fn load_file(path: &Path) -> LoadOutcome {
-    let Ok(bytes) = std::fs::read(path) else { return LoadOutcome::default() };
-    let parsed: Option<Map<String, Value>> = serde_json::from_slice::<Value>(&bytes).ok().and_then(|v| v.as_object().cloned());
+    let Ok(bytes) = std::fs::read(path) else {
+        return LoadOutcome::default();
+    };
+    let parsed: Option<Map<String, Value>> = serde_json::from_slice::<Value>(&bytes)
+        .ok()
+        .and_then(|v| v.as_object().cloned());
     match parsed {
         Some(mut m) => {
             m.remove(SCHEMA_VERSION_KEY);
             // Les clés inconnues ou invalides sont ignorées une à une (valeur par défaut).
             m.retain(|k, v| validate(k, v).is_ok());
-            LoadOutcome { values: m, invalid_renamed_to: None }
+            LoadOutcome {
+                values: m,
+                invalid_renamed_to: None,
+            }
         }
         None => {
-            let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "settings".into());
+            let stem = path
+                .file_stem()
+                .map(|s| s.to_string_lossy().into_owned())
+                .unwrap_or_else(|| "settings".into());
             let target = path.with_file_name(format!("{stem}.invalid-{}.json", now_ms()));
             let renamed = std::fs::rename(path, &target).ok().map(|_| target);
-            LoadOutcome { values: Map::new(), invalid_renamed_to: renamed }
+            LoadOutcome {
+                values: Map::new(),
+                invalid_renamed_to: renamed,
+            }
         }
     }
 }
@@ -47,11 +60,15 @@ pub fn save_file(path: &Path, values: &Map<String, Value>) -> Result<(), IpcErro
     for (k, v) in values {
         out.insert(k.clone(), v.clone());
     }
-    let text = serde_json::to_string_pretty(&Value::Object(out)).map_err(|e| IpcError::internal(e.to_string()))? + "\n";
+    let text = serde_json::to_string_pretty(&Value::Object(out))
+        .map_err(|e| IpcError::internal(e.to_string()))?
+        + "\n";
     if let Some(p) = path.parent() {
-        std::fs::create_dir_all(p).map_err(|e| IpcError::io(&e, "Création du dossier de configuration impossible"))?;
+        std::fs::create_dir_all(p)
+            .map_err(|e| IpcError::io(&e, "Création du dossier de configuration impossible"))?;
     }
-    write_atomic(path, text.as_bytes()).map_err(|e| IpcError::io(&e, "Enregistrement des réglages impossible"))
+    write_atomic(path, text.as_bytes())
+        .map_err(|e| IpcError::io(&e, "Enregistrement des réglages impossible"))
 }
 
 /// Réglages en mémoire.
@@ -68,7 +85,16 @@ pub struct SettingsStore {
 impl SettingsStore {
     pub fn new(user_path: PathBuf, detected_preset: PerformancePreset) -> (Self, Option<PathBuf>) {
         let o = load_file(&user_path);
-        (Self { user_path, project_path: None, user: o.values, project: None, detected_preset }, o.invalid_renamed_to)
+        (
+            Self {
+                user_path,
+                project_path: None,
+                user: o.values,
+                project: None,
+                detected_preset,
+            },
+            o.invalid_renamed_to,
+        )
     }
 
     pub fn preset(&self) -> PerformancePreset {
@@ -101,14 +127,23 @@ impl SettingsStore {
             && !h.trim().is_empty()
         {
             let h = h.trim();
-            let url = if h.starts_with("http://") || h.starts_with("https://") { h.to_string() } else { format!("http://{h}") };
+            let url = if h.starts_with("http://") || h.starts_with("https://") {
+                h.to_string()
+            } else {
+                format!("http://{h}")
+            };
             m.insert("ai.ollamaHost".into(), json!(url));
         }
         m
     }
 
     pub fn snapshot(&self) -> SettingsSnapshot {
-        SettingsSnapshot { effective: self.effective(), defaults: self.defaults(), user: self.user.clone(), project: self.project.clone() }
+        SettingsSnapshot {
+            effective: self.effective(),
+            defaults: self.defaults(),
+            user: self.user.clone(),
+            project: self.project.clone(),
+        }
     }
 
     pub fn open_project(&mut self, project_settings: PathBuf) -> Option<PathBuf> {
@@ -127,19 +162,31 @@ impl SettingsStore {
 
     /// Valide tout le patch puis l'applique (tout ou rien, SET-01).
     /// Renvoie la liste des clés modifiées par un changement de préréglage (SET-04).
-    pub fn apply_patch(&mut self, scope: SettingsScope, patch: &Map<String, Value>) -> Result<Vec<String>, IpcError> {
+    pub fn apply_patch(
+        &mut self,
+        scope: SettingsScope,
+        patch: &Map<String, Value>,
+    ) -> Result<Vec<String>, IpcError> {
         for (k, v) in patch {
             if scope == SettingsScope::Project && !allowed_in_project(k) {
-                return Err(IpcError::new(ErrorCode::InvalidArgument, format!("Le réglage {k} ne peut pas être défini au niveau du projet."))
-                    .with_details(json!({ "key": k })));
+                return Err(IpcError::new(
+                    ErrorCode::InvalidArgument,
+                    format!("Le réglage {k} ne peut pas être défini au niveau du projet."),
+                )
+                .with_details(json!({ "key": k })));
             }
             if !v.is_null()
                 && let Err(msg) = validate(k, v)
             {
-                return Err(IpcError::new(ErrorCode::InvalidArgument, msg).with_details(json!({ "key": k })));
+                return Err(IpcError::new(ErrorCode::InvalidArgument, msg)
+                    .with_details(json!({ "key": k })));
             }
             if v.is_null() && schema::key(k).is_none() {
-                return Err(IpcError::new(ErrorCode::InvalidArgument, format!("Réglage inconnu : {k}.")).with_details(json!({ "key": k })));
+                return Err(IpcError::new(
+                    ErrorCode::InvalidArgument,
+                    format!("Réglage inconnu : {k}."),
+                )
+                .with_details(json!({ "key": k })));
             }
         }
         let before = self.effective();
@@ -190,7 +237,10 @@ impl SettingsStore {
     }
 
     pub fn get_str(&self, key: &str) -> Option<String> {
-        self.effective().get(key).and_then(|v| v.as_str()).map(str::to_string)
+        self.effective()
+            .get(key)
+            .and_then(|v| v.as_str())
+            .map(str::to_string)
     }
 }
 
@@ -200,7 +250,8 @@ mod tests {
 
     fn store() -> (tempfile::TempDir, SettingsStore) {
         let d = tempfile::tempdir().unwrap();
-        let (s, _) = SettingsStore::new(d.path().join("settings.json"), PerformancePreset::Portable);
+        let (s, _) =
+            SettingsStore::new(d.path().join("settings.json"), PerformancePreset::Portable);
         (d, s)
     }
 
@@ -211,16 +262,27 @@ mod tests {
     #[test]
     fn merge_order_and_null_resets() {
         let (d, mut s) = store();
-        s.apply_patch(SettingsScope::User, &patch(json!({"editor.tabSize": 4, "compile.debounceMs": 1200}))).unwrap();
+        s.apply_patch(
+            SettingsScope::User,
+            &patch(json!({"editor.tabSize": 4, "compile.debounceMs": 1200})),
+        )
+        .unwrap();
         s.open_project(d.path().join("proj/.cartouche/settings.json"));
-        s.apply_patch(SettingsScope::Project, &patch(json!({"editor.tabSize": 8}))).unwrap();
+        s.apply_patch(SettingsScope::Project, &patch(json!({"editor.tabSize": 8})))
+            .unwrap();
         let e = s.effective();
         assert_eq!(e["editor.tabSize"], 8);
         assert_eq!(e["compile.debounceMs"], 1200);
-        s.apply_patch(SettingsScope::Project, &patch(json!({"editor.tabSize": null}))).unwrap();
+        s.apply_patch(
+            SettingsScope::Project,
+            &patch(json!({"editor.tabSize": null})),
+        )
+        .unwrap();
         assert_eq!(s.effective()["editor.tabSize"], 4);
         // Persisté avec la version de schéma.
-        let saved: Value = serde_json::from_slice(&std::fs::read(d.path().join("settings.json")).unwrap()).unwrap();
+        let saved: Value =
+            serde_json::from_slice(&std::fs::read(d.path().join("settings.json")).unwrap())
+                .unwrap();
         assert_eq!(saved["$schemaVersion"], 1);
         assert_eq!(saved["editor.tabSize"], 4);
     }
@@ -228,7 +290,12 @@ mod tests {
     #[test]
     fn rejects_whole_patch() {
         let (_d, mut s) = store();
-        let e = s.apply_patch(SettingsScope::User, &patch(json!({"editor.tabSize": 4, "editor.fontSize": 99}))).unwrap_err();
+        let e = s
+            .apply_patch(
+                SettingsScope::User,
+                &patch(json!({"editor.tabSize": 4, "editor.fontSize": 99})),
+            )
+            .unwrap_err();
         assert_eq!(e.code, ErrorCode::InvalidArgument);
         assert_eq!(e.details.unwrap()["key"], "editor.fontSize");
         assert!(!s.user.contains_key("editor.tabSize"));
@@ -237,18 +304,41 @@ mod tests {
     #[test]
     fn project_scope_rules() {
         let (d, mut s) = store();
-        assert_eq!(s.apply_patch(SettingsScope::Project, &patch(json!({"compile.recipe": "directPdf"}))).unwrap_err().code, ErrorCode::NoProject);
+        assert_eq!(
+            s.apply_patch(
+                SettingsScope::Project,
+                &patch(json!({"compile.recipe": "directPdf"}))
+            )
+            .unwrap_err()
+            .code,
+            ErrorCode::NoProject
+        );
         s.open_project(d.path().join("p/.cartouche/settings.json"));
-        let e = s.apply_patch(SettingsScope::Project, &patch(json!({"appearance.theme": "dark"}))).unwrap_err();
+        let e = s
+            .apply_patch(
+                SettingsScope::Project,
+                &patch(json!({"appearance.theme": "dark"})),
+            )
+            .unwrap_err();
         assert_eq!(e.code, ErrorCode::InvalidArgument);
-        s.apply_patch(SettingsScope::Project, &patch(json!({"compile.recipe": "directPdf", "files.exclude": []}))).unwrap();
+        s.apply_patch(
+            SettingsScope::Project,
+            &patch(json!({"compile.recipe": "directPdf", "files.exclude": []})),
+        )
+        .unwrap();
     }
 
     #[test]
     fn preset_switch_respects_explicit_values() {
         let (_d, mut s) = store();
-        s.apply_patch(SettingsScope::User, &patch(json!({"ai.numCtx": 8192}))).unwrap();
-        let changed = s.apply_patch(SettingsScope::User, &patch(json!({"performance.preset": "desktop"}))).unwrap();
+        s.apply_patch(SettingsScope::User, &patch(json!({"ai.numCtx": 8192})))
+            .unwrap();
+        let changed = s
+            .apply_patch(
+                SettingsScope::User,
+                &patch(json!({"performance.preset": "desktop"})),
+            )
+            .unwrap();
         let e = s.effective();
         assert_eq!(e["ai.numCtx"], 8192);
         assert_eq!(e["pdf.bitmapCachePages"], 20);
@@ -264,7 +354,12 @@ mod tests {
         let (s, renamed) = SettingsStore::new(p.clone(), PerformancePreset::Portable);
         assert!(s.user.is_empty());
         let r = renamed.unwrap();
-        assert!(r.file_name().unwrap().to_string_lossy().starts_with("settings.invalid-"));
+        assert!(
+            r.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("settings.invalid-")
+        );
         assert!(!p.exists());
     }
 
@@ -272,7 +367,11 @@ mod tests {
     fn invalid_values_ignored_on_load() {
         let d = tempfile::tempdir().unwrap();
         let p = d.path().join("settings.json");
-        std::fs::write(&p, r#"{"$schemaVersion":1,"editor.fontSize":300,"editor.tabSize":3,"inconnu":1}"#).unwrap();
+        std::fs::write(
+            &p,
+            r#"{"$schemaVersion":1,"editor.fontSize":300,"editor.tabSize":3,"inconnu":1}"#,
+        )
+        .unwrap();
         let (s, _) = SettingsStore::new(p, PerformancePreset::Portable);
         assert_eq!(s.user.len(), 1);
         assert_eq!(s.effective()["editor.fontSize"], 13);
