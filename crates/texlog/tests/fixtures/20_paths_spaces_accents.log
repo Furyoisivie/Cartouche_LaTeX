@@ -1,0 +1,17 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2026) (preloaded format=pdflatex 2026.4.2)  8 NOV 2026 14:20
+ file:line:error style messages enabled.
+**"C:/Users/iker/Documents/Mémoire 2026/main.tex"
+("C:/Users/iker/Documents/Mémoire 2026/main.tex"
+LaTeX2e <2025-11-01>
+(c:/texlive/2026/texmf-dist/tex/latex/base/report.cls
+Document Class: report 2025/01/22 v1.4n Standard LaTeX document class
+)
+("C:/Users/iker/Documents/Mémoire 2026/main.aux") ("./chapitres/chapitre 1.tex"
+Chapter 1.
+"./chapitres/chapitre 1.tex":12: Undefined control sequence.
+l.12 \dimensionnement
+
+LaTeX Warning: Reference `tab:résultats' on page 3 undefined on input line 20.
+
+) [3] ("C:/Users/iker/Documents/Mémoire 2026/main.aux") )
+Output written on "C:/Users/iker/Documents/Mémoire 2026/main.pdf" (3 pages, 90000 bytes).

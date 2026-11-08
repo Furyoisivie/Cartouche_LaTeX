@@ -1,0 +1,17 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 79,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "missingFile",
+      "file": "main.tex",
+      "line": 12,
+      "package": "pdftex.def",
+      "messageContains": "fig/plot.pdf"
+    }
+  ],
+  "missingFiles": [
+    "fig/plot.pdf"
+  ]
+}

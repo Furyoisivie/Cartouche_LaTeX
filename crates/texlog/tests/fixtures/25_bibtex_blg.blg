@@ -1,0 +1,20 @@
+This is BibTeX, Version 0.99e (TeX Live 2026)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: plain.bst
+I couldn't open database file refs-old.bib
+---line 4 of file main.aux
+ : \bibdata{refs-old
+ :                  }
+I'm skipping whatever remains of this command
+Database file #1: refs.bib
+Warning--I didn't find a database entry for "knuth1984"
+Warning--empty journal in dupont2020
+--line 42 of file refs.bib
+Warning--can't use both author and editor fields in martin2019
+I was expecting a `,' or a `}'---line 57 of file refs.bib
+ :   title = "Un titre"
+ :                      year = 2020
+I'm skipping whatever remains of this entry
+You've used 2 entries,
+(There was 1 error message)

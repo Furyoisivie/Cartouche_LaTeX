@@ -1,0 +1,20 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2026) (preloaded format=pdflatex 2026.4.2)  8 NOV 2026 14:30
+**main.tex
+(./main.tex
+LaTeX2e <2025-11-01>
+(/usr/local/texlive/2026/texmf-dist/tex/latex/koma-script/scrartcl.cls
+Document Class: scrartcl 2025/09/01 v3.45 KOMA-Script document class (article)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/koma-script/scrkbase.sty
+Package: scrkbase 2025/09/01 v3.45 KOMA-Script package (KOMA-Script-dependent basics and keyval usage)
+))
+(./main.aux) (./sections/introduction-generale-et-contexte-du-projet-de-fin.tex
+LaTeX Warning: Reference `fig:architecture-generale-du-systeme-embarque' on pag
+e 1 undefined on input line 33.
+
+Package natbib Warning: Citation `martinez2026dimensionnement' on page 1 undefi
+ned on input line 41.
+
+) [1
+
+] (./main.aux) )
+Output written on main.pdf (1 page, 22000 bytes).

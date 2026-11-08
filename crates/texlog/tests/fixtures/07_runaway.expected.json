@@ -1,0 +1,14 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "runawayArgument",
+      "file": "main.tex",
+      "line": 15,
+      "messageContains": "Paragraph ended before",
+      "detailContains": "Un titre sans"
+    }
+  ]
+}

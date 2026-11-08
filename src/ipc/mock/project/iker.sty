@@ -1,0 +1,11 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{iker}[2026/11/01 Macros personnelles]
+\RequirePackage[most]{tcolorbox}
+\definecolor{ikerbleu}{HTML}{1F4E79}
+\definecolor{ikerrouge}{HTML}{B8461B}
+\newtcolorbox{ikerhypo}[1][Hypothèses]{colback=ikerbleu!8,colframe=ikerbleu,sharp corners,
+  fonttitle=\bfseries,title=#1,boxrule=0.6pt}
+\newtcolorbox{ikeralerte}{colback=ikerrouge!6,colframe=ikerrouge,sharp corners,
+  boxrule=0pt,leftrule=1.2mm}
+\newcommand{\ikerref}[1]{\cref{#1}}
+\endinput

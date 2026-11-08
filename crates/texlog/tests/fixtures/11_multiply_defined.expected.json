@@ -1,0 +1,13 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "warning",
+      "code": "multiplyDefinedLabel",
+      "file": "main.tex",
+      "line": null,
+      "messageContains": "sec:intro"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "packageError",
+      "file": "main.tex",
+      "line": 14,
+      "package": "siunitx",
+      "messageContains": "more than one decimal marker"
+    }
+  ]
+}

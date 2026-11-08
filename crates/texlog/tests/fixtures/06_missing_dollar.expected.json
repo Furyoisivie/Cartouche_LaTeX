@@ -1,0 +1,18 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "missingDollar",
+      "file": "main.tex",
+      "line": 9
+    },
+    {
+      "severity": "error",
+      "code": "missingDollar",
+      "file": "main.tex",
+      "line": 10
+    }
+  ]
+}

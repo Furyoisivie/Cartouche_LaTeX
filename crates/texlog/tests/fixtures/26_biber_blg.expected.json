@@ -1,0 +1,41 @@
+{
+  "kind": "biberBlg",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "warning",
+      "code": "bibWarning",
+      "file": null,
+      "line": null,
+      "messageContains": "journaltitle",
+      "source": "biber"
+    },
+    {
+      "severity": "warning",
+      "code": "undefinedCitation",
+      "file": null,
+      "line": null,
+      "messageContains": "knuth1984",
+      "source": "biber"
+    },
+    {
+      "severity": "error",
+      "code": "bibError",
+      "file": "refs.bib",
+      "line": 57,
+      "messageContains": "syntax error",
+      "source": "biber"
+    },
+    {
+      "severity": "error",
+      "code": "missingFile",
+      "file": null,
+      "line": null,
+      "messageContains": "autres.bib",
+      "source": "biber"
+    }
+  ],
+  "missingFiles": [
+    "biblio/autres.bib"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "warning",
+      "code": "rerunNeeded",
+      "file": "main.tex",
+      "line": null
+    }
+  ],
+  "rerunNeeded": true,
+  "pages": 2
+}

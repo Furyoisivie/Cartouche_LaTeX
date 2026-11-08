@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Thème CodeMirror fondé sur les jetons CSS : clair et sombre sans reconfiguration (UI-06).
+import { EditorView } from '@codemirror/view';
+
+export const cartoucheTheme = EditorView.theme({
+  '&': {
+    height: '100%',
+    backgroundColor: 'var(--bg-editor)',
+    color: 'var(--fg)',
+    fontSize: 'var(--ed-font-size, 13px)',
+  },
+  '&.cm-focused': { outline: 'none' },
+  '.cm-scroller': {
+    fontFamily: 'var(--ed-font, var(--f-mono))',
+    lineHeight: 'var(--ed-line-height, 1.54)',
+    fontVariantLigatures: 'var(--ed-ligatures, none)',
+    overflowX: 'auto',
+  },
+  '.cm-content': { padding: '4px 0 24px', caretColor: 'var(--accent)' },
+  '.cm-line': { padding: '0 14px 0 4px' },
+  '.cm-cursor, .cm-dropCursor': { borderLeft: '2px solid var(--accent)', marginLeft: '-1px' },
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, ::selection': {
+    backgroundColor: 'var(--sel) !important',
+  },
+  '.cm-activeLine': { backgroundColor: 'var(--line-current)' },
+  '.cm-gutters': {
+    backgroundColor: 'var(--bg-editor)',
+    color: 'var(--fg-3)',
+    border: 'none',
+    fontVariantNumeric: 'tabular-nums',
+  },
+  '.cm-lineNumbers .cm-gutterElement': { minWidth: '36px', padding: '0 10px 0 6px' },
+  '.cm-activeLineGutter': { backgroundColor: 'var(--line-current)', color: 'var(--fg)' },
+  '.cm-foldGutter .cm-gutterElement': { width: '14px', color: 'var(--fg-3)', opacity: '0', cursor: 'default' },
+  '.cm-gutters:hover .cm-foldGutter .cm-gutterElement': { opacity: '1' },
+  '.cm-foldPlaceholder': {
+    backgroundColor: 'transparent',
+    border: '1px solid var(--line-input)',
+    borderRadius: '2px',
+    color: 'var(--fg-3)',
+    padding: '0 4px',
+    margin: '0 2px',
+  },
+  '.cm-matchingBracket': { backgroundColor: 'var(--accent-wash)', outline: '1px solid var(--line-strong)' },
+  '.cm-nonmatchingBracket': { color: 'var(--err)' },
+  '.cm-searchMatch': { backgroundColor: 'color-mix(in srgb, var(--warn) 22%, transparent)', outline: '1px solid color-mix(in srgb, var(--warn) 60%, transparent)' },
+  '.cm-searchMatch-selected': { backgroundColor: 'var(--accent-wash)', outline: '1px solid var(--accent)' },
+  '.cm-selectionMatch': { backgroundColor: 'color-mix(in srgb, var(--accent) 10%, transparent)' },
+  // Panneau de recherche (en haut, ED-04)
+  '.cm-panels': { backgroundColor: 'var(--bg-panel)', color: 'var(--fg)' },
+  '.cm-panels.cm-panels-top': { borderBottom: '1px solid var(--line)' },
+  '.cm-panels.cm-panels-bottom': { borderTop: '1px solid var(--line)' },
+  '.cm-search': { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px', padding: '4px 8px', fontSize: '12px', fontFamily: 'var(--f-ui)' },
+  '.cm-search br': { display: 'none' },
+  '.cm-search .cm-textfield': {
+    height: '22px', border: '1px solid var(--line-input)', borderRadius: '2px', background: 'var(--bg-raised)',
+    color: 'var(--fg)', padding: '0 6px', font: '400 12px/20px var(--f-mono)', width: '200px',
+  },
+  '.cm-search .cm-textfield:focus': { outline: 'none', borderColor: 'var(--accent)' },
+  '.cm-search .cm-button': {
+    height: '22px', backgroundImage: 'none', background: 'transparent', border: '1px solid var(--line-input)',
+    borderRadius: '2px', color: 'var(--fg)', padding: '0 8px', font: '500 11.5px/1 var(--f-cond)',
+  },
+  '.cm-search .cm-button:hover': { background: 'var(--bg-active)' },
+  '.cm-search label': { display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--fg-2)', fontSize: '11.5px', fontFamily: 'var(--f-cond)' },
+  '.cm-search input[type=checkbox]': { accentColor: 'var(--accent)', margin: '0' },
+  '.cm-search button[name=close]': { marginLeft: 'auto', color: 'var(--fg-2)', fontSize: '16px', background: 'none', border: 'none' },
+  // Bulle et liste de complétion
+  '.cm-tooltip': {
+    backgroundColor: 'var(--bg-raised)', color: 'var(--fg)', border: '1px solid var(--line-strong)',
+    boxShadow: 'var(--shadow)', borderRadius: '0',
+  },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--f-mono)', fontSize: '12px', maxHeight: '260px' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li': { padding: '1px 8px', lineHeight: '20px' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: 'var(--accent-wash)', color: 'var(--fg)', boxShadow: 'inset 2px 0 0 var(--accent)' },
+  '.cm-completionDetail': { color: 'var(--fg-3)', fontStyle: 'normal', marginLeft: '12px', fontFamily: 'var(--f-ui)', fontSize: '11px' },
+  '.cm-completionMatchedText': { textDecoration: 'none', fontWeight: '600' },
+  '.cm-completionIcon': { display: 'none' },
+  '.cm-snippetField': { backgroundColor: 'var(--accent-wash)', outline: '1px dashed var(--accent)' },
+  '.cm-snippetFieldPosition': { borderLeft: '1px dashed var(--accent)' },
+  // Diagnostics (ED-12) : ondulé pour erreurs et avertissements, pointillé pour les bad boxes
+  '.cm-lintRange': { backgroundImage: 'none !important', paddingBottom: '0' },
+  '.cm-lintRange-error': { textDecoration: 'underline wavy var(--err) 1px', textDecorationSkipInk: 'none', textUnderlineOffset: '4px' },
+  '.cm-lintRange-warning': { textDecoration: 'underline wavy var(--warn) 1px', textDecorationSkipInk: 'none', textUnderlineOffset: '4px' },
+  '.cm-lintRange-info': { textDecoration: 'underline dotted var(--info) 2px', textDecorationSkipInk: 'none', textUnderlineOffset: '4px' },
+  '.cm-lint-marker': { width: '10px', height: '10px' },
+  '.cm-gutter-lint': { width: '14px' },
+  '.cm-gutter-lint .cm-gutterElement': { padding: '0', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  '.cm-tooltip-lint': { padding: '0', maxWidth: '560px' },
+  '.cm-diagnostic': { padding: '0', borderLeft: 'none', marginLeft: '0' },
+  '.cm-diagnosticAction': { display: 'none' },
+  '.cm-tooltip-section:not(:first-child)': { borderTop: '1px solid var(--line)' },
+  // Diff en ligne (ED-14)
+  '.cm-changedLine': { backgroundColor: 'var(--diff-add) !important' },
+  '.cm-insertedLine': { backgroundColor: 'var(--diff-add) !important' },
+  '.cm-deletedChunk': { backgroundColor: 'transparent', paddingLeft: '4px' },
+  '.cm-deletedChunk .cm-deletedLine': {
+    backgroundColor: 'var(--diff-del)', paddingLeft: '4px',
+    textDecoration: 'line-through', textDecorationColor: 'color-mix(in srgb, var(--err) 60%, transparent)',
+  },
+  '.cm-changedText': { background: 'color-mix(in srgb, var(--ok) 22%, transparent) !important' },
+  '.cm-deletedText': { background: 'color-mix(in srgb, var(--err) 22%, transparent) !important' },
+  '.cm-changeGutter': { width: '12px' },
+  '.cm-changedLineGutter, .cm-deletedLineGutter': { background: 'none !important' },
+  '.cm-changedLineGutter::before': { content: '"+"', color: 'var(--ok)', paddingLeft: '2px' },
+  '.cm-deletedLineGutter::before': { content: '"-"', color: 'var(--err)', paddingLeft: '2px' },
+  // Barre de bloc conforme à la planche 1 : rangée statique au-dessus des lignes supprimées.
+  '.cm-deletedChunk .cm-chunkButtons': {
+    position: 'static', display: 'flex', alignItems: 'center', gap: '6px', height: '26px',
+    margin: '0 0 0 -4px', padding: '0 8px', background: 'var(--bg-panel)', borderTop: '1px solid var(--line)',
+    borderBottom: '1px solid var(--line)', font: '500 11.5px/1 var(--f-cond)', color: 'var(--fg-2)',
+  },
+  '.cm-deletedChunk .cm-chunkButtons button': {
+    margin: '0', borderRadius: '2px', cursor: 'default', height: '20px', padding: '0 7px', fontSize: '11.5px',
+    border: '1px solid var(--line-input)', background: 'transparent', color: 'var(--fg)', display: 'inline-flex', alignItems: 'center', gap: '6px',
+  },
+  '.cm-deletedChunk .cm-chunkButtons button.primary': { background: 'var(--accent)', borderColor: 'var(--accent)', color: 'var(--accent-ink)' },
+  '.cm-deletedChunk .cm-chunkButtons button kbd': { color: 'inherit', borderColor: 'currentColor', opacity: '.85' },
+  // Repère SyncTeX inverse (SYN-09)
+  '.cm-syncFlash': { backgroundColor: 'var(--accent-wash)', boxShadow: 'inset 2px 0 0 var(--accent)' },
+  '.cm-syncFlash.cm-fade': { transition: 'background-color 400ms linear, box-shadow 400ms linear', backgroundColor: 'transparent', boxShadow: 'none' },
+});

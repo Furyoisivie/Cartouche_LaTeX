@@ -1,0 +1,11 @@
+[0] Config.pm:308> INFO - This is Biber 2.21
+[0] Config.pm:311> INFO - Logfile is 'main.blg'
+[41] biber:340> INFO - === Sat Nov  8, 2026, 14:50:01
+[50] Biber.pm:420> INFO - Reading 'main.bcf'
+[92] Biber.pm:1000> INFO - Found 3 citekeys in bib section 0
+[105] Biber.pm:4500> INFO - Processing section 0
+[120] Utils.pm:415> WARN - Datamodel: article entry 'dupont2020' (refs.bib): Missing mandatory field 'journaltitle'
+[125] Biber.pm:1300> WARN - I didn't find a database entry for 'knuth1984' (section 0)
+[130] Utils.pm:430> ERROR - BibTeX subsystem: /tmp/biber_tmp_xT4f/refs.bib_12345.utf8, line 57, syntax error: at end of input, expected end of entry ("}" or ")") (skipping to next "@")
+[131] Utils.pm:430> ERROR - Cannot find 'biblio/autres.bib'!
+[140] Biber.pm:130> INFO - ERRORS: 2

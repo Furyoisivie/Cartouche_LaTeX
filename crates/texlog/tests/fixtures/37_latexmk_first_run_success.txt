@@ -1,0 +1,32 @@
+Latexmk: This is Latexmk, John Collins, 31 Jan. 2024. Version 4.83.
+Latexmk: making output directory '.build'
+Latexmk: applying rule 'pdflatex'...
+Rule 'pdflatex':  Reasons for rerun
+  Rerun of 'pdflatex' forced or previously required:
+------------
+Run number 1 of rule 'pdflatex'
+------------
+------------
+Running 'pdflatex  -synctex=1 -interaction=nonstopmode -file-line-error -recorder -output-directory=".build"  "rapport.tex"'
+------------
+Latexmk: Missing input file 'rapport.toc' (or dependence on it) from following:
+  No file rapport.toc.
+Latexmk: Getting log file '.build/rapport.log'
+Latexmk: Examining '.build/rapport.fls'
+Latexmk: Examining '.build/rapport.log'
+Latexmk: References changed.
+Latexmk: References changed.
+Latexmk: Log file says output to '.build/rapport.pdf'
+Latexmk: applying rule 'pdflatex'...
+Rule 'pdflatex':  Reasons for rerun
+------------
+Run number 2 of rule 'pdflatex'
+------------
+------------
+Running 'pdflatex  -synctex=1 -interaction=nonstopmode -file-line-error -recorder -output-directory=".build"  "rapport.tex"'
+------------
+Latexmk: Getting log file '.build/rapport.log'
+Latexmk: Examining '.build/rapport.fls'
+Latexmk: Examining '.build/rapport.log'
+Latexmk: Log file says output to '.build/rapport.pdf'
+Latexmk: All targets (.build/rapport.pdf) are up-to-date

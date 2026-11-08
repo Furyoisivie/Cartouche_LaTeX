@@ -1,0 +1,12 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "warning",
+      "code": "undefinedCitation",
+      "file": "sections/intro.tex",
+      "line": 4
+    }
+  ]
+}

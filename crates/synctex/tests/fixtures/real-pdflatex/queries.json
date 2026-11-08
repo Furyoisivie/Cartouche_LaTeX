@@ -1,0 +1,5205 @@
+{
+ "basePath": "/home/claude/cartouche/crates/synctex/tests/fixtures/real-pdflatex",
+ "relativeBase": true,
+ "reference": "synctex (TeX Live)",
+ "forward": [
+  {
+   "file": "main.tex",
+   "line": 1,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 130.78,
+     "width": 358.655,
+     "height": 9.963
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 130.78,
+     "width": 358.655,
+     "height": 9.963
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 2,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 130.78,
+     "width": 358.655,
+     "height": 9.963
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 130.78,
+     "width": 358.655,
+     "height": 9.963
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 3,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 130.78,
+     "width": 358.655,
+     "height": 9.963
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 130.78,
+     "width": 358.655,
+     "height": 9.963
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 4,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 130.78,
+     "width": 358.655,
+     "height": 9.963
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 130.78,
+     "width": 358.655,
+     "height": 9.963
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 5,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 157.519,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 171.068,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 6,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 184.617,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 198.166,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 211.715,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 7,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 184.617,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 198.166,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 211.715,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 8,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 225.265,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 238.814,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 252.363,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 265.912,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 9,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 225.265,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 238.814,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 252.363,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 265.912,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 10,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 287.037,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 11,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 287.037,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 12,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 251.117,
+     "y": 288.033,
+     "width": 233.336,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 13,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 251.117,
+     "y": 288.033,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 1,
+     "x": 251.117,
+     "y": 288.033,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 1,
+     "x": 251.117,
+     "y": 288.033,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 1,
+     "x": 251.117,
+     "y": 288.033,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 1,
+     "x": 251.117,
+     "y": 288.033,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 1,
+     "x": 251.117,
+     "y": 288.033,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 1,
+     "x": 251.117,
+     "y": 288.033,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 1,
+     "x": 251.117,
+     "y": 288.033,
+     "width": 108.018,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 14,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 322.228,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 335.777,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 15,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 362.875,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 349.326,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 376.425,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 16,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 362.875,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 349.326,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 376.425,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 17,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 389.974,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 18,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 418.46,
+     "width": 358.655,
+     "height": 8.302
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 418.46,
+     "width": 358.655,
+     "height": 8.302
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 19,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 453.33,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 439.781,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 466.879,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 480.429,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 493.978,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 20,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 521.076,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 507.527,
+     "width": 358.958,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 548.175,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 534.625,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 21,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 521.076,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 507.527,
+     "width": 358.958,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 548.175,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 534.625,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 22,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 561.724,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 575.273,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 588.822,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 602.371,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 23,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 561.724,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 575.273,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 588.822,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 602.371,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 24,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 615.921,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 629.47,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 643.019,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 25,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 615.921,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 629.47,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 643.019,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 26,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 146.716,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 133.166,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 160.265,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 27,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 146.716,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 133.166,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 160.265,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 28,
+   "expectedPage": 1,
+   "expectedRects": [
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 104.877,
+     "width": 358.655,
+     "height": 0.0
+    },
+    {
+     "page": 1,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 29,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 181.39,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 30,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 182.386,
+     "width": 233.336,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 31,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 182.386,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 182.386,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 182.386,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 182.386,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 182.386,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 182.386,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 182.386,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 182.386,
+     "width": 108.018,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 32,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 230.13,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 216.58,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 243.679,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 257.228,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 33,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 270.777,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 284.326,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 34,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 270.777,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 284.326,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 35,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 311.425,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 297.875,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 324.974,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 338.523,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 36,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 311.425,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 297.875,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 324.974,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 338.523,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 37,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 352.072,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 38,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 352.072,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 39,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 365.621,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 379.171,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 40,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 365.621,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 379.171,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 41,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 379.171,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 42,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 419.818,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 406.269,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 392.72,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 433.367,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 43,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 461.854,
+     "width": 358.655,
+     "height": 8.302
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 461.854,
+     "width": 358.655,
+     "height": 8.302
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 44,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 461.854,
+     "width": 358.655,
+     "height": 8.302
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 461.854,
+     "width": 358.655,
+     "height": 8.302
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 45,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 496.724,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 483.175,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 510.273,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 46,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 531.398,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 47,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 531.398,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 48,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 532.394,
+     "width": 233.336,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 49,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 532.394,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 532.394,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 532.394,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 532.394,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 532.394,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 532.394,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 532.394,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 2,
+     "x": 251.117,
+     "y": 532.394,
+     "width": 108.018,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 50,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 580.138,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 566.589,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 593.687,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 51,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 566.589,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 52,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 634.335,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 620.786,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 607.236,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 647.884,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 53,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 133.166,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 146.716,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 160.265,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 54,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 133.166,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 146.716,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 160.265,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 55,
+   "expectedPage": 2,
+   "expectedRects": [
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 104.877,
+     "width": 358.655,
+     "height": 0.0
+    },
+    {
+     "page": 2,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 56,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 173.814,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 187.363,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 57,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 200.912,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 58,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 200.912,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 59,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 228.011,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 214.462,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 241.56,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 60,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 228.011,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 214.462,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 241.56,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 61,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 255.109,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 268.658,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 62,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 255.109,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 268.658,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 63,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 289.783,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 64,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 289.783,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 65,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 290.78,
+     "width": 233.336,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 66,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 290.78,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 290.78,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 290.78,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 290.78,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 290.78,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 290.78,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 290.78,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 290.78,
+     "width": 108.018,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 67,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 324.974,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 338.523,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 68,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 365.621,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 352.072,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 379.171,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 69,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 365.621,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 352.072,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 379.171,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 70,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 406.269,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 392.72,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 71,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 406.269,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 392.72,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 72,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 434.755,
+     "width": 358.655,
+     "height": 8.302
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 434.755,
+     "width": 358.655,
+     "height": 8.302
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 73,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 434.755,
+     "width": 358.655,
+     "height": 8.302
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 434.755,
+     "width": 358.655,
+     "height": 8.302
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 74,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 456.076,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 469.626,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 483.175,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 75,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 496.724,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 510.273,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 523.823,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 76,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 496.724,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 510.273,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 523.823,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 77,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 550.921,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 537.372,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 578.019,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 564.47,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 591.568,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 78,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 550.921,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 537.372,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 578.019,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 564.47,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 591.568,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 79,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 605.118,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 80,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 605.118,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 81,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 626.243,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 82,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 626.243,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 83,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 627.239,
+     "width": 233.336,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 84,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 627.239,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 627.239,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 627.239,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 627.239,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 627.239,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 627.239,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 627.239,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 3,
+     "x": 251.117,
+     "y": 627.239,
+     "width": 108.018,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 85,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 133.166,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 146.716,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 160.265,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 86,
+   "expectedPage": 3,
+   "expectedRects": [
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 104.877,
+     "width": 358.655,
+     "height": 0.0
+    },
+    {
+     "page": 3,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 87,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 187.363,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 173.814,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 200.912,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 214.462,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 88,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 241.56,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 228.011,
+     "width": 363.967,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 255.109,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 268.658,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 89,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 241.56,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 228.011,
+     "width": 363.967,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 255.109,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 268.658,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 90,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 309.306,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 282.208,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 322.855,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 295.757,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 91,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 309.306,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 282.208,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 322.855,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 295.757,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 92,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 336.404,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 93,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 336.404,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 94,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 349.954,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 95,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 349.954,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 96,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 366.382,
+     "width": 358.655,
+     "height": 6.818
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 97,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 390.601,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 377.052,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 404.15,
+     "width": 358.958,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 417.7,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 98,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 438.825,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 99,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 438.825,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 100,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 251.117,
+     "y": 439.821,
+     "width": 233.336,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 101,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 251.117,
+     "y": 439.821,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 4,
+     "x": 251.117,
+     "y": 439.821,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 4,
+     "x": 251.117,
+     "y": 439.821,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 4,
+     "x": 251.117,
+     "y": 439.821,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 4,
+     "x": 251.117,
+     "y": 439.821,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 4,
+     "x": 251.117,
+     "y": 439.821,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 4,
+     "x": 251.117,
+     "y": 439.821,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 4,
+     "x": 251.117,
+     "y": 439.821,
+     "width": 108.018,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 102,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 474.015,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 487.564,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 501.113,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 103,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 514.663,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 104,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 514.663,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 105,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 541.761,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 528.212,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 555.31,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 106,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 541.761,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 528.212,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 555.31,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 107,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 568.859,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 582.409,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 595.958,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 108,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 568.859,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 582.409,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 595.958,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 109,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 609.507,
+     "width": 358.958,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 623.056,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 110,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 609.507,
+     "width": 358.958,
+     "height": 9.697
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 623.056,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 111,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 636.605,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 112,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 636.605,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 113,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 636.605,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 114,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 650.155,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 133.166,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 146.716,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 115,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 104.877,
+     "width": 358.655,
+     "height": 0.0
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 167.841,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 116,
+   "expectedPage": 4,
+   "expectedRects": [
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 104.877,
+     "width": 358.655,
+     "height": 0.0
+    },
+    {
+     "page": 4,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 167.841,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 117,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 168.837,
+     "width": 233.336,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 118,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 168.837,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 168.837,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 168.837,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 168.837,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 168.837,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 168.837,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 168.837,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 168.837,
+     "width": 108.018,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 119,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 216.58,
+     "width": 358.655,
+     "height": 7.576
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 203.031,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 120,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 257.228,
+     "width": 358.958,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 243.679,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 270.777,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 230.13,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 284.326,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 121,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 257.228,
+     "width": 358.958,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 243.679,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 270.777,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 230.13,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 284.326,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 122,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 311.425,
+     "width": 358.958,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 297.875,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 324.974,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 338.523,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 123,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 311.425,
+     "width": 358.958,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 297.875,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 324.974,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 338.523,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 124,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 352.072,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 365.621,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 125,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 352.072,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 365.621,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 126,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 394.108,
+     "width": 358.655,
+     "height": 8.302
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 394.108,
+     "width": 358.655,
+     "height": 8.302
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 127,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 394.108,
+     "width": 358.655,
+     "height": 8.302
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 394.108,
+     "width": 358.655,
+     "height": 8.302
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 128,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 415.429,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 428.978,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 129,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 442.527,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 456.076,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 469.626,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 130,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 442.527,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 456.076,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 469.626,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 131,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 469.626,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 132,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 483.175,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 496.724,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 510.273,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 523.823,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 133,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 544.947,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 134,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 544.947,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 135,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 545.944,
+     "width": 233.336,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 136,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 545.944,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 545.944,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 545.944,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 545.944,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 545.944,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 545.944,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 545.944,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 5,
+     "x": 251.117,
+     "y": 545.944,
+     "width": 108.018,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 137,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 580.138,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 593.687,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 138,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 607.236,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 620.786,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 634.335,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 647.884,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 139,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 607.236,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 620.786,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 634.335,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 647.884,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 140,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 661.433,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 141,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 661.433,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 142,
+   "expectedPage": 6,
+   "expectedRects": [
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 133.166,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 143,
+   "expectedPage": 6,
+   "expectedRects": [
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 133.166,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 144,
+   "expectedPage": 6,
+   "expectedRects": [
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 133.166,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 145,
+   "expectedPage": 5,
+   "expectedRects": [
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 104.877,
+     "width": 358.655,
+     "height": 0.0
+    },
+    {
+     "page": 5,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 146.716,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 160.265,
+     "width": 358.958,
+     "height": 9.697
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 173.814,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 146,
+   "expectedPage": 6,
+   "expectedRects": [
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 214.462,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 187.363,
+     "width": 358.958,
+     "height": 9.697
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 228.011,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 200.912,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 147,
+   "expectedPage": 6,
+   "expectedRects": [
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 214.462,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 187.363,
+     "width": 358.958,
+     "height": 9.697
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 228.011,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 200.912,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 148,
+   "expectedPage": 6,
+   "expectedRects": [
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 241.56,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 149,
+   "expectedPage": 6,
+   "expectedRects": [
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 268.658,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 255.109,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 282.208,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 150,
+   "expectedPage": 6,
+   "expectedRects": [
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 295.757,
+     "width": 358.655,
+     "height": 7.576
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 151,
+   "expectedPage": 6,
+   "expectedRects": [
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 316.882,
+     "width": 358.655,
+     "height": 0.0
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 152,
+   "expectedPage": 6,
+   "expectedRects": [
+    {
+     "page": 6,
+     "x": 251.117,
+     "y": 317.878,
+     "width": 233.336,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 153,
+   "expectedPage": 6,
+   "expectedRects": [
+    {
+     "page": 6,
+     "x": 251.117,
+     "y": 317.878,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 6,
+     "x": 251.117,
+     "y": 317.878,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 6,
+     "x": 251.117,
+     "y": 317.878,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 6,
+     "x": 251.117,
+     "y": 317.878,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 6,
+     "x": 251.117,
+     "y": 317.878,
+     "width": 233.336,
+     "height": 26.722
+    },
+    {
+     "page": 6,
+     "x": 251.117,
+     "y": 317.878,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 6,
+     "x": 251.117,
+     "y": 317.878,
+     "width": 108.018,
+     "height": 26.722
+    },
+    {
+     "page": 6,
+     "x": 251.117,
+     "y": 317.878,
+     "width": 108.018,
+     "height": 26.722
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 154,
+   "expectedPage": 6,
+   "expectedRects": [
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 352.072,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 365.621,
+     "width": 358.655,
+     "height": 9.697
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 379.171,
+     "width": 358.655,
+     "height": 9.697
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 155,
+   "expectedPage": 6,
+   "expectedRects": [
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 104.877,
+     "width": 358.655,
+     "height": 0.0
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    }
+   ],
+   "reference": "synctex view"
+  },
+  {
+   "file": "main.tex",
+   "line": 156,
+   "expectedPage": 6,
+   "expectedRects": [
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 104.877,
+     "width": 358.655,
+     "height": 0.0
+    },
+    {
+     "page": 6,
+     "x": 125.798,
+     "y": 692.018,
+     "width": 358.655,
+     "height": 7.03
+    }
+   ],
+   "reference": "synctex view"
+  }
+ ],
+ "inverse": [
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 135.762,
+   "expectedFile": "main.tex",
+   "expectedLine": 4
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 135.762,
+   "expectedFile": "main.tex",
+   "expectedLine": 4
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 135.762,
+   "expectedFile": "main.tex",
+   "expectedLine": 4
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 135.762,
+   "expectedFile": "main.tex",
+   "expectedLine": 4
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 162.368,
+   "expectedFile": "main.tex",
+   "expectedLine": 5
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 189.465,
+   "expectedFile": "main.tex",
+   "expectedLine": 7
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 189.465,
+   "expectedFile": "main.tex",
+   "expectedLine": 7
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 230.113,
+   "expectedFile": "main.tex",
+   "expectedLine": 9
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 230.113,
+   "expectedFile": "main.tex",
+   "expectedLine": 9
+  },
+  {
+   "page": 1,
+   "x": 337.451,
+   "y": 301.394,
+   "expectedFile": "main.tex",
+   "expectedLine": 13
+  },
+  {
+   "page": 1,
+   "x": 337.451,
+   "y": 301.394,
+   "expectedFile": "main.tex",
+   "expectedLine": 13
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 327.077,
+   "expectedFile": "main.tex",
+   "expectedLine": 14
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 367.724,
+   "expectedFile": "main.tex",
+   "expectedLine": 16
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 367.724,
+   "expectedFile": "main.tex",
+   "expectedLine": 16
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 393.762,
+   "expectedFile": "main.tex",
+   "expectedLine": 17
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 422.611,
+   "expectedFile": "main.tex",
+   "expectedLine": 18
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 458.178,
+   "expectedFile": "main.tex",
+   "expectedLine": 19
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 525.924,
+   "expectedFile": "main.tex",
+   "expectedLine": 21
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 525.924,
+   "expectedFile": "main.tex",
+   "expectedLine": 21
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 566.572,
+   "expectedFile": "main.tex",
+   "expectedLine": 23
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 566.572,
+   "expectedFile": "main.tex",
+   "expectedLine": 23
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 620.769,
+   "expectedFile": "main.tex",
+   "expectedLine": 25
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 620.769,
+   "expectedFile": "main.tex",
+   "expectedLine": 25
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 151.565,
+   "expectedFile": "main.tex",
+   "expectedLine": 27
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 151.565,
+   "expectedFile": "main.tex",
+   "expectedLine": 27
+  },
+  {
+   "page": 1,
+   "x": 258.5,
+   "y": 695.533,
+   "expectedFile": "main.tex",
+   "expectedLine": 28
+  },
+  {
+   "page": 2,
+   "x": 337.451,
+   "y": 195.747,
+   "expectedFile": "main.tex",
+   "expectedLine": 31
+  },
+  {
+   "page": 2,
+   "x": 337.451,
+   "y": 195.747,
+   "expectedFile": "main.tex",
+   "expectedLine": 31
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 234.978,
+   "expectedFile": "main.tex",
+   "expectedLine": 32
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 275.625,
+   "expectedFile": "main.tex",
+   "expectedLine": 34
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 275.625,
+   "expectedFile": "main.tex",
+   "expectedLine": 34
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 316.274,
+   "expectedFile": "main.tex",
+   "expectedLine": 36
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 316.274,
+   "expectedFile": "main.tex",
+   "expectedLine": 36
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 356.921,
+   "expectedFile": "main.tex",
+   "expectedLine": 38
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 356.921,
+   "expectedFile": "main.tex",
+   "expectedLine": 38
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 370.469,
+   "expectedFile": "main.tex",
+   "expectedLine": 40
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 370.469,
+   "expectedFile": "main.tex",
+   "expectedLine": 40
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 384.019,
+   "expectedFile": "main.tex",
+   "expectedLine": 40
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 424.666,
+   "expectedFile": "main.tex",
+   "expectedLine": 42
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 466.005,
+   "expectedFile": "main.tex",
+   "expectedLine": 44
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 466.005,
+   "expectedFile": "main.tex",
+   "expectedLine": 44
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 501.572,
+   "expectedFile": "main.tex",
+   "expectedLine": 45
+  },
+  {
+   "page": 2,
+   "x": 337.451,
+   "y": 545.755,
+   "expectedFile": "main.tex",
+   "expectedLine": 49
+  },
+  {
+   "page": 2,
+   "x": 337.451,
+   "y": 545.755,
+   "expectedFile": "main.tex",
+   "expectedLine": 49
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 584.986,
+   "expectedFile": "main.tex",
+   "expectedLine": 50
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 571.438,
+   "expectedFile": "main.tex",
+   "expectedLine": 50
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 639.183,
+   "expectedFile": "main.tex",
+   "expectedLine": 52
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 138.014,
+   "expectedFile": "main.tex",
+   "expectedLine": 54
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 138.014,
+   "expectedFile": "main.tex",
+   "expectedLine": 54
+  },
+  {
+   "page": 2,
+   "x": 258.5,
+   "y": 695.533,
+   "expectedFile": "main.tex",
+   "expectedLine": 55
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 178.662,
+   "expectedFile": "main.tex",
+   "expectedLine": 56
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 204.7,
+   "expectedFile": "main.tex",
+   "expectedLine": 58
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 204.7,
+   "expectedFile": "main.tex",
+   "expectedLine": 58
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 232.859,
+   "expectedFile": "main.tex",
+   "expectedLine": 60
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 232.859,
+   "expectedFile": "main.tex",
+   "expectedLine": 60
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 259.957,
+   "expectedFile": "main.tex",
+   "expectedLine": 62
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 259.957,
+   "expectedFile": "main.tex",
+   "expectedLine": 62
+  },
+  {
+   "page": 3,
+   "x": 337.451,
+   "y": 304.141,
+   "expectedFile": "main.tex",
+   "expectedLine": 66
+  },
+  {
+   "page": 3,
+   "x": 337.451,
+   "y": 304.141,
+   "expectedFile": "main.tex",
+   "expectedLine": 66
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 329.822,
+   "expectedFile": "main.tex",
+   "expectedLine": 67
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 370.469,
+   "expectedFile": "main.tex",
+   "expectedLine": 69
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 370.469,
+   "expectedFile": "main.tex",
+   "expectedLine": 69
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 411.118,
+   "expectedFile": "main.tex",
+   "expectedLine": 71
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 411.118,
+   "expectedFile": "main.tex",
+   "expectedLine": 71
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 438.906,
+   "expectedFile": "main.tex",
+   "expectedLine": 73
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 438.906,
+   "expectedFile": "main.tex",
+   "expectedLine": 73
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 460.925,
+   "expectedFile": "main.tex",
+   "expectedLine": 74
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 501.572,
+   "expectedFile": "main.tex",
+   "expectedLine": 76
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 501.572,
+   "expectedFile": "main.tex",
+   "expectedLine": 76
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 555.769,
+   "expectedFile": "main.tex",
+   "expectedLine": 78
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 555.769,
+   "expectedFile": "main.tex",
+   "expectedLine": 78
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 609.966,
+   "expectedFile": "main.tex",
+   "expectedLine": 80
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 609.966,
+   "expectedFile": "main.tex",
+   "expectedLine": 80
+  },
+  {
+   "page": 3,
+   "x": 337.451,
+   "y": 640.6,
+   "expectedFile": "main.tex",
+   "expectedLine": 84
+  },
+  {
+   "page": 3,
+   "x": 337.451,
+   "y": 640.6,
+   "expectedFile": "main.tex",
+   "expectedLine": 84
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 138.014,
+   "expectedFile": "main.tex",
+   "expectedLine": 85
+  },
+  {
+   "page": 3,
+   "x": 258.5,
+   "y": 695.533,
+   "expectedFile": "main.tex",
+   "expectedLine": 86
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 192.212,
+   "expectedFile": "main.tex",
+   "expectedLine": 87
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 246.409,
+   "expectedFile": "main.tex",
+   "expectedLine": 89
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 246.409,
+   "expectedFile": "main.tex",
+   "expectedLine": 89
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 314.154,
+   "expectedFile": "main.tex",
+   "expectedLine": 91
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 314.154,
+   "expectedFile": "main.tex",
+   "expectedLine": 91
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 341.252,
+   "expectedFile": "main.tex",
+   "expectedLine": 93
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 341.252,
+   "expectedFile": "main.tex",
+   "expectedLine": 93
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 354.803,
+   "expectedFile": "main.tex",
+   "expectedLine": 95
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 354.803,
+   "expectedFile": "main.tex",
+   "expectedLine": 95
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 369.791,
+   "expectedFile": "main.tex",
+   "expectedLine": 96
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 395.45,
+   "expectedFile": "main.tex",
+   "expectedLine": 97
+  },
+  {
+   "page": 4,
+   "x": 337.451,
+   "y": 453.182,
+   "expectedFile": "main.tex",
+   "expectedLine": 101
+  },
+  {
+   "page": 4,
+   "x": 337.451,
+   "y": 453.182,
+   "expectedFile": "main.tex",
+   "expectedLine": 101
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 478.863,
+   "expectedFile": "main.tex",
+   "expectedLine": 102
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 519.511,
+   "expectedFile": "main.tex",
+   "expectedLine": 104
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 519.511,
+   "expectedFile": "main.tex",
+   "expectedLine": 104
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 546.609,
+   "expectedFile": "main.tex",
+   "expectedLine": 106
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 546.609,
+   "expectedFile": "main.tex",
+   "expectedLine": 106
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 573.707,
+   "expectedFile": "main.tex",
+   "expectedLine": 108
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 573.707,
+   "expectedFile": "main.tex",
+   "expectedLine": 108
+  },
+  {
+   "page": 4,
+   "x": 258.612,
+   "y": 614.355,
+   "expectedFile": "main.tex",
+   "expectedLine": 110
+  },
+  {
+   "page": 4,
+   "x": 258.612,
+   "y": 614.355,
+   "expectedFile": "main.tex",
+   "expectedLine": 110
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 641.453,
+   "expectedFile": "main.tex",
+   "expectedLine": 112
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 641.453,
+   "expectedFile": "main.tex",
+   "expectedLine": 112
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 641.453,
+   "expectedFile": "main.tex",
+   "expectedLine": 112
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 655.003,
+   "expectedFile": "main.tex",
+   "expectedLine": 114
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 695.533,
+   "expectedFile": "main.tex",
+   "expectedLine": 116
+  },
+  {
+   "page": 4,
+   "x": 258.5,
+   "y": 695.533,
+   "expectedFile": "main.tex",
+   "expectedLine": 116
+  },
+  {
+   "page": 5,
+   "x": 337.451,
+   "y": 182.198,
+   "expectedFile": "main.tex",
+   "expectedLine": 118
+  },
+  {
+   "page": 5,
+   "x": 337.451,
+   "y": 182.198,
+   "expectedFile": "main.tex",
+   "expectedLine": 118
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 220.368,
+   "expectedFile": "main.tex",
+   "expectedLine": 119
+  },
+  {
+   "page": 5,
+   "x": 258.612,
+   "y": 262.077,
+   "expectedFile": "main.tex",
+   "expectedLine": 121
+  },
+  {
+   "page": 5,
+   "x": 258.612,
+   "y": 262.077,
+   "expectedFile": "main.tex",
+   "expectedLine": 121
+  },
+  {
+   "page": 5,
+   "x": 258.612,
+   "y": 316.274,
+   "expectedFile": "main.tex",
+   "expectedLine": 123
+  },
+  {
+   "page": 5,
+   "x": 258.612,
+   "y": 316.274,
+   "expectedFile": "main.tex",
+   "expectedLine": 123
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 356.921,
+   "expectedFile": "main.tex",
+   "expectedLine": 125
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 356.921,
+   "expectedFile": "main.tex",
+   "expectedLine": 125
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 398.259,
+   "expectedFile": "main.tex",
+   "expectedLine": 127
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 398.259,
+   "expectedFile": "main.tex",
+   "expectedLine": 127
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 420.277,
+   "expectedFile": "main.tex",
+   "expectedLine": 128
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 447.375,
+   "expectedFile": "main.tex",
+   "expectedLine": 130
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 447.375,
+   "expectedFile": "main.tex",
+   "expectedLine": 130
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 474.474,
+   "expectedFile": "main.tex",
+   "expectedLine": 130
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 488.024,
+   "expectedFile": "main.tex",
+   "expectedLine": 132
+  },
+  {
+   "page": 5,
+   "x": 337.451,
+   "y": 559.305,
+   "expectedFile": "main.tex",
+   "expectedLine": 136
+  },
+  {
+   "page": 5,
+   "x": 337.451,
+   "y": 559.305,
+   "expectedFile": "main.tex",
+   "expectedLine": 136
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 584.986,
+   "expectedFile": "main.tex",
+   "expectedLine": 137
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 612.084,
+   "expectedFile": "main.tex",
+   "expectedLine": 139
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 612.084,
+   "expectedFile": "main.tex",
+   "expectedLine": 139
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 666.281,
+   "expectedFile": "main.tex",
+   "expectedLine": 141
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 666.281,
+   "expectedFile": "main.tex",
+   "expectedLine": 141
+  },
+  {
+   "page": 6,
+   "x": 258.5,
+   "y": 138.014,
+   "expectedFile": "main.tex",
+   "expectedLine": 143
+  },
+  {
+   "page": 6,
+   "x": 258.5,
+   "y": 138.014,
+   "expectedFile": "main.tex",
+   "expectedLine": 143
+  },
+  {
+   "page": 6,
+   "x": 258.5,
+   "y": 138.014,
+   "expectedFile": "main.tex",
+   "expectedLine": 143
+  },
+  {
+   "page": 5,
+   "x": 258.5,
+   "y": 695.533,
+   "expectedFile": "main.tex",
+   "expectedLine": 145
+  },
+  {
+   "page": 6,
+   "x": 258.5,
+   "y": 219.31,
+   "expectedFile": "main.tex",
+   "expectedLine": 147
+  },
+  {
+   "page": 6,
+   "x": 258.5,
+   "y": 219.31,
+   "expectedFile": "main.tex",
+   "expectedLine": 147
+  },
+  {
+   "page": 6,
+   "x": 258.5,
+   "y": 245.348,
+   "expectedFile": "main.tex",
+   "expectedLine": 148
+  },
+  {
+   "page": 6,
+   "x": 258.5,
+   "y": 273.507,
+   "expectedFile": "main.tex",
+   "expectedLine": 149
+  },
+  {
+   "page": 6,
+   "x": 258.5,
+   "y": 299.545,
+   "expectedFile": "main.tex",
+   "expectedLine": 150
+  },
+  {
+   "page": 6,
+   "x": 337.451,
+   "y": 331.239,
+   "expectedFile": "main.tex",
+   "expectedLine": 153
+  },
+  {
+   "page": 6,
+   "x": 337.451,
+   "y": 331.239,
+   "expectedFile": "main.tex",
+   "expectedLine": 153
+  },
+  {
+   "page": 6,
+   "x": 258.5,
+   "y": 356.921,
+   "expectedFile": "main.tex",
+   "expectedLine": 154
+  },
+  {
+   "page": 6,
+   "x": 258.5,
+   "y": 695.533,
+   "expectedFile": "main.tex",
+   "expectedLine": 156
+  },
+  {
+   "page": 6,
+   "x": 258.5,
+   "y": 695.533,
+   "expectedFile": "main.tex",
+   "expectedLine": 156
+  }
+ ]
+}

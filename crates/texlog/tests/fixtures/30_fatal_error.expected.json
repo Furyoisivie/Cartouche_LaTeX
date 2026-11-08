@@ -1,0 +1,20 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "other",
+      "file": "main.tex",
+      "line": 22,
+      "messageContains": "capacity exceeded"
+    },
+    {
+      "severity": "error",
+      "code": "fatal",
+      "file": null,
+      "line": null
+    }
+  ],
+  "fatal": true
+}

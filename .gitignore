@@ -1,0 +1,9 @@
+# Track B (frontend)
+node_modules/
+dist/
+dist-mock/
+coverage/
+*.log
+# Track A (Rust)
+target/
+scripts/.dbg/

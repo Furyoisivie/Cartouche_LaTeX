@@ -1,0 +1,34 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2026) (preloaded format=pdflatex 2026.4.2)  8 NOV 2026 14:02
+entering extended mode
+ restricted \write18 enabled.
+ file:line:error style messages enabled.
+ %&-line parsing enabled.
+**main.tex
+(./main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-10-20>
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/size10.clo
+File: size10.clo 2025/01/22 v1.4n Standard LaTeX file (size option)
+)
+\c@part=\count275
+\c@section=\count276
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
+File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count277
+)
+(./main.aux)
+./main.tex:22: TeX capacity exceeded, sorry [input stack size=10000].
+\foo ->\foo
+
+l.22 \foo
+
+If you really absolutely need more capacity,
+you can ask a wizard to enlarge me.
+
+
+Here is how much of TeX's memory you used:
+ 2104 strings out of 469839
+!  ==> Fatal error occurred, no output PDF file produced!

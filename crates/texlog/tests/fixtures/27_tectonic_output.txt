@@ -1,0 +1,7 @@
+note: Running TeX ...
+note: downloading index https://relay.fullyjustified.net/default_bundle_v33.tar
+warning: main.tex:14: Overfull \hbox (8.2pt too wide) in paragraph at lines 14--15
+warning: main.tex:20: LaTeX Warning: Reference `eq:ohm' on page 1 undefined on input line 20.
+error: main.tex:31: Undefined control sequence.
+error: halted on potentially-recoverable error as specified
+note: Rerunning TeX because "main.aux" changed ...

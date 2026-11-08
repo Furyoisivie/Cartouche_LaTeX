@@ -1,0 +1,20 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "warning",
+      "code": "classWarning",
+      "file": "main.tex",
+      "line": 3,
+      "package": "article"
+    },
+    {
+      "severity": "error",
+      "code": "classError",
+      "file": "main.tex",
+      "line": 9,
+      "package": "beamer"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "warning",
+      "code": "missingFile",
+      "file": "main.tex",
+      "line": null,
+      "messageContains": "chap2.tex"
+    }
+  ],
+  "missingFiles": [
+    "chap2.tex"
+  ]
+}

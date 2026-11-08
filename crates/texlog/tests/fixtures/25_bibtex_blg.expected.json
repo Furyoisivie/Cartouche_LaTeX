@@ -1,0 +1,48 @@
+{
+  "kind": "bibtexBlg",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "missingFile",
+      "file": "main.aux",
+      "line": 4,
+      "source": "bibtex"
+    },
+    {
+      "severity": "warning",
+      "code": "undefinedCitation",
+      "file": null,
+      "line": null,
+      "messageContains": "knuth1984",
+      "source": "bibtex"
+    },
+    {
+      "severity": "warning",
+      "code": "bibWarning",
+      "file": "refs.bib",
+      "line": 42,
+      "messageContains": "empty journal",
+      "source": "bibtex"
+    },
+    {
+      "severity": "warning",
+      "code": "bibWarning",
+      "file": null,
+      "line": null,
+      "messageContains": "author and editor",
+      "source": "bibtex"
+    },
+    {
+      "severity": "error",
+      "code": "bibError",
+      "file": "refs.bib",
+      "line": 57,
+      "source": "bibtex",
+      "detailContains": "Un titre"
+    }
+  ],
+  "missingFiles": [
+    "refs-old.bib"
+  ]
+}

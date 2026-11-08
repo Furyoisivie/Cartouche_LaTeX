@@ -1,0 +1,25 @@
+Rc files read:
+  NONE
+Latexmk: This is Latexmk, John Collins, 7 Apr. 2025. Version 4.87.
+Latexmk: applying rule 'pdflatex'...
+Rule 'pdflatex':  Reasons for rerun
+Category 'other':
+  Rerun of 'pdflatex' forced or previously required
+------------
+Run number 1 of rule 'pdflatex'
+------------
+Running 'pdflatex  -synctex=1 -interaction=nonstopmode -file-line-error -recorder -output-directory=".build"  "main.tex"'
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2026) (preloaded format=pdflatex)
+./main.tex:7: LaTeX Error: File `chap2.tex' not found.
+Latexmk: Missing input file 'chap2.tex' (or dependence on it) from following:
+  'No file chap2.tex.'
+Latexmk: Getting log file '.build/main.log'
+Latexmk: Examining '.build/main.fls'
+Latexmk: Examining '.build/main.log'
+Latexmk: Summary of warnings from last run of *latex:
+  Latex failed to resolve 1 reference(s)
+Latexmk: Errors, so I did not complete making targets
+Collected error summary (may duplicate other messages):
+  pdflatex: Command for 'pdflatex' gave return code 1
+      Refer to '.build/main.log' and/or above output for details
+

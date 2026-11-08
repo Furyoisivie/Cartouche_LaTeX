@@ -1,0 +1,94 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Panneau bas, terminal, Problèmes, Journal, Sortie IA, assistant. */
+
+.bottom { min-height: 0; overflow: hidden; }
+.bottom .btab { border: 0; background: none; cursor: default; }
+.bview { min-height: 0; }
+.live-pill { font: 500 10.5px/14px var(--f-cond); color: var(--accent); border: 1px solid var(--accent); border-radius: 2px; padding: 0 4px; margin-right: 6px; }
+
+.term-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.ttools { flex: none; }
+.sessions { display: flex; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.sess { cursor: default; flex: none; }
+.sess.exited { color: var(--fg-3); }
+.launch button { background: none; cursor: default; display: inline-flex; align-items: center; gap: 4px; }
+.term-wrap { flex: 1; min-height: 0; position: relative; background: var(--term-bg); }
+.term-host { position: absolute; inset: 0; padding: 4px 0 0 10px; }
+.xterm-host { width: 100%; height: 100%; }
+.xterm-host .xterm { height: 100%; }
+.xterm .xterm-viewport { background: var(--term-bg) !important; }
+.term-exit { position: absolute; right: 12px; bottom: 8px; display: flex; gap: 10px; align-items: center; background: var(--bg-panel); border: 1px solid var(--line-strong); padding: 4px 6px 4px 10px; font: 400 12px/1 var(--f-mono); color: var(--fg-2); }
+.term-empty { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 24px; color: var(--fg-2); }
+.term-empty p { margin: 0 0 6px; }
+
+/* Problèmes */
+.plist { flex: 1; }
+.prow { cursor: default; }
+.prow .acts .btn { cursor: default; }
+.pgroup { cursor: default; }
+.pfilt { background: none; cursor: default; }
+
+/* Journal */
+.logview { flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; }
+.logview .log { padding: 4px 0; overflow: auto; }
+.log-line { padding: 0 12px; white-space: pre; overflow: hidden; text-overflow: ellipsis; font: 400 12px/17px var(--f-mono); color: var(--fg-2); }
+.log-line.e { color: var(--err); }
+.log-line.w { color: var(--warn); }
+.log-line.i { color: var(--info); }
+.log-line.ok { color: var(--ok); }
+.log-line.hit { background: color-mix(in srgb, var(--warn) 22%, transparent); }
+.log-line.target { background: var(--accent-wash); box-shadow: inset 2px 0 0 var(--accent); }
+.log-find { display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-bottom: 1px solid var(--line); background: var(--bg-panel); }
+.log-find .field-in { width: 240px; }
+
+/* Sortie IA */
+.ai-output { flex: 1; overflow: auto; padding: 6px 12px; }
+.aio { border-left: 2px solid var(--accent); padding: 0 0 0 10px; margin-bottom: 14px; }
+.aio-h { display: flex; gap: 10px; align-items: baseline; font: 400 11px/16px var(--f-ui); color: var(--fg-3); }
+.aio-h .mdl { font: 500 11.5px/16px var(--f-mono); color: var(--fg); }
+.aio-h .aio-t { color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Assistant */
+.chat { min-width: 0; }
+.chat.tab { border-left: 0; }
+.chat .model { background: none; cursor: default; }
+.chat-subhead { display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 6px 0 10px; border-bottom: 1px solid var(--line); flex: none; }
+.chat-empty { flex: 1; display: flex; min-height: 0; }
+.chat-empty .empty { background: var(--bg-panel); align-items: flex-start; padding-top: 48px; }
+.chat-banner .empty { background: var(--bg-panel); padding: 12px; flex: none; }
+.transcript-wrap { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+.transcript-wrap .transcript { overflow-y: auto; display: block; padding-bottom: 8px; }
+.transcript .turn:first-child { margin-top: 2px; }
+.user-text { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.turn-loading { display: flex; gap: 8px; align-items: center; color: var(--fg-2); font-size: 12px; margin: 0 0 6px; }
+.turn-note { color: var(--fg-2); font-size: 12px; margin: 0 0 6px; }
+.turn-err { color: var(--err); font-size: 12px; margin: 2px 0 6px; padding-left: 8px; border-left: 2px solid var(--err); }
+.md p, .md-p p { margin: 0 0 8px; }
+.md-p ul, .md-p ol { margin: 0 0 8px; padding-left: 18px; }
+.md-p code, .md code { font: 400 12px/1 var(--f-mono); color: var(--sx-cmd); }
+.md-p a { color: var(--accent); }
+.md-raw { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.md-pre { margin: 6px 0 8px; padding: 6px 8px; background: var(--bg-editor); border: 1px solid var(--line); font: 400 11.5px/17px var(--f-mono); overflow: auto; }
+.caret { display: inline-block; width: 7px; height: 15px; background: var(--accent); vertical-align: -3px; margin-left: 1px; }
+.stats button { background: none; border: 0; cursor: default; padding: 0; font: inherit; }
+.to-end { position: absolute; right: 12px; bottom: 8px; background: var(--bg-raised); box-shadow: var(--shadow); }
+.more-turns { display: block; margin: 0 0 10px; font-size: 11.5px; }
+.cblock .cb-host { overflow: hidden; }
+.cblock .cb-host .cm-editor { font-size: 11.5px; }
+.cblock .cb-host .cm-content { padding: 4px 0; }
+.cblock .cb-host .cm-line { padding: 0 8px; line-height: 17px; }
+.cblock .more { border: 0; background: none; cursor: default; }
+.chip { cursor: default; }
+.chip.dis { opacity: .6; }
+.chip.add { padding: 0 4px; }
+.chip .chip-note { color: var(--warn); font-weight: 400; }
+.composer .input-wrap { position: relative; }
+textarea.input { width: 100%; resize: none; display: block; color: var(--fg); outline: none; min-height: 72px; max-height: 204px; }
+textarea.input::placeholder { color: var(--fg-3); }
+textarea.input:focus { border-color: var(--accent); }
+.mention-pop { position: absolute; left: 8px; bottom: calc(100% + 2px); background: var(--bg-raised); border: 1px solid var(--line-strong); box-shadow: var(--shadow); min-width: 200px; padding: 2px 0; z-index: 20; }
+.mention-pop .menu-item { padding-left: 10px; font-family: var(--f-mono); font-size: 11.5px; }
+.composer .ctx { display: inline-flex; align-items: center; }
+.composer .ctx i::after { width: var(--p, 0%) !important; }
+.composer .ctx.warn { color: var(--warn); }
+.composer .ctx.warn i::after { background: var(--warn) !important; }

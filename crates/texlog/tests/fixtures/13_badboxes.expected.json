@@ -1,0 +1,38 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "badbox",
+      "code": "overfullHbox",
+      "file": "main.tex",
+      "line": 22,
+      "endLine": 24
+    },
+    {
+      "severity": "badbox",
+      "code": "underfullHbox",
+      "file": "main.tex",
+      "line": 30,
+      "endLine": null
+    },
+    {
+      "severity": "badbox",
+      "code": "overfullVbox",
+      "file": "main.tex",
+      "line": null
+    },
+    {
+      "severity": "badbox",
+      "code": "underfullVbox",
+      "file": "main.tex",
+      "line": null
+    },
+    {
+      "severity": "badbox",
+      "code": "overfullHbox",
+      "file": "main.tex",
+      "line": 41
+    }
+  ]
+}

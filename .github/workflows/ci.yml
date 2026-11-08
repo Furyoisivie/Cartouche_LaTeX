@@ -1,0 +1,122 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Intégration continue (spec 4.4, 4.6, 7.6 ; I-8 de la revue).
+# - ubuntu-latest : format, clippy, tests Rust, contrat IPC, licences, Vitest, build, fumée simulée.
+# - windows-latest : seule vérification réelle du code cfg(windows) (Job Objects, ReplaceFileW,
+#   ConPTY, chemins longs, profils .cmd) ; cargo check, clippy, tests, build frontend, installeur NSIS.
+name: CI
+
+on:
+  push:
+    branches: [main, master, "track-a/**", "track-b/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  RUST_BACKTRACE: 1
+
+jobs:
+  linux:
+    name: Linux (contrat, tests, licences, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dépendances système (WebKitGTK, TeX Live minimal pour les tests réels)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev \
+            latexmk texlive-latex-base texlive-latex-recommended texlive-lang-french
+      - name: Chaîne Rust (rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: cargo fmt
+        run: cargo fmt --all --check
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: cargo test (y compris les tests TeX réels)
+        run: cargo test --workspace -- --include-ignored --skip perf_
+      - name: Licences des crates (cargo deny)
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check licenses
+      - name: Avis de tiers à jour
+        run: node scripts/gen-notices.mjs --check
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: ESLint
+        run: npm run lint
+      - name: Vitest (dont contrat IPC contre target/ipc-examples)
+        run: npx vitest run
+      - name: Build (budget de taille, montage paresseux, freezePrototype sous Chromium)
+        env:
+          CHECK_FROZEN_REQUIRED: "1"
+        run: npm run build
+      - name: Fumée du mode simulé
+        run: |
+          npm run build:mock
+          node scripts/smoke-mock.mjs
+
+  windows:
+    name: Windows (cfg(windows), tests, installeur)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Fins de ligne inchangées (fixtures octet pour octet)
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: Chaîne Rust MSVC (rust-toolchain.toml)
+        run: rustup show active-toolchain; if ($LASTEXITCODE) { rustup toolchain install }
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: cargo check (toutes cibles)
+        run: cargo check --workspace --all-targets
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: cargo test
+        # Sans distribution TeX ici : les tests marqués « nécessite une distribution TeX » restent
+        # ignorés ; pty_smoke (ConPTY, chcp 65001), chemins longs (FS-11) et ReplaceFileW s'exécutent.
+        run: cargo test --workspace
+      - name: TypeScript et Vitest
+        run: |
+          npx tsc --noEmit
+          npx vitest run
+      - name: Build du frontend (dont freezePrototype sous Edge ou Chrome)
+        env:
+          CHECK_FROZEN_REQUIRED: "1"
+        run: npm run build
+      - name: Mode simulé (cross-env)
+        run: npm run build:mock
+      - name: Avis de tiers à jour
+        run: node scripts/gen-notices.mjs --check
+      - name: Installeur NSIS
+        run: npm run tauri build -- --bundles nsis
+      - name: Taille de l'installeur (cible 15 Mo)
+        run: |
+          $f = Get-ChildItem target\release\bundle\nsis\*-setup.exe | Select-Object -First 1
+          $mb = [math]::Round($f.Length / 1MB, 1)
+          "Installeur : $($f.Name), $mb Mo" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          if ($mb -gt 15) { Write-Warning "Installeur au-delà de 15 Mo ($mb Mo)" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cartouche-nsis
+          path: target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error

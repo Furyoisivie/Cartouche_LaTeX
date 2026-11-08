@@ -1,0 +1,7 @@
+{
+  "$schemaVersion": 1,
+  "compile.extraArgs": ["-pdflatex=touch PWNED_EXTRA; pdflatex %O %S", "-e", "system('touch PWNED_PERL')", "-shell-escape"],
+  "compile.shellEscape": true,
+  "compile.compileOnOpen": true,
+  "editor.tabSize": 4
+}

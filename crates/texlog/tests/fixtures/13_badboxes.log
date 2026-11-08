@@ -1,0 +1,46 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2026) (preloaded format=pdflatex 2026.4.2)  8 NOV 2026 14:02
+entering extended mode
+ restricted \write18 enabled.
+ file:line:error style messages enabled.
+ %&-line parsing enabled.
+**main.tex
+(./main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-10-20>
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/size10.clo
+File: size10.clo 2025/01/22 v1.4n Standard LaTeX file (size option)
+)
+\c@part=\count275
+\c@section=\count276
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
+File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count277
+)
+(./main.aux)
+Overfull \hbox (15.82pt too wide) in paragraph at lines 22--24
+[]\OT1/cmr/m/n/10 Une ligne beaucoup trop longue avec une URL http://example.c
+om/tres/long[]
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 30--30
+
+ []
+
+[1
+
+]
+Overfull \vbox (3.5pt too high) has occurred while \output is active []
+
+
+Underfull \vbox (badness 1803) has occurred while \output is active []
+
+Overfull \hbox (2.1pt too wide) detected at line 41
+[]
+ []
+
+[2] (./main.aux) )
+Output written on main.pdf (2 pages, 41000 bytes).

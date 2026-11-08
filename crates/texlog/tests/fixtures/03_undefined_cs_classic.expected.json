@@ -1,0 +1,13 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "undefinedControlSequence",
+      "file": "intro.tex",
+      "line": 3,
+      "command": "\\foo"
+    }
+  ]
+}

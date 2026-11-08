@@ -1,0 +1,23 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "missingFile",
+      "file": "main.tex",
+      "line": 7,
+      "messageContains": "chap2.tex"
+    },
+    {
+      "severity": "error",
+      "code": "emergencyStop",
+      "file": "main.tex",
+      "line": 7
+    }
+  ],
+  "fatal": true,
+  "missingFiles": [
+    "chap2.tex"
+  ]
+}
