@@ -48,7 +48,7 @@ impl SynctexIndex {
 
     /// Tags dont le chemin normalisé correspond à `path` (déjà normalisé).
     pub fn tags_for_path(&self, path: &str, case_insensitive: bool) -> Vec<u32> {
-        let eq = |a: &str, b: &str| if case_insensitive { a.eq_ignore_ascii_case(b) } else { a == b };
+        let eq = |a: &str, b: &str| if case_insensitive { a == b || a.to_lowercase() == b.to_lowercase() } else { a == b };
         let exact: Vec<u32> = self.inputs.iter().filter(|i| eq(&i.path, path)).map(|i| i.tag).collect();
         if !exact.is_empty() {
             return exact;
