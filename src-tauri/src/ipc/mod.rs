@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Contrat IPC (section 3.4) : types, erreur, événements, 64 commandes.
+//! Contrat IPC (section 3.4) : types, erreur, événements, 65 commandes.
 
 pub mod commands;
 pub mod error;
@@ -75,6 +75,7 @@ macro_rules! with_commands {
             chat::chat_create,
             chat::chat_load,
             chat::chat_append,
+            compile::pdf_open_external,
         }
     };
 }
@@ -85,7 +86,7 @@ macro_rules! names {
     };
 }
 
-/// Les 64 commandes, dans l'ordre de la table 3.4.3.
+/// Les 65 commandes, dans l'ordre de la table 3.4.3.
 pub const COMMANDS: &[&str] = with_commands!(names);
 
 macro_rules! handler {
@@ -94,7 +95,7 @@ macro_rules! handler {
     };
 }
 
-/// Gestionnaire Tauri des 64 commandes.
+/// Gestionnaire Tauri des 65 commandes.
 pub fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static {
     with_commands!(handler)
 }

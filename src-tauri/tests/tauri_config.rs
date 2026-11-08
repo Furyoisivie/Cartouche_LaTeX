@@ -61,3 +61,30 @@ fn snap_layout_capability_windows_only() {
             .any(|v| v == "snap-layout:default")
     );
 }
+
+/// I-1 de la revue : `opener:allow-open-url` sans portée n'active que la commande, qui refuse alors
+/// toute URL (`ForbiddenUrl`). La capacité doit porter une portée http(s) ; aucune portée de chemin
+/// n'est accordée (le PDF est ouvert par la commande cœur `pdf_open_external`).
+#[test]
+fn opener_urls_are_scoped() {
+    let p = concat!(env!("CARGO_MANIFEST_DIR"), "/capabilities/main.json");
+    let c: Value = serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap();
+    let perms = c["permissions"].as_array().unwrap();
+    let url = perms
+        .iter()
+        .find(|v| v["identifier"] == "opener:allow-open-url")
+        .expect("opener:allow-open-url avec portée");
+    let allowed: Vec<&str> = url["allow"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|a| a["url"].as_str().unwrap())
+        .collect();
+    assert_eq!(allowed, vec!["https://*", "http://*"]);
+    // Ni permission sans portée, ni ouverture de chemins arbitraires.
+    assert!(!perms.iter().any(|v| v == "opener:allow-open-url"));
+    assert!(!perms.iter().any(|v| v == "opener:allow-open-path"
+        || v["identifier"] == "opener:allow-open-path"
+        || v == "opener:default"
+        || v == "opener:allow-default-urls"));
+}

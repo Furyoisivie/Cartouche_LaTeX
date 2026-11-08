@@ -6,6 +6,8 @@ import { promptDialog } from '../components/Dialog';
 import { setLayout, layout } from '../state/layout';
 import { isMock } from '../ipc/transport';
 import { notify } from '../state/notifications';
+import * as ipc from '../ipc/commands';
+import type { IpcError } from '../ipc/types';
 
 const c = () => pdfController();
 const noPdf = () => (pdf.doc ? null : 'Aucun PDF');
@@ -13,8 +15,7 @@ const noPdf = () => (pdf.doc ? null : 'Aucun PDF');
 export async function openExternalPdf(): Promise<void> {
   if (!pdf.doc) return;
   if (isMock()) return void notify('info', `Backend simulé : ouverture de ${pdf.doc.pdfAbs} dans la visionneuse externe.`);
-  const o = await import('@tauri-apps/plugin-opener');
-  await o.openPath(pdf.doc.pdfAbs);
+  await ipc.pdfOpenExternal().catch((e: IpcError) => notify('error', e.message));
 }
 export async function copyPdfPath(): Promise<void> {
   if (pdf.doc) await navigator.clipboard?.writeText(pdf.doc.pdfAbs).catch(() => undefined);

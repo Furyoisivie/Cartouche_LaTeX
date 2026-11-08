@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Un wrapper typé par commande du contrat IPC (3.4.3, 64 commandes). Seul point d'appel à invoke.
+// Un wrapper typé par commande du contrat IPC (3.4.3, 65 commandes). Seul point d'appel à invoke.
 import { backend, type ChannelLike } from './transport';
 import type * as T from './types';
 
@@ -19,6 +19,7 @@ export const COMMAND_NAMES = [
   'ollama_status', 'ollama_start_server', 'ollama_list_models', 'ollama_pull', 'ollama_pull_cancel',
   'ai_chat_start', 'ai_chat_cancel',
   'chat_list', 'chat_create', 'chat_load', 'chat_append',
+  'pdf_open_external',
 ] as const;
 export type CommandName = (typeof COMMAND_NAMES)[number];
 
@@ -105,6 +106,8 @@ export const compileLogRead = (r: { jobId?: string | null }) => req<T.LogText>('
 // ---- PDF
 export const pdfOpenExisting = (r: { rootRel?: T.RelPath | null }) =>
   req<T.PdfDocumentRef | null>('pdf_open_existing', r);
+/** Ajout (I-1) : le cœur ouvre le dernier PDF compilé dans la visionneuse par défaut. */
+export const pdfOpenExternal = () => call<void>('pdf_open_external');
 // ---- SyncTeX
 export const synctexForward = (r: T.SyncForwardReq) => req<T.SyncForwardResult>('synctex_forward', r);
 export const synctexInverse = (r: T.SyncInverseReq) => req<T.SyncInverseResult | null>('synctex_inverse', r);

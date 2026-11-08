@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Backend simulé complet du contrat IPC (VITE_IPC_MOCK=1) : 64 commandes, 21 événements, 2 canaux.
+// Backend simulé complet du contrat IPC (VITE_IPC_MOCK=1) : 65 commandes, 21 événements, 2 canaux.
 // Il reproduit le comportement du cœur Rust décrit dans le cahier des charges, avec des délais
 // réalistes, pour développer et tester le frontend sans Tauri.
 import type { Backend, ChannelLike, Unlisten, WindowApi } from '../transport';
@@ -662,6 +662,7 @@ export function createMockBackend(scn: Scenario = readScenario()): Backend {
     compile_status: (): T.CompileStatus => ({ running: running?.started ?? null, queued: queued ? { kind: queued.kind, trigger: queued.trigger } : null, last, lastSuccessPdf }),
     compile_recipes: () => scn.has('noTex') ? RECIPES.map((r) => ({ ...r, available: false, unavailableReason: 'Aucune distribution TeX trouvée.' })) : RECIPES,
     compile_log_read: ({ req }: { req: { jobId?: string | null } }) => ({ jobId: req.jobId ?? last?.jobId ?? 'initial', text: lastLog, truncated: false }),
+    pdf_open_external: () => { requireProject(); if (!lastSuccessPdf) throw err('notFound', 'Aucun PDF compilé.'); return null; },
     pdf_open_existing: () => { requireProject(); return lastSuccessPdf ? { ...lastSuccessPdf, stale: scn.has('compileFailure') } : null; },
     async synctex_forward({ req }: { req: T.SyncForwardReq }) {
       if (!currentBuild) throw err('unavailable', 'SyncTeX indisponible : compilez avec -synctex=1 (la recette par défaut le fait).');

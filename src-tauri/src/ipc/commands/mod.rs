@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Les 64 commandes (3.4.3), fonctions minces qui délèguent aux services.
+//! Les 65 commandes (3.4.3), fonctions minces qui délèguent aux services.
 
 pub mod app;
 pub mod chat;
