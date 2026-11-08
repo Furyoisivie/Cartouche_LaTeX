@@ -1,0 +1,74 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Jetons copiés tels quels depuis design/mockup.html (cahier des charges 3.3). */
+:root{
+  --bg-chrome:#E9EBED; --bg-panel:#F2F3F4; --bg-editor:#FCFCFB; --bg-raised:#FFFFFF;
+  --bg-active:#DDE3E8; --bg-pdf:#D9DDE1;
+  --line:#D5D9DD; --line-strong:#B9BFC5; --line-input:#868D96;
+  --fg:#1C2026; --fg-2:#4C545E; --fg-3:#5F6772;
+  --accent:#0B7285; --accent-ink:#FFFFFF; --accent-wash:rgba(11,114,133,.10);
+  --sel:#CFE3E8; --line-current:#F1F4F5;
+  --err:#B3362A; --warn:#805600; --info:#2F5DB0; --ok:#27703F;
+  --ghost:#868D96;
+  --sx-cmd:#1D5FB0; --sx-env:#8A5800; --sx-math:#7A3AAF; --sx-com:#656D76;
+  --sx-key:#2F7334; --sx-num:#A3471A; --sx-spec:#A63A5C;
+  --sync-ink:#0B7285; --sync-wash:rgba(11,114,133,.10);
+  --shadow:0 6px 16px rgba(20,30,40,.14);
+  --term-bg:#FAFAF9;
+  --close-hover:#C42B1C;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg-chrome:#141619; --bg-panel:#1A1D21; --bg-editor:#1C1F23; --bg-raised:#22262B;
+    --bg-active:#2A2F35; --bg-pdf:#2A2E33;
+    --line:#2B2F35; --line-strong:#3A4048; --line-input:#666E78;
+    --fg:#D9DCE1; --fg-2:#A2A9B2; --fg-3:#858D98;
+    --accent:#4FB3C4; --accent-ink:#0E2A30; --accent-wash:rgba(79,179,196,.14);
+    --sel:#2B4048; --line-current:#202429;
+    --err:#EF6F5E; --warn:#E0AE4A; --info:#7FA3E0; --ok:#74C08E;
+    --ghost:#6C7480;
+    --sx-cmd:#86B6E8; --sx-env:#D8AE6E; --sx-math:#C7A0EA; --sx-com:#858D98;
+    --sx-key:#A6CC9C; --sx-num:#E8A27C; --sx-spec:#D88AA0;
+    --shadow:0 6px 16px rgba(0,0,0,.28);
+    --term-bg:#17191C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg-chrome:#141619; --bg-panel:#1A1D21; --bg-editor:#1C1F23; --bg-raised:#22262B;
+  --bg-active:#2A2F35; --bg-pdf:#2A2E33;
+  --line:#2B2F35; --line-strong:#3A4048; --line-input:#666E78;
+  --fg:#D9DCE1; --fg-2:#A2A9B2; --fg-3:#858D98;
+  --accent:#4FB3C4; --accent-ink:#0E2A30; --accent-wash:rgba(79,179,196,.14);
+  --sel:#2B4048; --line-current:#202429;
+  --err:#EF6F5E; --warn:#E0AE4A; --info:#7FA3E0; --ok:#74C08E;
+  --ghost:#6C7480;
+  --sx-cmd:#86B6E8; --sx-env:#D8AE6E; --sx-math:#C7A0EA; --sx-com:#858D98;
+  --sx-key:#A6CC9C; --sx-num:#E8A27C; --sx-spec:#D88AA0;
+  --shadow:0 6px 16px rgba(0,0,0,.28);
+  --term-bg:#17191C;
+  color-scheme:dark;
+}
+
+:root{
+  --f-ui:"IBM Plex Sans","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --f-cond:"IBM Plex Sans Condensed","Segoe UI Variable Small","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,"Courier New",monospace;
+  --f-page:"Latin Modern Roman","CMU Serif","STIX Two Text",Cambria,Georgia,serif;
+  --h-title:32px; --h-bar:28px; --h-status:22px; --h-row:22px;
+  --w-activity:40px; --w-side:208px; --w-chat:272px; --h-bottom:212px;
+}
+:root{
+  --ui-scale:1;
+  --h-crumbs:22px;
+  --splitter-hit:6px;
+  --diff-del:color-mix(in srgb,var(--err) 12%,transparent);
+  --diff-add:color-mix(in srgb,var(--ok) 13%,transparent);
+}
+:root[data-density="comfort"]{ --h-title:36px; --h-bar:32px; --h-status:24px; --h-row:26px; --w-activity:44px; }
+@media (forced-colors: active){
+  .tab.on::before,.row.cur::before,.activity button.on::before,.btab.on::after,.dtab.on::before{background:Highlight}
+  .g{forced-color-adjust:none}
+  :root{--line:CanvasText;--line-strong:CanvasText;--line-input:CanvasText;--accent:Highlight;--accent-ink:HighlightText;--fg:CanvasText;--fg-2:CanvasText;--fg-3:GrayText}
+  button:focus-visible,[tabindex]:focus-visible{outline-color:Highlight}
+}
