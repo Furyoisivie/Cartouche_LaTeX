@@ -28,7 +28,8 @@
     ],
     "security": {
       "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src ipc: http://ipc.localhost https://ipc.localhost https://cartouche.localhost cartouche://localhost",
-      "freezePrototype": true
+      "freezePrototype": true,
+      "dangerousDisableAssetCspModification": ["style-src"]
     }
   },
   "bundle": {

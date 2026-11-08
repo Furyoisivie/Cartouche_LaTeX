@@ -6,6 +6,8 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { readdirSync } from 'node:fs';
+import { countProtoAssignments } from './freeze-prototype-compat.mjs';
 
 const dir = process.argv[2] ?? 'dist';
 const manifestPath = join(dir, '.vite', 'manifest.json');
@@ -60,6 +62,17 @@ const MARKERS = [
 for (const [name, re] of MARKERS) if (re.test(initialCode)) offenders.push(`${name} (contenu détecté)`);
 
 let failed = false;
+// freezePrototype (tauri.conf.json) : aucune affectation `x.toString = ...` ne doit subsister.
+const protoHits = [];
+for (const f of readdirSync(join(dir, 'assets'))) {
+  if (!f.endsWith('.js')) continue;
+  const n = countProtoAssignments(readFileSync(join(dir, 'assets', f), 'utf8'));
+  if (n) protoHits.push(`${f} (${n})`);
+}
+if (protoHits.length) {
+  console.error(`ÉCHEC : affectations incompatibles avec freezePrototype : ${protoHits.join(', ')}`);
+  failed = true;
+}
 if (gz > BUDGET) {
   console.error(`ÉCHEC : JavaScript initial au-delà du budget (${(gz / 1024).toFixed(1)} Ko > 250 Ko).`);
   failed = true;
