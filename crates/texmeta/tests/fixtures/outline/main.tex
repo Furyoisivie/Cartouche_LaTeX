@@ -1,0 +1,25 @@
+% !TeX program = xelatex
+\documentclass[a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, graphicx}
+\usepackage{iker}
+\begin{document}
+\part{Première partie}
+\chapter{Introduction}\label{chap:intro}
+% TODO: relire l'introduction
+\section{Contexte}
+\label{sec:contexte}
+\begin{figure}[h]
+  \includegraphics{x.png}
+  \caption[Court]{Une légende très longue qui dépasse largement soixante caractères pour tester}
+  \label{fig:x}
+\end{figure}
+\subsection*{Détails \emph{importants}}
+\todo{vérifier les chiffres}
+\input{chap2}
+\appendix
+\chapter{Annexe A}
+\begin{table}
+\caption{Résultats}\label{tab:res}
+\end{table}
+\end{document}
