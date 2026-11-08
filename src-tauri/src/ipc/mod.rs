@@ -104,11 +104,11 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Syn
 mod tests {
     #[test]
     fn counts() {
-        assert_eq!(super::COMMANDS.len(), 64);
+        assert_eq!(super::COMMANDS.len(), 65);
         assert_eq!(super::events::ALL.len(), 21);
         let mut s = super::COMMANDS.to_vec();
         s.sort();
         s.dedup();
-        assert_eq!(s.len(), 64);
+        assert_eq!(s.len(), 65);
     }
 }
