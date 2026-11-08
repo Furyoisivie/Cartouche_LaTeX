@@ -1,0 +1,18 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "unknownEnvironment",
+      "file": "main.tex",
+      "line": 11
+    },
+    {
+      "severity": "error",
+      "code": "beginEndMismatch",
+      "file": "main.tex",
+      "line": 13
+    }
+  ]
+}

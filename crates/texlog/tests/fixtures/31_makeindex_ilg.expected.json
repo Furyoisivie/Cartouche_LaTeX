@@ -1,0 +1,22 @@
+{
+  "kind": "makeindexIlg",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "other",
+      "file": "main.idx",
+      "line": 7,
+      "messageContains": "Extra",
+      "source": "makeindex"
+    },
+    {
+      "severity": "warning",
+      "code": "other",
+      "file": "main.idx",
+      "line": 9,
+      "messageContains": "Conflicting",
+      "source": "makeindex"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "undefinedControlSequence",
+      "file": "main.tex",
+      "line": 8,
+      "command": "\\luaprint"
+    },
+    {
+      "severity": "warning",
+      "code": "packageWarning",
+      "file": "main.tex",
+      "line": 9,
+      "package": "luatexbase"
+    }
+  ]
+}

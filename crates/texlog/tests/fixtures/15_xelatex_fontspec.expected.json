@@ -1,0 +1,34 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "packageError",
+      "file": "main.tex",
+      "line": 4,
+      "package": "fontspec",
+      "messageContains": "cannot be found"
+    },
+    {
+      "severity": "warning",
+      "code": "packageWarning",
+      "file": "main.tex",
+      "line": null,
+      "package": "fontspec"
+    },
+    {
+      "severity": "warning",
+      "code": "fontWarning",
+      "file": "main.tex",
+      "line": 6
+    },
+    {
+      "severity": "warning",
+      "code": "fontWarning",
+      "file": "main.tex",
+      "line": null,
+      "messageContains": "U+2603"
+    }
+  ]
+}

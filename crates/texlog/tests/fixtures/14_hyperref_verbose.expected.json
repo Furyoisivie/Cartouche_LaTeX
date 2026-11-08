@@ -1,0 +1,22 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "warning",
+      "code": "packageWarning",
+      "file": "main.tex",
+      "line": 12,
+      "package": "hyperref",
+      "messageContains": "removing `math shift'"
+    },
+    {
+      "severity": "warning",
+      "code": "packageWarning",
+      "file": "main.tex",
+      "line": 12,
+      "package": "hyperref",
+      "messageContains": "removing `\\alpha'"
+    }
+  ]
+}

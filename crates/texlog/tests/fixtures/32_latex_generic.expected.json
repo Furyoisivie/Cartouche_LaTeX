@@ -1,0 +1,27 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "latexError",
+      "file": "main.tex",
+      "line": 6,
+      "messageContains": "only in preamble"
+    },
+    {
+      "severity": "warning",
+      "code": "latexWarning",
+      "file": "main.tex",
+      "line": null,
+      "messageContains": "float specifier"
+    },
+    {
+      "severity": "warning",
+      "code": "latexWarning",
+      "file": "main.tex",
+      "line": 30,
+      "messageContains": "Float too large"
+    }
+  ]
+}

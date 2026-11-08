@@ -1,0 +1,25 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "warning",
+      "code": "undefinedCitation",
+      "file": "sections/intro.tex",
+      "line": 4
+    },
+    {
+      "severity": "error",
+      "code": "missingDollar",
+      "file": "sections/methode.tex",
+      "line": 17
+    },
+    {
+      "severity": "badbox",
+      "code": "overfullHbox",
+      "file": "sections/conclusion.tex",
+      "line": 3,
+      "endLine": 5
+    }
+  ]
+}

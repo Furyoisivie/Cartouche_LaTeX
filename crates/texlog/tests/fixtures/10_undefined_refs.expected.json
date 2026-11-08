@@ -1,0 +1,19 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "warning",
+      "code": "undefinedReference",
+      "file": "main.tex",
+      "line": 14,
+      "messageContains": "fig:plan"
+    },
+    {
+      "severity": "warning",
+      "code": "undefinedCitation",
+      "file": "main.tex",
+      "line": 18
+    }
+  ]
+}

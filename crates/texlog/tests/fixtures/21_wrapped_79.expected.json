@@ -1,0 +1,20 @@
+{
+  "kind": "tex",
+  "maxPrintLine": null,
+  "entries": [
+    {
+      "severity": "warning",
+      "code": "undefinedReference",
+      "file": "sections/introduction-generale-et-contexte-du-projet-de-fin.tex",
+      "line": 33,
+      "messageContains": "fig:architecture-generale-du-systeme-embarque"
+    },
+    {
+      "severity": "warning",
+      "code": "undefinedCitation",
+      "file": "sections/introduction-generale-et-contexte-du-projet-de-fin.tex",
+      "line": 41,
+      "package": "natbib"
+    }
+  ]
+}

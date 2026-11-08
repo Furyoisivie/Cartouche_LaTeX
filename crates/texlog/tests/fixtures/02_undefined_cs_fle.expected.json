@@ -1,0 +1,15 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "undefinedControlSequence",
+      "file": "main.tex",
+      "line": 10,
+      "command": "\\undefinedcommand",
+      "messageContains": "Undefined control sequence",
+      "detailContains": "l.10 Voici"
+    }
+  ]
+}

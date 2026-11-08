@@ -1,0 +1,23 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "missingFile",
+      "file": "main.tex",
+      "line": 5,
+      "messageContains": "tcolorbox.sty"
+    },
+    {
+      "severity": "error",
+      "code": "emergencyStop",
+      "file": "main.tex",
+      "line": 5
+    }
+  ],
+  "fatal": true,
+  "missingFiles": [
+    "tcolorbox.sty"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "tectonicOutput",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "badbox",
+      "code": "overfullHbox",
+      "file": "main.tex",
+      "line": 14,
+      "source": "tectonic"
+    },
+    {
+      "severity": "warning",
+      "code": "undefinedReference",
+      "file": "main.tex",
+      "line": 20,
+      "source": "tectonic"
+    },
+    {
+      "severity": "error",
+      "code": "undefinedControlSequence",
+      "file": "main.tex",
+      "line": 31,
+      "source": "tectonic"
+    }
+  ],
+  "rerunNeeded": true
+}

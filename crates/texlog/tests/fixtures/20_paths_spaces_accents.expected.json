@@ -1,0 +1,22 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "undefinedControlSequence",
+      "file": "chapitres/chapitre 1.tex",
+      "line": 12,
+      "command": "\\dimensionnement"
+    },
+    {
+      "severity": "warning",
+      "code": "undefinedReference",
+      "file": "chapitres/chapitre 1.tex",
+      "line": 20,
+      "messageContains": "tab:résultats"
+    }
+  ],
+  "outputFile": "C:/Users/iker/Documents/Mémoire 2026/main.pdf",
+  "pages": 3
+}

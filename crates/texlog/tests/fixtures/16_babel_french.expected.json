@@ -1,0 +1,22 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "warning",
+      "code": "packageWarning",
+      "file": "main.tex",
+      "line": 52,
+      "package": "babel",
+      "messageContains": "Breton"
+    },
+    {
+      "severity": "warning",
+      "code": "packageWarning",
+      "file": "main.tex",
+      "line": 8,
+      "package": "french.ldf",
+      "messageContains": "T1"
+    }
+  ]
+}

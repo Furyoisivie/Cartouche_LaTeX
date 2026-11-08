@@ -1,0 +1,25 @@
+{
+  "kind": "latexmkOutput",
+  "maxPrintLine": 1000,
+  "entries": [
+    {
+      "severity": "error",
+      "code": "missingFile",
+      "file": null,
+      "line": null,
+      "messageContains": "chap2.tex",
+      "source": "latexmk"
+    },
+    {
+      "severity": "error",
+      "code": "other",
+      "file": null,
+      "line": null,
+      "messageContains": "Errors, so I did not complete",
+      "source": "latexmk"
+    }
+  ],
+  "missingFiles": [
+    "chap2.tex"
+  ]
+}

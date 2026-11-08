@@ -1,0 +1,24 @@
+This is LuaHBTeX, Version 1.22.0 (TeX Live 2026)  (format=lualatex 2026.4.2)  8 NOV 2026 14:40
+ restricted system commands enabled.
+ file:line:error style messages enabled.
+**main.tex
+(./main.tex
+LaTeX2e <2025-11-01>
+Lua module: luaotfload 2025-10-01 3.29 Lua based OpenType font support
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+)
+(./main.aux)
+./main.tex:8: Undefined control sequence.
+l.8 \directlua{tex.print("ok")} \luaprint
+                                       {x}
+Package luatexbase Warning: Ignoring callback for 'pre_linebreak_filter'
+(luatexbase)                on input line 9.
+
+ [1
+
+]
+(./main.aux))
+ 406 words of node memory still in use:
+   3 hlist, 1 vlist, 1 rule, 2 glue, 3 kern, 1 glyph, 4 attribute, 48 glue_spec, 4 attribute_list, 1 write nodes
+Output written on main.pdf (1 page, 4321 bytes).

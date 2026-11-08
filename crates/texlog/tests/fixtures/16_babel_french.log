@@ -1,0 +1,47 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2026) (preloaded format=pdflatex 2026.4.2)  8 NOV 2026 14:02
+entering extended mode
+ restricted \write18 enabled.
+ file:line:error style messages enabled.
+ %&-line parsing enabled.
+**main.tex
+(./main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-10-20>
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/size10.clo
+File: size10.clo 2025/01/22 v1.4n Standard LaTeX file (size option)
+)
+\c@part=\count275
+\c@section=\count276
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
+File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count277
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/babel/babel.sty
+Package: babel 2025/10/22 v25.15 The multilingual framework for pdfLaTeX, LuaLaTeX and XeLaTeX
+(/usr/local/texlive/2026/texmf-dist/tex/latex/babel-french/french.ldf
+Language: french 2025/06/02 v4.0e French support from the babel system
+Package babel Info: Hyphen rules for 'acadian' set to \l@french
+(babel)             (\language4). Reported on input line 91.
+))
+
+Package babel Warning: No hyphenation patterns were preloaded for
+(babel)                the language 'Breton' into the format.
+(babel)                Please, configure your TeX system to add them and
+(babel)                rebuild the format. Now I will use the patterns
+(babel)                preloaded for \language=0 instead on input line 52.
+
+(./main.aux)
+Package french.ldf Warning: OT1 encoding should not be used for French.
+(french.ldf)                Add \usepackage[T1]{fontenc} to the
+(french.ldf)                preamble of your document; reported on input line 8.
+ [1
+
+{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}] (./main.aux) )
+Here is how much of TeX's memory you used:
+ 2104 strings out of 469839
+ 34581 string characters out of 5470215
+ Output written on main.pdf (1 page, 28437 bytes).
+SyncTeX written on main.synctex.gz.
