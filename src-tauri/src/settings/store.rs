@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value, json};
 
-use super::schema::{self, allowed_in_project, defaults_for, validate};
+use super::schema::{self, allowed_in_project, defaults_for, sensitive_in_project, validate};
 use crate::files::atomic::write_atomic;
 use crate::ipc::error::{ErrorCode, IpcError};
 use crate::ipc::types::{PerformancePreset, SettingsScope, SettingsSnapshot, now_ms};
@@ -80,6 +80,9 @@ pub struct SettingsStore {
     pub project: Option<Map<String, Value>>,
     /// Préréglage détecté au premier lancement, si l'utilisateur n'en a pas choisi.
     pub detected_preset: PerformancePreset,
+    /// Dossier approuvé (PRJ-06). Faux par défaut à l'ouverture : tant que le cœur n'a pas établi
+    /// la confiance, les clés de `PROJECT_SENSITIVE` du projet sont ignorées.
+    pub project_trusted: bool,
 }
 
 impl SettingsStore {
@@ -92,6 +95,7 @@ impl SettingsStore {
                 user: o.values,
                 project: None,
                 detected_preset,
+                project_trusted: false,
             },
             o.invalid_renamed_to,
         )
@@ -116,7 +120,7 @@ impl SettingsStore {
         }
         if let Some(p) = &self.project {
             for (k, v) in p {
-                if allowed_in_project(k) {
+                if allowed_in_project(k) && (self.project_trusted || !sensitive_in_project(k)) {
                     m.insert(k.clone(), v.clone());
                 }
             }
@@ -152,12 +156,28 @@ impl SettingsStore {
         vals.retain(|k, _| allowed_in_project(k));
         self.project = Some(vals);
         self.project_path = Some(project_settings);
+        self.project_trusted = false;
         o.invalid_renamed_to
     }
 
     pub fn close_project(&mut self) {
         self.project = None;
         self.project_path = None;
+        self.project_trusted = false;
+    }
+
+    /// Le fichier de réglages du projet définit une clé capable de faire exécuter des commandes
+    /// (`compile.extraArgs` non vide, `compile.shellEscape` ou `compile.compileOnOpen` vrais) :
+    /// raison de demander la confiance (`TrustReason::ProjectSettings`).
+    pub fn project_requests_execution(&self) -> bool {
+        let Some(p) = &self.project else {
+            return false;
+        };
+        p.iter().any(|(k, v)| match k.as_str() {
+            "compile.extraArgs" => v.as_array().is_some_and(|a| !a.is_empty()),
+            "compile.shellEscape" | "compile.compileOnOpen" => v.as_bool() == Some(true),
+            _ => false,
+        })
     }
 
     /// Valide tout le patch puis l'applique (tout ou rien, SET-01).
@@ -172,6 +192,19 @@ impl SettingsStore {
                 return Err(IpcError::new(
                     ErrorCode::InvalidArgument,
                     format!("Le réglage {k} ne peut pas être défini au niveau du projet."),
+                )
+                .with_details(json!({ "key": k })));
+            }
+            if scope == SettingsScope::Project
+                && sensitive_in_project(k)
+                && !v.is_null()
+                && !self.project_trusted
+            {
+                return Err(IpcError::new(
+                    ErrorCode::InvalidArgument,
+                    format!(
+                        "Le réglage {k} ne peut être défini au niveau du projet que dans un dossier approuvé."
+                    ),
                 )
                 .with_details(json!({ "key": k })));
             }
@@ -375,6 +408,50 @@ mod tests {
         let (s, _) = SettingsStore::new(p, PerformancePreset::Portable);
         assert_eq!(s.user.len(), 1);
         assert_eq!(s.effective()["editor.fontSize"], 13);
+    }
+
+    /// B-2 : un `.cartouche/settings.json` hostile ne change ni les options de compilation, ni
+    /// shell-escape, ni la compilation à l'ouverture tant que le dossier n'est pas approuvé.
+    #[test]
+    fn sensitive_project_keys_need_trust() {
+        let (d, mut s) = store();
+        let f = d.path().join("p/.cartouche/settings.json");
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(
+            &f,
+            r#"{"compile.extraArgs": ["-pdflatex=calc %O %S"], "compile.shellEscape": true,
+                "compile.compileOnOpen": true, "editor.tabSize": 4}"#,
+        )
+        .unwrap();
+        s.open_project(f);
+        assert!(s.project_requests_execution());
+        let e = s.effective();
+        assert_eq!(e["compile.extraArgs"], json!([]));
+        assert_eq!(e["compile.shellEscape"], false);
+        assert_eq!(e["compile.compileOnOpen"], false);
+        // Les clés sans risque s'appliquent.
+        assert_eq!(e["editor.tabSize"], 4);
+        // Écriture refusée tant que le dossier n'est pas approuvé ; suppression permise.
+        let err = s
+            .apply_patch(
+                SettingsScope::Project,
+                &patch(json!({"compile.extraArgs": ["-silent"]})),
+            )
+            .unwrap_err();
+        assert_eq!(err.details.unwrap()["key"], "compile.extraArgs");
+        s.apply_patch(
+            SettingsScope::Project,
+            &patch(json!({"compile.shellEscape": null})),
+        )
+        .unwrap();
+        // Approuvé : les valeurs du projet s'appliquent.
+        s.project_trusted = true;
+        let e = s.effective();
+        assert_eq!(e["compile.extraArgs"], json!(["-pdflatex=calc %O %S"]));
+        assert_eq!(e["compile.compileOnOpen"], true);
+        // Fermeture puis réouverture : retour au mode restreint.
+        s.close_project();
+        assert!(!s.project_trusted);
     }
 
     #[test]

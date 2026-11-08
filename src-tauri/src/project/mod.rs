@@ -389,10 +389,23 @@ impl Core {
         });
         let root = self.refresh_root(&project, false);
         // Confiance (PRJ-06).
-        let reasons = trust::reasons(&project.files.read(), root.magic.wants_shell_escape);
+        let settings_exec = self.settings.lock().project_requests_execution();
+        let reasons = trust::reasons(
+            &project.files.read(),
+            root.magic.wants_shell_escape,
+            settings_exec,
+        );
         let stored = self.trust.lock().get(&trust::key(&dir)).copied();
-        *project.trust.write() = trust::effective(stored, &reasons);
+        let state = trust::effective(stored, &reasons);
+        *project.trust.write() = state;
         *project.trust_reasons.write() = reasons;
+        // Les réglages sensibles du projet ne s'appliquent qu'à un dossier approuvé.
+        let snap = {
+            let mut st = self.settings.lock();
+            st.project_trusted = state == TrustState::Trusted;
+            st.snapshot()
+        };
+        self.emitter.emit(events::SETTINGS_CHANGED, &snap);
         *self.project.write() = Some(project.clone());
         self.chats.set_project(Some(cart.join("chats")));
         // Récents.
@@ -450,6 +463,19 @@ impl Core {
     /// Traitement d'un lot du watcher.
     pub fn on_fs_batch(self: &Arc<Self>, p: &Arc<Project>, batch: crate::fs_watch::Batch) {
         if batch.settings_changed && self.settings.lock().reload() {
+            // Réglages de projet modifiés sur le disque (agent, git pull) : nouvelle raison de
+            // demander la confiance si le dossier n'a pas été approuvé explicitement.
+            if self.settings.lock().project_requests_execution()
+                && !p
+                    .trust_reasons
+                    .read()
+                    .contains(&TrustReason::ProjectSettings)
+            {
+                p.trust_reasons.write().push(TrustReason::ProjectSettings);
+                self.downgrade_unless_chosen(p);
+                let info = self.project_info(p);
+                self.emitter.emit(events::PROJECT_TRUST_CHANGED, &info);
+            }
             let snap = self.settings.lock().snapshot();
             self.emitter.emit(events::SETTINGS_CHANGED, &snap);
         }
@@ -520,11 +546,7 @@ impl Core {
         });
         if has_rc && !p.trust_reasons.read().contains(&TrustReason::Latexmkrc) {
             p.trust_reasons.write().push(TrustReason::Latexmkrc);
-            if *p.trust.read() == TrustState::Trusted
-                && !self.trust.lock().contains_key(&trust::key(&p.dir))
-            {
-                *p.trust.write() = TrustState::Unknown;
-            }
+            self.downgrade_unless_chosen(p);
             let info = self.project_info(p);
             self.emitter.emit(events::PROJECT_TRUST_CHANGED, &info);
         }
@@ -605,6 +627,17 @@ impl Core {
         Ok(p.root.read().clone())
     }
 
+    /// Repasse en `unknown` un dossier approuvé par défaut (sans choix mémorisé) quand une raison
+    /// de demander la confiance apparaît en cours de session.
+    fn downgrade_unless_chosen(&self, p: &Project) {
+        if *p.trust.read() == TrustState::Trusted
+            && !self.trust.lock().contains_key(&trust::key(&p.dir))
+        {
+            *p.trust.write() = TrustState::Unknown;
+            self.settings.lock().project_trusted = false;
+        }
+    }
+
     pub fn set_trust(&self, trusted: bool) -> Result<ProjectInfo, IpcError> {
         let p = self.require_project()?;
         let state = if trusted {
@@ -618,6 +651,12 @@ impl Core {
         trust::save(&self.dirs.trust(), &t)
             .map_err(|e| IpcError::io(&e, "Enregistrement de la confiance impossible"))?;
         drop(t);
+        let snap = {
+            let mut st = self.settings.lock();
+            st.project_trusted = trusted;
+            st.snapshot()
+        };
+        self.emitter.emit(events::SETTINGS_CHANGED, &snap);
         let info = self.project_info(&p);
         self.emitter.emit(events::PROJECT_TRUST_CHANGED, &info);
         Ok(info)
@@ -690,6 +729,13 @@ impl Core {
         job_id: &str,
     ) -> Result<JobSpec, IpcError> {
         let p = self.require_project()?;
+        // Compilation à l'ouverture : décidée par le cœur, pas seulement par le webview (B-2).
+        if trigger == CompileTrigger::Open && !self.setting_bool("compile.compileOnOpen") {
+            return Err(IpcError::new(
+                ErrorCode::Restricted,
+                "La compilation à l'ouverture est désactivée pour ce dossier.",
+            ));
+        }
         let root = match root_rel {
             Some(r) => r.to_string(),
             None => p.root_rel().ok_or_else(|| {
@@ -742,6 +788,15 @@ impl Core {
                     .collect()
             })
             .unwrap_or_default();
+        // Mode restreint : seules les options sans effet d'exécution passent (PRJ-06).
+        let (extra, dropped) = crate::compile::recipes::sanitize_extra_args(&extra, trusted);
+        if !dropped.is_empty() {
+            self.notify.warning(
+                NotificationSource::Compile,
+                "Mode restreint : options de compilation ignorées.",
+                Some(dropped.join(" ")),
+            );
+        }
         let root_dir = root_abs.parent().unwrap_or(&p.dir).to_path_buf();
         let out_dir = self
             .setting_str("compile.outDir")

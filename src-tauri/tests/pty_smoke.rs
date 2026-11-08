@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Terminal : profils, variables injectées, UTF-8, rattachement, arrêt (TRM-01, 04, 09).
-//! Sous Windows : `cmd.exe /c echo é€` via ConPTY (7.3).
+//! Sous Windows : `cmd.exe /c chcp 65001 & echo é€` via ConPTY (7.3).
+//!
+//! Les arguments de test ne passent pas par `argsOverride`, que le cœur limite aux entrées du
+//! sous-menu du profil (B-1) : on part des paramètres résolus du profil (exécutable, cwd, variables
+//! injectées) et on remplace les arguments directement dans `SpawnParams`.
 
 mod common;
 
@@ -42,16 +46,21 @@ async fn spawn_cmd_profile_with_injected_env() {
         profile_id: "cmd".into(),
         cols: 100,
         rows: 30,
-        args_override: Some(if cfg!(windows) {
-            vec!["/c".into(), "echo é€ %CARTOUCHE_ROOT%".into()]
-        } else {
-            vec![
-                "-c".into(),
-                "printf 'é€ %s|%s|%s\\n' \"$CARTOUCHE_ROOT\" \"$TERM\" \"$(pwd)\"".into(),
-            ]
-        }),
+        args_override: None,
     };
-    let params = cartouche_lib::ipc::commands::pty::spawn_params(&e.core, &req).unwrap();
+    let mut params = cartouche_lib::ipc::commands::pty::spawn_params(&e.core, &req).unwrap();
+    params.args = if cfg!(windows) {
+        // `chcp 65001` d'abord : sans lui, cmd sort en page de code OEM sous ConPTY (I-7).
+        vec![
+            "/c".into(),
+            "chcp 65001 >NUL & echo é€ %CARTOUCHE_ROOT%".into(),
+        ]
+    } else {
+        vec![
+            "-c".into(),
+            "printf 'é€ %s|%s|%s\\n' \"$CARTOUCHE_ROOT\" \"$TERM\" \"$(pwd)\"".into(),
+        ]
+    };
     let out = Arc::new(Buf::default());
     let s = e.core.pty.spawn(params, out.clone()).unwrap();
     assert!(s.cwd.ends_with("spaces dir"));
@@ -88,9 +97,10 @@ async fn attach_after_reload_and_kill_tree() {
         profile_id: "cmd".into(),
         cols: 80,
         rows: 24,
-        args_override: Some(vec!["-c".into(), "echo prêt; sleep 60 & sleep 60".into()]),
+        args_override: None,
     };
-    let params = cartouche_lib::ipc::commands::pty::spawn_params(&e.core, &req).unwrap();
+    let mut params = cartouche_lib::ipc::commands::pty::spawn_params(&e.core, &req).unwrap();
+    params.args = vec!["-c".into(), "echo prêt; sleep 60 & sleep 60".into()];
     let s = e.core.pty.spawn(params, Arc::new(Buf::default())).unwrap();
     tokio::time::sleep(std::time::Duration::from_millis(300)).await;
     // Rechargement du webview : liste puis rattachement avec le tampon.

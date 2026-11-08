@@ -26,8 +26,13 @@ pub fn save(path: &Path, m: &BTreeMap<String, TrustState>) -> std::io::Result<()
     crate::files::atomic::write_atomic(path, text.as_bytes())
 }
 
-/// Raisons de demander la confiance : `latexmkrc` présent, ou commentaire magique `shell-escape`.
-pub fn reasons(files: &[String], magic_shell_escape: bool) -> Vec<TrustReason> {
+/// Raisons de demander la confiance : `latexmkrc` présent, commentaire magique `shell-escape`, ou
+/// réglages de projet capables de faire exécuter des commandes.
+pub fn reasons(
+    files: &[String],
+    magic_shell_escape: bool,
+    project_settings: bool,
+) -> Vec<TrustReason> {
     let mut r = Vec::new();
     if files.iter().any(|f| {
         let base = f.rsplit('/').next().unwrap_or(f);
@@ -38,6 +43,9 @@ pub fn reasons(files: &[String], magic_shell_escape: bool) -> Vec<TrustReason> {
     if magic_shell_escape {
         r.push(TrustReason::ShellEscape);
     }
+    if project_settings {
+        r.push(TrustReason::ProjectSettings);
+    }
     r
 }
 
@@ -47,5 +55,32 @@ pub fn effective(stored: Option<TrustState>, reasons: &[TrustReason]) -> TrustSt
         Some(s) => s,
         None if reasons.is_empty() => TrustState::Trusted,
         None => TrustState::Unknown,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reasons_and_effective_state() {
+        assert!(reasons(&["main.tex".into()], false, false).is_empty());
+        assert_eq!(
+            reasons(&["sub/.latexmkrc".into()], true, true),
+            vec![
+                TrustReason::Latexmkrc,
+                TrustReason::ShellEscape,
+                TrustReason::ProjectSettings
+            ]
+        );
+        assert_eq!(effective(None, &[]), TrustState::Trusted);
+        assert_eq!(
+            effective(None, &[TrustReason::ProjectSettings]),
+            TrustState::Unknown
+        );
+        assert_eq!(
+            effective(Some(TrustState::Restricted), &[]),
+            TrustState::Restricted
+        );
     }
 }

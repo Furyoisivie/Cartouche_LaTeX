@@ -582,6 +582,9 @@ pub enum TrustState {
 pub enum TrustReason {
     Latexmkrc,
     ShellEscape,
+    /// `.cartouche/settings.json` définit `compile.extraArgs`, `compile.shellEscape` ou
+    /// `compile.compileOnOpen` (B-2 de la revue).
+    ProjectSettings,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

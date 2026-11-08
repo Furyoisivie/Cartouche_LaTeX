@@ -4,7 +4,7 @@
 import { For, Show, createEffect, on, onCleanup, onMount } from 'solid-js';
 import { TerminalTabs } from './TerminalTabs';
 import { activeTab, loadProfiles, markExited, term } from '../state/terminal';
-import { newTerminal, restartSession, xtermHost, hasPendingRestore, runPendingRestore } from '../commands/terminal';
+import { newTerminal, restartSession, xtermHost, runPendingRestore, pendingRestoreItems, dismissPendingRestore } from '../commands/terminal';
 import { onPtyExit } from '../ipc/events';
 import { S } from '../state/settings';
 import { effectiveTheme } from '../commands/view';
@@ -22,7 +22,6 @@ export function TerminalPanel(props: { compact?: boolean }) {
         void xtermHost().then((h) => h.writeNote(e.sessionId, `[processus terminé, code ${e.exitCode ?? 'inconnu'}]`));
       });
     }
-    if (hasPendingRestore()) void runPendingRestore();
   });
   // Monte la session active dans le conteneur
   createEffect(on(() => term.active, async (id) => {
@@ -49,6 +48,13 @@ export function TerminalPanel(props: { compact?: boolean }) {
         </Show>
         <Show when={!term.tabs.length}>
           <div class="term-empty">
+            <Show when={pendingRestoreItems().length}>
+              <p>Session précédente : {pendingRestoreItems().map((r) => r.label).join(', ')}.</p>
+              <div class="empty-a">
+                <button class="btn primary" onClick={() => void runPendingRestore()}>Rouvrir les terminaux</button>
+                <button class="lnk" onClick={dismissPendingRestore}>Ignorer</button>
+              </div>
+            </Show>
             <p>Aucun terminal ouvert.</p>
             <div class="empty-a">
               <For each={term.profiles.filter((p) => p.available).slice(0, 4)}>

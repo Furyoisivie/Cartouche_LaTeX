@@ -170,6 +170,7 @@ export interface WorkspaceBlob { version: number; [key: string]: unknown; }
 
 // ============ Projet ============
 export type TrustState = 'trusted' | 'restricted' | 'unknown';
+export type TrustReason = 'latexmkrc' | 'shellEscape' | 'projectSettings';
 export type TexProgram = 'pdflatex' | 'xelatex' | 'lualatex' | 'latex' | 'tectonic';
 export interface MagicComments {
   root: string | null; program: TexProgram | null; programRaw: string | null; spellcheck: string | null;
@@ -184,7 +185,7 @@ export interface RootInfo {
 }
 export interface ProjectInfo {
   rootDir: AbsPath; name: string; singleFile: boolean; trust: TrustState;
-  trustReasons: ('latexmkrc' | 'shellEscape')[]; root: RootInfo; hasTexFiles: boolean;
+  trustReasons: TrustReason[]; root: RootInfo; hasTexFiles: boolean;
   outDir: RelPath; pdfUpToDate: boolean;
 }
 export type FileRole = 'tex' | 'bib' | 'sty' | 'cls' | 'image' | 'pdf' | 'aux' | 'other';

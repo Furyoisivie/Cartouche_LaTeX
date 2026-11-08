@@ -15,13 +15,14 @@ import { layoutSnapshot, restoreLayout } from '../state/layout';
 import { hydrateCompile, resetCompile, setRecipes } from '../state/compile';
 import { pdf, setPdf } from '../state/pdf';
 import { term } from '../state/terminal';
-import { S } from '../state/settings';
+import { S, applySnapshot } from '../state/settings';
 import { mark } from '../util/perf';
 import { debounce } from '../util/debounce';
 import { ask, promptDialog } from '../components/Dialog';
 import { isMock } from '../ipc/transport';
 import { requestQuit } from './lifecycle';
 import { restoreTerminals } from './terminal';
+import { toSaved } from '../terminal/restore';
 import { compile } from './compile';
 
 async function dialogOpen(opts: { directory: boolean; filters?: { name: string; extensions: string[] }[] }): Promise<string | null> {
@@ -53,6 +54,9 @@ export async function openProject(path: string, opts: { askIfOpen?: boolean } = 
     setProjectInfo(info);
     setApp('screen', 'project');
     // Tâches parallèles : arbre, plan, recettes, état de compilation, PDF existant, espace de travail
+    // Réglages effectifs recalculés par le cœur selon la confiance du dossier (PRJ-06).
+    const snap = await ipc.settingsGet().catch(() => null);
+    if (snap) applySnapshot(snap);
     const [tree, outline, recipes, status, ws] = await Promise.all([
       ipc.projectListFiles().catch(() => null),
       ipc.projectGetOutline().catch(() => null),
@@ -71,9 +75,7 @@ export async function openProject(path: string, opts: { askIfOpen?: boolean } = 
     const existing = await ipc.pdfOpenExisting({ rootRel: info.root.rootRel }).catch(() => null);
     if (existing) setPdf('doc', existing);
     if ((ws as any)?.pdf) setPdf({ zoom: (ws as any).pdf.zoom ?? 1, fit: (ws as any).pdf.fit ?? 'textWidth', page: (ws as any).pdf.page ?? 1 });
-    if ((ws as any)?.terminal?.profiles?.length) {
-      restoreTerminals((ws as any).terminal.profiles);
-    }
+    restoreTerminals((ws as any)?.terminal?.profiles);
     if (S('compile.compileOnOpen') && (!existing || existing.stale)) {
       void compile('build', 'open');
     }
@@ -91,6 +93,7 @@ export async function closeProject(): Promise<boolean> {
   if (!(await confirmCloseAll())) return false;
   flushWorkspace();
   await ipc.projectClose().catch(() => undefined);
+  restoreTerminals(null);
   resetEditors();
   setProjectInfo(null);
   setOutline({ rootRel: null, nodes: [], generatedAtMs: 0 });
@@ -161,7 +164,7 @@ export function workspaceBlob() {
     layout: layoutSnapshot(),
     editors: editorsSnapshot(),
     pdf: { zoom: pdf.zoom, fit: pdf.fit, page: pdf.page },
-    terminal: { profiles: term.tabs.map((t) => ({ profileId: t.session.profileId, args: t.argsOverride })) },
+    terminal: { profiles: term.tabs.map((t) => toSaved(t.session.profileId, t.argsOverride, term.profiles)) },
   };
 }
 const saveWorkspace = debounce(() => {

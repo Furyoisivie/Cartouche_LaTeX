@@ -58,6 +58,32 @@ pub fn profiles(core: &Core) -> Vec<TerminalProfile> {
     )
 }
 
+/// Arguments effectifs d'un lancement. Le webview ne choisit jamais une ligne de commande : un
+/// `argsOverride` n'est accepté que s'il est identique aux `args` d'une entrée du sous-menu du
+/// profil, résolu par le cœur à partir des profils intégrés et de `terminal.profiles` (réglage
+/// utilisateur, jamais projet). Un `workspace.json` hostile ne peut donc rien lancer d'autre que les
+/// commandes déjà proposées par l'interface (B-1 de la revue).
+pub fn checked_args(prof: &TerminalProfile, args_override: Option<&[String]>) -> R<Vec<String>> {
+    match args_override {
+        None => Ok(prof.args.clone()),
+        Some(a) if a == prof.args.as_slice() => Ok(prof.args.clone()),
+        Some(a) => prof
+            .submenu
+            .iter()
+            .find(|s| s.args.as_slice() == a)
+            .map(|s| s.args.clone())
+            .ok_or_else(|| {
+                IpcError::new(
+                    ErrorCode::Restricted,
+                    format!(
+                        "Arguments refusés pour le profil « {} » : seules les commandes de son sous-menu peuvent être lancées.",
+                        prof.label
+                    ),
+                )
+            }),
+    }
+}
+
 /// Paramètres de lancement d'un profil (cwd, variables injectées, TRM-01).
 pub fn spawn_params(core: &Core, req: &PtySpawnReq) -> R<SpawnParams> {
     let all = profiles(core);
@@ -109,10 +135,7 @@ pub fn spawn_params(core: &Core, req: &PtySpawnReq) -> R<SpawnParams> {
         );
     }
     // Profil pwsh résolu en Windows PowerShell 5.1 : mêmes arguments.
-    let args = req
-        .args_override
-        .clone()
-        .unwrap_or_else(|| prof.args.clone());
+    let args = checked_args(prof, req.args_override.as_deref())?;
     let n = core
         .pty
         .list()
@@ -147,6 +170,7 @@ pub async fn pty_spawn(
     req: PtySpawnReq,
     on_data: Channel<InvokeResponseBody>,
 ) -> R<PtySession> {
+    // Les refus de `spawn_params` (profil inconnu, arguments refusés) gardent leur code.
     let params = spawn_params(&st, &req)?;
     st.pty
         .spawn(params, ChannelOutput::new(on_data))

@@ -28,6 +28,8 @@ pub enum Kind {
     OutDir,
     /// Durée au format Ollama (`10m`, `1h`, `-1`, `300`).
     KeepAlive,
+    /// Nom de modèle Ollama ou null (voir `valid_model_name`).
+    OptModel,
 }
 
 pub struct Key {
@@ -187,13 +189,13 @@ pub fn keys() -> &'static [Key] {
             ),
             k!("ai.enabled", Bool, true),
             k!("ai.ollamaHost", String, "http://127.0.0.1:11434"),
-            k!("ai.chatModel", OptString, Value::Null),
+            k!("ai.chatModel", OptModel, Value::Null),
             k!("ai.numCtx", Int(2048, 262_144), P 16384, B 32768),
             k!("ai.temperature", Float(0.0, 2.0, None), 0.3),
             k!("ai.keepAlive", KeepAlive, "10m"),
             k!("ai.errorContextLines", Int(0, 50), 10),
             k!("ai.fim.enabled", Bool, false),
-            k!("ai.fim.model", OptString, Value::Null),
+            k!("ai.fim.model", OptModel, Value::Null),
             k!(
                 "layout.preset",
                 Enum(&["writing", "debug", "agent", "review"]),
@@ -249,6 +251,30 @@ pub fn allowed_in_project(name: &str) -> bool {
                 | "ai.numCtx"
                 | "files.exclude"
         )
+}
+
+/// Clés de projet capables de faire exécuter des commandes (options de latexmk ou des moteurs,
+/// shell-escape, compilation sans action de l'utilisateur). Elles ne s'appliquent que si le dossier
+/// est approuvé (`trust = trusted`, PRJ-06) ; sinon elles sont ignorées et motivent le bandeau.
+pub const PROJECT_SENSITIVE: &[&str] = &[
+    "compile.extraArgs",
+    "compile.shellEscape",
+    "compile.compileOnOpen",
+];
+
+pub fn sensitive_in_project(name: &str) -> bool {
+    PROJECT_SENSITIVE.contains(&name)
+}
+
+/// Nom de modèle Ollama (`qwen3.5:4b`, `hf.co/org/modele:Q4_K_M`) : il est inséré dans les
+/// commandes des sous-menus du profil Ollama, d'où un jeu de caractères restreint.
+pub fn valid_model_name(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 200
+        && !s.starts_with('-')
+        && s.chars().all(|c| {
+            c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | ':' | '/' | '-' | '+' | '@')
+        })
 }
 
 /// Clés dont le défaut dépend du préréglage.
@@ -384,10 +410,16 @@ pub fn validate(name: &str, v: &Value) -> Result<(), String> {
         Kind::OutDir => match v.as_str() {
             Some(s)
                 if !s.is_empty()
+                    && !s.starts_with('-')
                     && !s.split(['/', '\\']).any(|p| p == "..")
                     && !std::path::Path::new(s).is_absolute()
                     && !s.contains(':') => {}
             _ => return bad("dossier relatif sans « .. »"),
+        },
+        Kind::OptModel => match v {
+            Value::Null => {}
+            Value::String(s) if valid_model_name(s) => {}
+            _ => return bad("nom de modèle Ollama (lettres, chiffres, . _ : / - + @)"),
         },
         Kind::KeepAlive => match v.as_str() {
             Some(s) if valid_keep_alive(s) => {}

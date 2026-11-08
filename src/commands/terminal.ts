@@ -9,6 +9,8 @@ import { S } from '../state/settings';
 import { activeTab, addSession, cycleSession, loadProfiles, removeSession, replaceSession, term } from '../state/terminal';
 import { ask } from '../components/Dialog';
 import { focusEditor } from './view';
+import { createSignal } from 'solid-js';
+import { parseSaved, restorePlan, type RestoreItem, type SavedTerminal } from '../terminal/restore';
 
 /** Implémentation de l'hôte xterm (chargée paresseusement) */
 type Host = typeof import('../terminal/XtermHost');
@@ -81,17 +83,23 @@ export async function toggleTerminal(): Promise<void> {
   if (a) requestAnimationFrame(() => void xtermHost().then((h) => h.focusSession(a.session.sessionId)));
 }
 
-/** Restauration des sessions (profils seulement) depuis workspace.json (PRJ-08), sans les lancer d'office. */
-let pendingRestore: { profileId: string; args: string[] | null }[] = [];
-export function restoreTerminals(list: { profileId: string; args: string[] | null }[]): void {
-  pendingRestore = list.slice(0, 6);
+/** Restauration des sessions (profils seulement) depuis workspace.json (PRJ-08). Rien n'est lancé
+ *  d'office : le panneau propose « Rouvrir les terminaux » et le lancement suit un clic (B-1). */
+const [pendingRestore, setPendingRestore] = createSignal<SavedTerminal[]>([]);
+export function restoreTerminals(raw: unknown): void {
+  setPendingRestore(parseSaved(raw));
 }
+export function pendingRestoreItems(): RestoreItem[] {
+  return restorePlan(pendingRestore(), term.profiles);
+}
+export const hasPendingRestore = () => pendingRestore().length > 0;
+export const dismissPendingRestore = () => setPendingRestore([]);
 export async function runPendingRestore(): Promise<void> {
-  const list = pendingRestore;
-  pendingRestore = [];
+  if (!term.profiles.length) await loadProfiles();
+  const list = pendingRestoreItems();
+  setPendingRestore([]);
   for (const p of list) await newTerminal(p.profileId, p.args);
 }
-export const hasPendingRestore = () => pendingRestore.length > 0;
 
 /** Rattachement des sessions vivantes après rechargement du webview (TRM-09). */
 export async function reattachSessions(): Promise<void> {

@@ -154,6 +154,70 @@ fn shell_flag(p: &CmdParams<'_>) -> &'static str {
     }
 }
 
+/// Argument du fichier racine : un nom commençant par `-` serait lu comme une option par latexmk
+/// (`-pdflatex=<commande>`) ou par les moteurs ; il est alors préfixé par `./` (I-3 de la revue).
+pub fn root_arg(root_file: &str) -> OsString {
+    if root_file.starts_with('-') {
+        format!("./{root_file}").into()
+    } else {
+        root_file.into()
+    }
+}
+
+/// Options supplémentaires admises en mode restreint (PRJ-06) : liste blanche d'options sans effet
+/// d'exécution. Tout le reste (`-e`, `-r`, `-pdflatex=`, `-latex=`, `-*shell-escape`,
+/// `-enable-write18`, `-Z`, `--untrusted`, arguments positionnels...) est écarté.
+const RESTRICTED_FLAGS: &[&str] = &[
+    "silent",
+    "quiet",
+    "verbose",
+    "f",
+    "g",
+    "gg",
+    "recorder",
+    "norecorder",
+    "time",
+    "halt-on-error",
+    "file-line-error",
+    "no-file-line-error",
+    "8bit",
+    "bibtex",
+    "bibtex-",
+    "nobibtex",
+    "bibtex-cond",
+    "bibtex-cond1",
+    "cd",
+    "cd-",
+    "draftmode",
+];
+const RESTRICTED_VALUED: &[&str] = &["interaction", "synctex"];
+
+fn allowed_when_restricted(arg: &str) -> bool {
+    let Some(body) = arg.strip_prefix("--").or_else(|| arg.strip_prefix('-')) else {
+        return false;
+    };
+    match body.split_once('=') {
+        None => RESTRICTED_FLAGS.contains(&body),
+        Some((k, v)) => {
+            RESTRICTED_VALUED.contains(&k)
+                && !v.is_empty()
+                && v.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+        }
+    }
+}
+
+/// Filtre `compile.extraArgs` : tout est conservé si le dossier est approuvé ; sinon seules les
+/// options de la liste blanche passent. Renvoie `(conservés, écartés)`.
+pub fn sanitize_extra_args(extra: &[String], trusted: bool) -> (Vec<String>, Vec<String>) {
+    if trusted {
+        return (extra.to_vec(), vec![]);
+    }
+    extra
+        .iter()
+        .cloned()
+        .partition(|a| allowed_when_restricted(a))
+}
+
 /// Commande de l'outil principal d'une recette (latexmk, Tectonic, ou une passe directe).
 pub fn main_command(p: &CmdParams<'_>) -> Cmd {
     let r = p.recipe;
@@ -176,7 +240,7 @@ pub fn main_command(p: &CmdParams<'_>) -> Cmd {
         }
         args.push(shell_flag(p).into());
         args.extend(p.extra_args.iter().map(OsString::from));
-        args.push(p.root_file.into());
+        args.push(root_arg(p.root_file));
         return Cmd {
             program: tool_path(p.tex, TexTool::Latexmk),
             args,
@@ -202,7 +266,7 @@ pub fn main_command(p: &CmdParams<'_>) -> Cmd {
             args.push("shell-escape".into());
         }
         args.extend(p.extra_args.iter().map(OsString::from));
-        args.push(p.root_file.into());
+        args.push(root_arg(p.root_file));
         return Cmd {
             program: tool_path(p.tex, TexTool::Tectonic),
             args,
@@ -218,7 +282,7 @@ pub fn main_command(p: &CmdParams<'_>) -> Cmd {
         args.push("--enable-installer".into());
     }
     args.extend(p.extra_args.iter().map(OsString::from));
-    args.push(p.root_file.into());
+    args.push(root_arg(p.root_file));
     Cmd {
         program: tool_path(p.tex, engine_tool(f)),
         args,
@@ -231,7 +295,7 @@ pub fn latexmk_clean(p: &CmdParams<'_>) -> Cmd {
     if !p.trusted {
         args.push("-norc".into());
     }
-    args.push(p.root_file.into());
+    args.push(root_arg(p.root_file));
     Cmd {
         program: tool_path(p.tex, TexTool::Latexmk),
         args,
@@ -429,6 +493,63 @@ mod tests {
         assert!(c.args_str().contains(&"-shell-escape".to_string()));
         // Aperçu : l'argument avec espace est entre guillemets (proc gère l'échappement).
         assert!(c.preview().ends_with("\"Mémoire 2026.tex\""));
+    }
+
+    /// I-3 : une racine nommée comme une option n'est pas interprétée par latexmk ou le moteur.
+    #[test]
+    fn root_named_like_an_option() {
+        let tex = texlive(true);
+        for r in [RecipeId::LatexmkPdf, RecipeId::DirectPdf] {
+            let mut p = params(r, &tex, false, false, &[]);
+            p.root_file = "-pdflatex=calc %O %S.tex";
+            let a = main_command(&p).args_str();
+            assert_eq!(a.last().unwrap(), "./-pdflatex=calc %O %S.tex");
+            assert!(!a.iter().any(|x| x.starts_with("-pdflatex=")));
+            let c = latexmk_clean(&p).args_str();
+            assert_eq!(c.last().unwrap(), "./-pdflatex=calc %O %S.tex");
+        }
+        assert_eq!(root_arg("main.tex"), OsString::from("main.tex"));
+    }
+
+    /// B-2 : options supplémentaires en mode restreint.
+    #[test]
+    fn restricted_extra_args() {
+        let hostile: Vec<String> = [
+            "-pdflatex=cmd /c calc & rem %O %S",
+            "-e",
+            "$pdflatex='calc'",
+            "-r",
+            "evil.rc",
+            "-shell-escape",
+            "--shell-escape",
+            "-enable-write18",
+            "-latex=x",
+            "-xelatex=x",
+            "-lualatex=x",
+            "-Z",
+            "shell-escape",
+            "--untrusted",
+            "-usepretex=\\input{x}",
+            "-interaction=x;y",
+            "autre.tex",
+        ]
+        .map(String::from)
+        .to_vec();
+        let (kept, dropped) = sanitize_extra_args(&hostile, false);
+        assert!(kept.is_empty(), "{kept:?}");
+        assert_eq!(dropped.len(), hostile.len());
+        let ok: Vec<String> = ["-silent", "-interaction=batchmode", "--halt-on-error", "-f"]
+            .map(String::from)
+            .to_vec();
+        assert_eq!(sanitize_extra_args(&ok, false).0, ok);
+        // Dossier approuvé : rien n'est filtré.
+        assert_eq!(sanitize_extra_args(&hostile, true).0, hostile);
+        // La ligne restreinte garde -norc et -no-shell-escape en dernier mot.
+        let tex = texlive(true);
+        let (kept, _) = sanitize_extra_args(&hostile, false);
+        let a = main_command(&params(RecipeId::LatexmkPdf, &tex, false, true, &kept)).args_str();
+        assert!(a.contains(&"-norc".to_string()));
+        assert!(!a.iter().any(|x| x == "-shell-escape"));
     }
 
     #[test]

