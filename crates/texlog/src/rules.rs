@@ -662,6 +662,8 @@ pub fn parse_tex(text: &str, ctx: &LogContext) -> ParsedLog {
 pub fn parse_latexmk(text: &str) -> ParsedLog {
     let r = res();
     let mut out = ParsedLog::default();
+    let mut pending_missing: Vec<(usize, Option<String>)> = Vec::new();
+    let mut latexmk_failed = false;
     for (idx, line) in crate::tokenizer::physical_lines(text).enumerate() {
         let log_line = (idx + 1) as u32;
         let t = line.trim();
@@ -701,11 +703,15 @@ pub fn parse_latexmk(text: &str) -> ParsedLog {
             {
                 out.missing_files.push(n.clone());
             }
+            // latexmk annonce aussi, entre deux passes, les fichiers auxiliaires qu'il va produire
+            // lui-même (`.toc`, `.aux`, `.bbl`...) : ce n'est une erreur que si la construction échoue
+            // (résolu après la boucle, voir `latexmk_failed`).
             out.entries.push(mk(
                 Severity::Error,
                 DiagnosticCode::MissingFile,
                 rest.to_string(),
             ));
+            pending_missing.push((out.entries.len() - 1, name));
         } else if rest.starts_with("Could not find file") || rest.contains("Cannot find file") {
             out.entries.push(mk(
                 Severity::Error,
@@ -713,12 +719,23 @@ pub fn parse_latexmk(text: &str) -> ParsedLog {
                 rest.to_string(),
             ));
         } else if rest.starts_with("Errors, so I did not complete making targets") {
+            latexmk_failed = true;
             out.entries
                 .push(mk(Severity::Error, DiagnosticCode::Other, rest.to_string()));
         } else if rest.contains("gave an error") || rest.starts_with("Failure to make") {
             out.entries
                 .push(mk(Severity::Info, DiagnosticCode::Other, rest.to_string()));
         }
+    }
+    if !latexmk_failed && !out.fatal {
+        // Construction terminée : les fichiers « manquants » annoncés en cours de route étaient des
+        // fichiers intermédiaires produits par une passe suivante. Une absence réelle (\\input d'un
+        // fichier inexistant) reste signalée par le journal TeX lui-même.
+        for (i, _) in pending_missing.iter().rev() {
+            out.entries.remove(*i);
+        }
+        let gone: Vec<String> = pending_missing.into_iter().filter_map(|(_, n)| n).collect();
+        out.missing_files.retain(|m| !gone.contains(m));
     }
     out
 }
