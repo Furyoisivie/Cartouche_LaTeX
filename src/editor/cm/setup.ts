@@ -13,6 +13,7 @@ import {
   highlightSpecialChars, keymap, lineNumbers, rectangularSelection,
 } from '@codemirror/view';
 import { agentGutter } from './agentGutter';
+import { changeHistoryField } from './changeHistory';
 import { latexAutocompletion } from './completion';
 import { scrollMarks } from './diagnostics';
 import { diffSlot, ghostText, inlineEdit, languageSlot, readOnlySlot, tabSlot, wrapSlot } from './extensionSlots';
@@ -83,6 +84,7 @@ export function editorExtensions(o: SetupOptions): Extension[] {
     latexHighlighting,
     latexFolding,
     envRenameSync,
+    changeHistoryField,
     syncClick,
     syncFlash,
     scrollMarks,

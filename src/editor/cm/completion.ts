@@ -38,7 +38,18 @@ const ARG_RE = /\\(\w+\*?)(?:\[[^\]]*\])?\{([^{}]*)$/;
 const REF_CMDS = new Set(['ref', 'eqref', 'autoref', 'cref', 'Cref', 'pageref', 'nameref', 'cpageref', 'ikerref']);
 const CITE_CMDS = new Set(['cite', 'citep', 'citet', 'parencite', 'textcite', 'autocite', 'footcite', 'nocite']);
 
-export function latexCompletionSource(ctx: CompletionContext): CompletionResult | null {
+/** Mode demandé pour la prochaine complétion explicite (Ctrl+Alt+Espace, Alt+Shift+Espace). */
+let requested: 'envPair' | 'word' | null = null;
+export function requestCompletionMode(m: 'envPair' | 'word'): void {
+  requested = m;
+}
+
+export function latexCompletionSource(ctx: CompletionContext): CompletionResult | null | Promise<CompletionResult | null> {
+  if (requested && ctx.explicit) {
+    const m = requested;
+    requested = null;
+    return m === 'envPair' ? envPairSource(ctx) : completeAnyWord(ctx);
+  }
   const line = ctx.state.doc.lineAt(ctx.pos);
   const before = line.text.slice(0, ctx.pos - line.from);
   // Dans un commentaire : rien
