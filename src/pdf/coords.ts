@@ -67,3 +67,18 @@ export function textWidthZoom(viewportPx: number, page: { width: number }, textB
   const w = textBox && textBox.x1 - textBox.x0 > page.width * 0.3 ? textBox.x1 - textBox.x0 + 24 : page.width * 0.85;
   return Math.max(0.25, Math.min(4, (viewportPx - margin) / w));
 }
+
+/** Défilement horizontal du mode "Largeur du texte" : le bord gauche de la boîte de texte est placé à
+ *  `margin` px du bord gauche de la zone de pages (jamais sous la règle verticale). */
+export function textAlignScrollLeft(slotLeftPx: number, textX0Px: number, margin: number, maxScroll: number): number {
+  return Math.max(0, Math.min(maxScroll, Math.round(slotLeftPx + textX0Px - margin)));
+}
+
+/** Défilement horizontal minimal pour rendre visible [left, right] (coordonnées de contenu) dans une
+ *  vue [scrollLeft, scrollLeft + width]. Renvoie null si aucun défilement n'est nécessaire. */
+export function revealHorizontally(scrollLeft: number, width: number, left: number, right: number, margin: number, maxScroll: number): number | null {
+  if (left >= scrollLeft + margin && right <= scrollLeft + width - margin) return null;
+  // Trop large pour tenir : on aligne le début (le texte se lit de gauche à droite).
+  const target = right - left + 2 * margin > width || left < scrollLeft + margin ? left - margin : right + margin - width;
+  return Math.max(0, Math.min(maxScroll, Math.round(target)));
+}

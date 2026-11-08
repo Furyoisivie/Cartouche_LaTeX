@@ -7,7 +7,7 @@
 // Le zoom 1 correspond à la taille réelle (1 pt = 1/72 pouce à 96 ppp CSS).
 import type { PdfRect } from '../ipc/types';
 import type { PageSize, PdfLink, PdfRenderer, TextItem } from './renderer';
-import { screenToPdf, textWidthZoom } from './coords';
+import { revealHorizontally, screenToPdf, textAlignScrollLeft, textWidthZoom } from './coords';
 
 export const PX_PER_PT = 96 / 72;
 const GAP = 12;
@@ -54,6 +54,8 @@ interface DocState {
   sizes: PageSize[];
   inner: HTMLDivElement;
   slots: Slot[];
+  /** Boîte de texte (points PDF) mesurée par le dernier ajustement "Largeur du texte". */
+  textBox: { page: number; x0: number; x1: number } | null;
 }
 
 export class Viewer {
@@ -121,7 +123,7 @@ export class Viewer {
     }
     const inner = document.createElement('div');
     inner.className = 'pdf-inner';
-    const next: DocState = { renderer: r, buildId, sizes, inner, slots: [] };
+    const next: DocState = { renderer: r, buildId, sizes, inner, slots: [], textBox: null };
     if (first && this.fit !== 'custom') this.zoom = await this.computeFit(this.fit, next, keep.page);
     this.layout(next);
     // Rend hors écran les pages qui seront visibles après l'échange
@@ -149,7 +151,11 @@ export class Viewer {
       inner.style.visibility = '';
       this.doc = next;
       this.scroller.scrollTop = Math.max(0, swapTop);
-      this.scroller.scrollLeft = now.xFrac * Math.max(0, inner.scrollWidth - this.scroller.clientWidth);
+      // En "Largeur du texte", la page est plus large que la vue : on aligne la boîte de texte plutôt que
+      // de reprendre une fraction de défilement qui couperait le début des lignes (bogue b).
+      if (this.fit === 'textWidth' && this.alignTextBox(next)) {
+        /* aligné */
+      } else this.scroller.scrollLeft = now.xFrac * Math.max(0, inner.scrollWidth - this.scroller.clientWidth);
       if (old) {
         old.inner.remove();
         old.renderer.destroy();
@@ -313,6 +319,7 @@ export class Viewer {
         } catch {
           /* repli 85 % */
         }
+        d.textBox = box && box.x1 - box.x0 > sz.width * 0.3 ? { page, ...box } : null;
         return textWidthZoom(cw + 2 * GAP, { width: sz.width * PX_PER_PT }, box ? { x0: box.x0 * PX_PER_PT, x1: box.x1 * PX_PER_PT } : null, 2 * GAP);
       }
       default: return this.zoom;
@@ -327,6 +334,20 @@ export class Viewer {
     const page = this.positionAnchor().page;
     const z = await this.computeFit(f, d, page);
     this.setZoom(z, keepFit || f !== 'custom' ? f : 'custom');
+    if (f === 'textWidth') this.alignTextBox(d);
+  }
+
+  /** Mode "Largeur du texte" : la page est plus large que la vue. Place le début de la boîte de texte
+   *  juste à droite de la règle verticale, ou, sans boîte mesurée (page de titre, repli 85 %), centre
+   *  la page pour rogner les deux marges à parts égales. */
+  private alignTextBox(d: DocState): boolean {
+    const max = Math.max(0, d.inner.scrollWidth - this.scroller.clientWidth);
+    if (max === 0) return false;
+    const box = d.textBox;
+    const s = box ? d.slots[Math.min(box.page, d.slots.length) - 1] : undefined;
+    // Même marge que celle retenue par textWidthZoom (12 px de part et d'autre de la boîte).
+    this.scroller.scrollLeft = box && s ? textAlignScrollLeft(s.left, box.x0 * this.scale, GAP, max) : Math.round(max / 2);
+    return true;
   }
   setZoom(z: number, fit: Fit = 'custom', focal?: { x: number; y: number }): void {
     z = Math.max(0.25, Math.min(4, z));
@@ -419,14 +440,16 @@ export class Viewer {
     if (!s) return;
     const scale = this.scale;
     const targetTop = s.top + r.y * scale - this.scroller.clientHeight * 0.3;
-    const targetLeft = Math.max(0, Math.min(s.left + r.x * scale - 24, d.inner.scrollWidth - this.scroller.clientWidth));
+    // Défilement horizontal seulement si le repère sort de la vue, et au minimum : ne jamais couper le
+    // début des lignes pour centrer une équation (bogue b).
+    const targetLeft = revealHorizontally(this.scroller.scrollLeft, this.scroller.clientWidth, s.left + r.x * scale, s.left + (r.x + r.width) * scale, 24, Math.max(0, d.inner.scrollWidth - this.scroller.clientWidth));
     const visible = s.top + r.y * scale >= this.scroller.scrollTop && s.top + (r.y + r.height) * scale <= this.scroller.scrollTop + this.scroller.clientHeight;
     if (silent) {
       if (!visible) this.scrollTo(targetTop, false);
       return;
     }
     const far = Math.abs(this.currentPage() - r.page) > 3;
-    this.scrollTo(targetTop, !far, d.inner.scrollWidth > this.scroller.clientWidth ? targetLeft : undefined);
+    this.scrollTo(targetTop, !far, targetLeft ?? undefined);
     this.marker = { rects, label };
     this.redrawMarker();
     this.markerTimers.forEach(clearTimeout);
