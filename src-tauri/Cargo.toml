@@ -87,5 +87,8 @@ tauri-plugin-prevent-default = { version = "=6.0.1" }
 [dev-dependencies]
 tempfile = "3.27.0"
 wiremock = "0.6.5"
+parking_lot = "0.13.0"
+sysinfo = { version = "0.39.6", default-features = false, features = ["system"] }
+serde_json = { workspace = true }
 pretty_assertions = { workspace = true }
 tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "sync", "time", "process", "fs", "io-util", "test-util"] }
