@@ -74,6 +74,33 @@ pub fn cmd_line_for_batch(script: &Path, args: &[OsString]) -> String {
     format!("/d /s /c \"{inner}\"")
 }
 
+/// Variable d'environnement qui porte la ligne d'un `.cmd`/`.bat` lancé dans un terminal.
+pub const CMD_LINE_VAR: &str = "CARTOUCHE_CMD_LINE";
+
+/// Lancement d'un `.cmd`/`.bat` par une API qui impose l'échappement `CommandLineToArgvW` de chaque
+/// argument (portable-pty, sans équivalent de `raw_arg`) : on ne peut pas y produire la forme
+/// `/s /c "<ligne>"`, et sans `/s` cmd retire les mauvais guillemets dès que le chemin contient une
+/// espace (« C:\Users\Jean Dupont\...\claude.cmd », I-4 de la revue). La ligne, échappée comme pour
+/// la compilation (`quote_cmd_arg`), passe donc par une variable que cmd développe lui-même :
+/// `cmd.exe /d /s /c %CARTOUCHE_CMD_LINE%`. Le développement des `%` a lieu une seule fois, avant
+/// l'analyse des métacaractères : la ligne est analysée exactement comme `"<ligne>"` après `/s`.
+/// Renvoie les arguments de `cmd.exe` et la variable à définir.
+pub fn cmd_via_env(script: &Path, args: &[OsString]) -> (Vec<OsString>, (String, String)) {
+    let mut inner = quote_cmd_arg(&script.to_string_lossy());
+    for a in args {
+        inner.push(' ');
+        inner.push_str(&quote_cmd_arg(&a.to_string_lossy()));
+    }
+    (
+        ["/d", "/s", "/c"]
+            .into_iter()
+            .map(OsString::from)
+            .chain(std::iter::once(OsString::from(format!("%{CMD_LINE_VAR}%"))))
+            .collect(),
+        (CMD_LINE_VAR.to_string(), inner),
+    )
+}
+
 /// Aperçu lisible d'une commande (affiché dans l'UI et les journaux).
 pub fn preview(program: &Path, args: &[OsString]) -> String {
     let mut s = quote_windows_arg(&program.to_string_lossy());
@@ -193,6 +220,36 @@ mod tests {
             line,
             "/d /s /c \"C:\\Users\\Iker\\AppData\\Roaming\\npm\\claude.cmd --model ^\"a b^\"\""
         );
+    }
+
+    /// I-4 : `.cmd` dans un dossier avec espace, argument avec espace et métacaractères.
+    #[test]
+    fn cmd_via_env_line() {
+        let (argv, (k, v)) = cmd_via_env(
+            Path::new("C:\\Users\\Jean Dupont\\AppData\\Roaming\\npm\\claude.cmd"),
+            &["--model".into(), "a b".into(), "x&y".into()],
+        );
+        assert_eq!(
+            argv,
+            ["/d", "/s", "/c", "%CARTOUCHE_CMD_LINE%"].map(OsString::from)
+        );
+        assert_eq!(k, CMD_LINE_VAR);
+        assert_eq!(
+            v,
+            "^\"C:\\Users\\Jean Dupont\\AppData\\Roaming\\npm\\claude.cmd^\" --model ^\"a b^\" x^&y"
+        );
+        // Aucun argument de cmd.exe ne contient d'espace ni de guillemet : portable-pty les passe
+        // tels quels, sans échappement.
+        assert!(
+            argv.iter()
+                .all(|a| !a.to_string_lossy().contains([' ', '"']))
+        );
+        // Même échappement que la compilation (`cmd_line_for_batch`), sans les guillemets externes.
+        let line = cmd_line_for_batch(
+            Path::new("C:\\Users\\Jean Dupont\\AppData\\Roaming\\npm\\claude.cmd"),
+            &["--model".into(), "a b".into(), "x&y".into()],
+        );
+        assert_eq!(line, format!("/d /s /c \"{v}\""));
     }
 
     #[test]

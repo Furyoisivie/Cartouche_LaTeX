@@ -24,6 +24,32 @@ pub fn strip_verbatim_str(s: &str) -> std::borrow::Cow<'_, str> {
     s.into()
 }
 
+/// Forme verbatim d'un chemin absolu Windows, pour les appels directs à l'API Win32 (inverse de
+/// `strip_verbatim_str`) : `C:\x` donne `\\?\C:\x`, `\\srv\x` donne `\\?\UNC\srv\x`.
+pub fn to_verbatim_str(s: &str) -> std::borrow::Cow<'_, str> {
+    let b = s.as_bytes();
+    if s.starts_with(r"\\?\") || s.starts_with(r"\\.\") {
+        return s.into();
+    }
+    if b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && b[2] == b'\\' {
+        return format!(r"\\?\{s}").into();
+    }
+    if let Some(rest) = s.strip_prefix(r"\\") {
+        return format!(r"\\?\UNC\{rest}").into();
+    }
+    s.into()
+}
+
+/// `to_verbatim_str` sur un chemin (seulement sous Windows).
+pub fn to_verbatim(p: &Path) -> PathBuf {
+    if cfg!(windows)
+        && let Some(s) = p.to_str()
+    {
+        return PathBuf::from(to_verbatim_str(s).as_ref());
+    }
+    p.to_path_buf()
+}
+
 /// `strip_verbatim_str` sur un chemin (seulement sous Windows).
 pub fn strip_verbatim(p: &Path) -> PathBuf {
     if cfg!(windows)
@@ -212,6 +238,14 @@ mod tests {
             strip_verbatim_str(r"\\?\UNC\serveur\partage\a.tex"),
             r"\\serveur\partage\a.tex"
         );
+        // Aller-retour vers la forme verbatim (appels Win32 directs).
+        assert_eq!(to_verbatim_str(&long[4..]), long);
+        assert_eq!(
+            to_verbatim_str(r"\\serveur\partage\a.tex"),
+            r"\\?\UNC\serveur\partage\a.tex"
+        );
+        assert_eq!(to_verbatim_str(&long), long);
+        assert_eq!(to_verbatim_str("relatif/x"), "relatif/x");
         // Formes non verbatim ou non disque : inchangées.
         for s in [r"C:\x", "/home/x", r"\\?\Volume{abc}\x", r"\\.\pipe\x"] {
             assert_eq!(strip_verbatim_str(s), s);
@@ -237,6 +271,9 @@ mod tests {
         assert!(!display_abs(&again).starts_with(r"\\?\"));
         assert_eq!(to_rel(&root, &again).as_deref(), Some(rel.as_str()));
         assert_eq!(std::fs::read_to_string(&again).unwrap(), "x");
+        // Remplacement atomique (ReplaceFileW) sur ce chemin long.
+        crate::files::atomic::write_atomic(&again, b"y").unwrap();
+        assert_eq!(std::fs::read_to_string(&again).unwrap(), "y");
         // Racine donnée sous forme verbatim : même résultat.
         let vroot = std::fs::canonicalize(d.path()).unwrap();
         assert!(resolve_in(&vroot, &rel).is_ok());

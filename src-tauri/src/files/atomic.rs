@@ -47,8 +47,11 @@ fn replace(target: &Path, tmp: &Path) -> std::io::Result<()> {
     if !target.exists() {
         return std::fs::rename(tmp, target);
     }
+    // `ReplaceFileW` reçoit le chemin tel quel : au-delà de MAX_PATH, il faut la forme verbatim,
+    // que `std::fs` ajoute d'elle-même mais que `resolve_in` retire (I-2).
     let w = |p: &Path| {
-        p.as_os_str()
+        crate::files::paths::to_verbatim(p)
+            .as_os_str()
             .encode_wide()
             .chain(std::iter::once(0))
             .collect::<Vec<u16>>()

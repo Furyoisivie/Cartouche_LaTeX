@@ -134,21 +134,22 @@ impl PtyService {
                     format!("Création du terminal impossible : {e}"),
                 )
             })?;
-        // `.cmd`/`.bat` : lancés via `cmd.exe /d /c` (TRM-04).
+        // `.cmd`/`.bat` (npm : claude.cmd, codex.cmd) : `cmd.exe /d /s /c` avec la ligne échappée
+        // transmise par variable (TRM-04, I-4 de la revue ; voir `proc::spawn::cmd_via_env`).
         let mut cmd = if cfg!(windows) && crate::proc::resolve::needs_cmd(&p.exe) {
+            let args: Vec<std::ffi::OsString> = p.args.iter().map(Into::into).collect();
+            let (argv, (k, v)) = crate::proc::spawn::cmd_via_env(&p.exe, &args);
             let mut c = CommandBuilder::new(
                 std::env::var_os("ComSpec").unwrap_or_else(|| "cmd.exe".into()),
             );
-            c.arg("/d");
-            c.arg("/c");
-            c.arg(&p.exe);
+            c.args(argv);
+            c.env(k, v);
             c
         } else {
-            CommandBuilder::new(&p.exe)
+            let mut c = CommandBuilder::new(&p.exe);
+            c.args(&p.args);
+            c
         };
-        for a in &p.args {
-            cmd.arg(a);
-        }
         cmd.cwd(&p.cwd);
         cmd.env("TERM", "xterm-256color");
         cmd.env("COLORTERM", "truecolor");
