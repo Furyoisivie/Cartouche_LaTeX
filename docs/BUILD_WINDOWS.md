@@ -96,7 +96,7 @@ npm run typecheck
 npm test
 ```
 
-Résultat attendu : `tsc` sans message, Vitest « 79 passed ».
+Résultat attendu : `tsc` sans message, Vitest « 78 passed ».
 
 ## 4. Lancer en mode développement
 

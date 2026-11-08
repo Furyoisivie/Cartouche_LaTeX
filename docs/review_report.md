@@ -241,3 +241,56 @@ Bilan : 42 critères examinés : 29 PASS, 9 PARTIAL, 4 FAIL (TRM-06, PDF-09, FS-
 3. CI Windows (I-8) : `cargo check`, `clippy`, tests ; corriger I-7, puis I-2 et I-4 sur machine Windows.
 4. B-3 (licences) avant la première construction d'installeur diffusée ; I-6 et les points de `BUILD_WINDOWS.md` (4.3).
 5. Mineurs au fil de l'eau.
+
+## 10. Corrections suite à la revue
+
+Date : 8 novembre 2026. Tous les points Bloquant et Important ont été traités ; les points Mineurs sont laissés en l'état sauf M-10, M-11 et M-13, corrigés en passant parce qu'ils touchaient directement une correction. Chaque correction vise la cause et s'accompagne d'un test de non-régression quand c'est faisable.
+
+### 10.1 État par constat
+
+| ID | État | Correction | Test |
+|---|---|---|---|
+| B-1 | corrigé | Cœur : `pty_spawn` n'accepte un `argsOverride` que s'il est identique aux `args` du profil ou d'une entrée de son sous-menu, résolus par le cœur (profils intégrés et `terminal.profiles`, réglage utilisateur uniquement) ; sinon erreur `restricted` (`ipc/commands/pty.rs`, `checked_args`). Frontend : `workspace.json` n'enregistre plus que `profileId` et l'index de sous-menu ; à la lecture, les arguments éventuels sont ignorés, seuls les profils connus et disponibles sont retenus, et le panneau propose « Rouvrir les terminaux » au lieu de lancer quoi que ce soit (`src/terminal/restore.ts`, `TerminalPanel.tsx`). | `tests/hostile_project.rs` (`hostile_workspace_cannot_spawn_commands`), Vitest `terminal-restore.test.ts`, E2E `tests/e2e/smoke-real.mjs` (11/11 contre l'application réelle Linux) |
+| B-2 | corrigé | `compile.extraArgs`, `compile.shellEscape` et `compile.compileOnOpen` de portée projet ne s'appliquent que si le dossier est `trusted` (`SettingsStore::project_trusted`, synchronisé par le cœur à l'ouverture et à `project_set_trust`) ; `settings_set` refuse de les écrire en portée projet hors confiance. Nouvelle raison `TrustReason::ProjectSettings`, détectée aussi quand le watcher voit apparaître ces clés en cours de session. En mode restreint, `compile.extraArgs` est en plus filtré par liste blanche (`-silent`, `-interaction=…`, `-halt-on-error`…) : `-e`, `-r`, `-pdflatex=`, `-*shell-escape`, `-Z`, arguments positionnels, etc. sont écartés avec une notification. Une compilation `trigger = open` est refusée par le cœur si `compileOnOpen` n'est pas effectif. | `settings/store.rs` (`sensitive_project_keys_need_trust`), `compile/recipes.rs` (`restricted_extra_args`), `project/trust.rs`, `tests/hostile_project.rs` (dont un témoin avec le vrai latexmk : l'attaque s'exécute dans un dossier approuvé, pas en mode restreint) |
+| B-3 | corrigé | `LICENSE` : texte officiel GPL-3.0 (copie de `/usr/share/common-licenses/GPL-3`, paquet Debian `base-files`). `scripts/gen-notices.mjs` (`npm run notices`) génère `THIRD_PARTY_NOTICES.md` depuis `cargo metadata` (cible `x86_64-pc-windows-msvc`, dépendances normales : 341 crates) et les dépendances de production de `package-lock.json` (44 paquets), avec les textes lus dans les paquets ; avis « Copyright 2017 IBM Corp. » et OFL-1.1 complète des polices IBM Plex en tête. Copies dans `src-tauri/resources/licenses/`, listées explicitement dans `bundle.resources` (une absence fait échouer `tauri build`) ; `bundle.licenseFile` pour la page NSIS ; Aide > À propos renvoie au dossier `licenses`. `deny.toml` : clarification fausse de `ring` supprimée, graphe Windows et Linux ; `cargo deny check licenses` : `licenses ok`. | `tests/tauri_config.rs` (`licenses_are_bundled`), `node scripts/gen-notices.mjs --check` en CI |
+| I-1 | corrigé | `opener:allow-open-url` avec portée `https://*` et `http://*` (plus de `allow-open-path`). « Ouvrir dans la visionneuse externe » passe par une nouvelle commande cœur `pdf_open_external` (65e commande) qui ouvre le dernier PDF compilé du projet : le webview ne fournit aucun chemin. | `tests/tauri_config.rs` (`opener_urls_are_scoped`), contrat IPC (65 commandes, Rust et Vitest) |
+| I-2 | corrigé | `resolve_in` canonicalise racine et cible par `std::fs::canonicalize` puis retire `\\?\` et `\\?\UNC\` à la main quelle que soit la longueur ; `display_abs` et `to_rel` utilisent le même retrait. Pour les appels Win32 directs (`ReplaceFileW`), la forme verbatim est remise (`to_verbatim`). | `files/paths.rs` : `verbatim_prefix_stripped_at_any_length` (toutes plateformes), `long_paths_stay_inside_and_display_without_prefix` (`cfg(windows)`, chemin de plus de 300 caractères, lecture et écriture atomique) |
+| I-3 | corrigé | Racine commençant par `-` passée en `./<racine>` à latexmk, aux moteurs et à `latexmk -c` (`recipes::root_arg`). | `compile/recipes.rs` (`root_named_like_an_option`), `tests/hostile_project.rs` (`root_file_named_like_an_option`) |
+| I-4 | corrigé (à confirmer sous Windows) | portable-pty échappe chaque argument et n'a pas de `raw_arg` : la ligne, échappée comme pour la compilation (`quote_cmd_arg`), est transmise par la variable `CARTOUCHE_CMD_LINE` et lancée par `cmd.exe /d /s /c %CARTOUCHE_CMD_LINE%` ; aucun argument de `cmd.exe` ne contient d'espace ni de guillemet. | `proc/spawn.rs` (`cmd_via_env_line`, chemin « Jean Dupont ») ; lancement ConPTY réel de `claude.cmd` à vérifier sous Windows |
+| I-5 | corrigé | Réécriture par arbre syntaxique (acorn) au lieu d'une expression régulière : couvre `a.b.toString=`, `o["toString"]=`, `Object.assign(o, {toString})`, ne touche ni chaînes ni commentaires, idempotente. Contrôle d'exécution réel `scripts/check-frozen.mjs` (lancé par `npm run build`) : chaque chunk est importé dans Chromium sous `Object.prototype` gelé et comparé à un import normal ; témoin vérifié (sans le plugin, `XtermHost` et `addon-webgl` échouent avec l'erreur de l'intégration). `xtermHost()` notifie l'échec et ne mémorise plus la promesse rejetée. `freezePrototype` est conservé : le contrôle d'exécution en rend le coût acceptable. | Vitest `freeze-prototype.test.ts` (7 cas), `xterm-import.test.ts` (échoue sans la correction), `check-frozen.mjs` |
+| I-6 | corrigé | `cross-env` pour `dev:mock` et `build:mock` ; script `e2e` vers un fichier absent retiré. | job `windows` de la CI (`npm run build:mock`) |
+| I-7 | corrigé (à confirmer sous Windows) | `pty_smoke` : `/c chcp 65001 >NUL & echo é€ %CARTOUCHE_ROOT%`. Les tests ne passent plus par `argsOverride` (refusé depuis B-1) mais remplacent les arguments dans `SpawnParams`. Compilation du code `cfg(windows)` confiée à la CI. | `tests/pty_smoke.rs`, job `windows` |
+| I-8 | corrigé | `.github/workflows/ci.yml` : ubuntu-latest (fmt, clippy, tests avec TeX réel, `cargo deny`, avis à jour, tsc, ESLint, Vitest, build, fumée) et windows-latest (`cargo check`/`clippy`/`test`, tsc, Vitest, build, build:mock, installeur NSIS et sa taille). `.github/workflows/e2e-windows.yml` (manuel) : application réelle sous WebView2 par tauri-driver et msedgedriver. | workflows ; `tests/e2e/smoke-real.mjs` exécuté localement contre l'application réelle Linux |
+| M-10 | corrigé | `smoke-mock.mjs` démarre lui-même `vite preview` et trouve Chrome, Chromium ou Edge (`scripts/browser.mjs`). | exécution : 33 vérifications, 0 échec |
+| M-11 | corrigé | Voir B-3. | `cargo deny check licenses` |
+| M-13 | partiel | Renvois « §7 » corrigés en « §8 » ; `aws-lc-sys` et Defender ajoutés au guide (voir 4.3). | relecture |
+| M-1 à M-9, M-12 | non corrigé | Hors périmètre de cette passe. M-12 (`.gitattributes` racine) reste ouvert : le guide recommande `core.autocrlf false` et la CI Windows le règle. | |
+
+### 10.2 Demande de modification du contrat (8.4)
+
+Deux évolutions rétrocompatibles côté réponses, à consigner dans `docs/ipc.md` et l'annexe D lors de la prochaine PR « contrat » (pas d'incrément de `ipcVersion` appliqué ici) :
+
+1. `TrustReason` gagne la valeur `projectSettings` (`src-tauri/src/ipc/types.rs`, `src/ipc/types.ts`) ; `pty_spawn` peut renvoyer `restricted` quand `argsOverride` ne correspond à aucune entrée de sous-menu ; `settings_set` en portée projet renvoie `invalidArgument` pour les clés sensibles hors confiance ; `compile_start` avec `trigger = open` renvoie `restricted` si la compilation à l'ouverture n'est pas effective.
+2. Nouvelle commande 65 `pdf_open_external` (sans argument, `void`, erreurs `noProject`, `notFound`, `spawnFailed`).
+3. Section 3.6 de la spec : « clés autorisées au niveau projet : `compile.*` » doit préciser que `compile.extraArgs`, `compile.shellEscape` et `compile.compileOnOpen` ne s'appliquent qu'aux dossiers approuvés.
+
+### 10.3 Vérifications relancées (Linux x86_64, Rust 1.97, Node 22.23)
+
+| Commande | Résultat |
+|---|---|
+| `cargo fmt --all --check` | propre |
+| `cargo test --workspace` | 197 réussis, 0 échec, 5 ignorés (184 avant ; +13 : `hostile_project` 5, `tauri_config` +2, unitaires +6) |
+| `cargo test --workspace -- --include-ignored --skip perf_` | 0 échec (tests TeX Live réels compris) |
+| `cargo clippy --workspace --all-targets -- -D warnings` | propre |
+| `cargo deny check licenses` | `licenses ok` |
+| `npx tsc --noEmit` | propre |
+| `npx vitest run` | 9 fichiers, 78 tests réussis (70 avant) |
+| `npm run lint` | propre |
+| `npm run build` | 236,3 Ko gzip (budget 250 Ko), montage paresseux vérifié, 36 chunks importés sous prototype gelé, 0 échec |
+| `npm run build:mock` puis `node scripts/smoke-mock.mjs` | 33 vérifications, 0 échec |
+| `node scripts/gen-notices.mjs --check` | à jour |
+| E2E réel (`scripts/wd-real.mjs tests/e2e/smoke-real.mjs`, WebKitGTK, projet hostile) | 11 vérifications, 0 échec |
+
+### 10.4 Reste à vérifier sous Windows
+
+Le premier passage du job `windows` de la CI (ou d'un PC Windows) doit confirmer : la compilation et `clippy -D warnings` du code `cfg(windows)` (dont les nouvelles fonctions `to_verbatim` et `cmd_via_env`) ; `pty_smoke` sous ConPTY avec `chcp 65001` ; le test des chemins de plus de 260 caractères et `ReplaceFileW` ; le lancement réel d'un profil `.cmd` (Claude Code installé par npm) depuis un compte dont le nom contient une espace ; l'ouverture d'URL et de PDF externes dans l'application installée ; la page de licence NSIS et la présence du dossier `licenses` après installation ; le workflow E2E Windows (version de msedgedriver alignée sur WebView2).
