@@ -304,5 +304,11 @@ fn perf_5mib_under_100ms() {
     let p = parse_log(&s, &LogContext::tex());
     let ms = t.elapsed().as_secs_f64() * 1000.0;
     eprintln!("5 Mio : {ms:.1} ms, {} entrées", p.entries.len());
-    assert!(ms < 100.0, "parsing de 5 Mio en {ms:.1} ms");
+    // Budget LOG-06 en release ; marge en debug (`--include-ignored` sans `--release`).
+    let budget = if cfg!(debug_assertions) {
+        2000.0
+    } else {
+        100.0
+    };
+    assert!(ms < budget, "parsing de 5 Mio en {ms:.1} ms");
 }

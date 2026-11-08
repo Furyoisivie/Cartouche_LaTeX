@@ -8,8 +8,22 @@ use cartouche_lib::ipc::events;
 use cartouche_lib::ipc::types::*;
 use common::*;
 
-fn wreq(rel: &str, text: &str, enc: TextEncoding, eol: Eol, expected: Option<String>) -> WriteFileReq {
-    WriteFileReq { rel: rel.into(), text: text.into(), encoding: enc, eol, expected_hash: expected, force: false, create: false }
+fn wreq(
+    rel: &str,
+    text: &str,
+    enc: TextEncoding,
+    eol: Eol,
+    expected: Option<String>,
+) -> WriteFileReq {
+    WriteFileReq {
+        rel: rel.into(),
+        text: text.into(),
+        encoding: enc,
+        eol,
+        expected_hash: expected,
+        force: false,
+        create: false,
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -22,13 +36,27 @@ async fn byte_for_byte_roundtrips() {
         let p = e.core.require_project().unwrap();
         let c = cartouche_lib::files::read_file(&p.dir, "main.tex", None).unwrap();
         assert!(!c.text.contains('\r'));
-        cartouche_lib::files::write_file(&p.dir, &wreq("main.tex", &c.text, c.encoding, c.eol, Some(c.hash.clone())), &e.core.selfw).unwrap();
-        assert_eq!(std::fs::read(dir.join("main.tex")).unwrap(), before, "{proj} : aller-retour octet pour octet");
+        cartouche_lib::files::write_file(
+            &p.dir,
+            &wreq("main.tex", &c.text, c.encoding, c.eol, Some(c.hash.clone())),
+            &e.core.selfw,
+        )
+        .unwrap();
+        assert_eq!(
+            std::fs::read(dir.join("main.tex")).unwrap(),
+            before,
+            "{proj} : aller-retour octet pour octet"
+        );
         if proj == "cp1252" {
             assert_eq!(c.encoding, TextEncoding::Windows1252);
             assert!(c.text.contains("Café crème € et …"));
             // FS-04 : caractère non représentable.
-            let err = cartouche_lib::files::write_file(&p.dir, &wreq("main.tex", "𝔸\n", c.encoding, c.eol, None), &e.core.selfw).unwrap_err();
+            let err = cartouche_lib::files::write_file(
+                &p.dir,
+                &wreq("main.tex", "𝔸\n", c.encoding, c.eol, None),
+                &e.core.selfw,
+            )
+            .unwrap_err();
             assert_eq!(err.code, ErrorCode::Encoding);
             assert_eq!(err.details.unwrap()["char"], "𝔸");
         } else {
@@ -45,20 +73,48 @@ async fn agent_write_is_external_self_write_is_not() {
     tokio::time::sleep(std::time::Duration::from_millis(200)).await;
     let p = e.core.require_project().unwrap();
     let c = cartouche_lib::files::read_file(&p.dir, "main.tex", None).unwrap();
-    let w = cartouche_lib::files::write_file(&p.dir, &wreq("main.tex", "v2\n", c.encoding, c.eol, Some(c.hash.clone())), &e.core.selfw).unwrap();
-    let changes = || -> Vec<FsChange> { e.rec.of(events::FS_CHANGED).into_iter().flat_map(|v| serde_json::from_value::<FsChangedEvent>(v).unwrap().changes).collect() };
+    let w = cartouche_lib::files::write_file(
+        &p.dir,
+        &wreq("main.tex", "v2\n", c.encoding, c.eol, Some(c.hash.clone())),
+        &e.core.selfw,
+    )
+    .unwrap();
+    let changes = || -> Vec<FsChange> {
+        e.rec
+            .of(events::FS_CHANGED)
+            .into_iter()
+            .flat_map(|v| serde_json::from_value::<FsChangedEvent>(v).unwrap().changes)
+            .collect()
+    };
     assert!(wait_for(|| changes().iter().any(|c| c.rel == "main.tex"), 3000).await);
-    let mine = changes().into_iter().rfind(|c| c.rel == "main.tex").unwrap();
+    let mine = changes()
+        .into_iter()
+        .rfind(|c| c.rel == "main.tex")
+        .unwrap();
     assert!(!mine.external, "auto-écriture marquée external: false");
     assert_eq!(mine.kind, FsChangeKind::Modified);
     e.rec.clear();
     // Écriture d'un agent : external, avec le hash disque.
     std::fs::write(dir.join("main.tex"), "agent\n").unwrap();
-    assert!(wait_for(|| changes().iter().any(|c| c.rel == "main.tex" && c.external), 3000).await);
+    assert!(
+        wait_for(
+            || changes().iter().any(|c| c.rel == "main.tex" && c.external),
+            3000
+        )
+        .await
+    );
     // L'éditeur (hash connu = w.hash) ne peut pas écraser l'agent.
-    let err = cartouche_lib::files::write_file(&p.dir, &wreq("main.tex", "éditeur\n", c.encoding, c.eol, Some(w.hash)), &e.core.selfw).unwrap_err();
+    let err = cartouche_lib::files::write_file(
+        &p.dir,
+        &wreq("main.tex", "éditeur\n", c.encoding, c.eol, Some(w.hash)),
+        &e.core.selfw,
+    )
+    .unwrap_err();
     assert_eq!(err.code, ErrorCode::Conflict);
-    assert_eq!(std::fs::read_to_string(dir.join("main.tex")).unwrap(), "agent\n");
+    assert_eq!(
+        std::fs::read_to_string(dir.join("main.tex")).unwrap(),
+        "agent\n"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -71,17 +127,44 @@ async fn paths_with_spaces_accents_and_long_names() {
     assert_eq!(info.root.includes, vec!["chapitre 1.tex".to_string()]);
     let p = e.core.require_project().unwrap();
     // Chemin de plus de 260 caractères.
-    let deep = format!("{}/fichier très long.tex", (0..12).map(|i| format!("dossier numéro {i:02} avec accents é")).collect::<Vec<_>>().join("/"));
+    let deep = format!(
+        "{}/fichier très long.tex",
+        (0..12)
+            .map(|i| format!("dossier numéro {i:02} avec accents é"))
+            .collect::<Vec<_>>()
+            .join("/")
+    );
     assert!(dir.join(&deep).to_string_lossy().len() > 260);
-    let mut r = wreq(&deep, "\\section{Profond}\n", TextEncoding::Utf8, Eol::Lf, None);
+    let mut r = wreq(
+        &deep,
+        "\\section{Profond}\n",
+        TextEncoding::Utf8,
+        Eol::Lf,
+        None,
+    );
     r.create = true;
     cartouche_lib::files::write_file(&p.dir, &r, &e.core.selfw).unwrap();
-    assert_eq!(cartouche_lib::files::read_file(&p.dir, &deep, None).unwrap().text, "\\section{Profond}\n");
+    assert_eq!(
+        cartouche_lib::files::read_file(&p.dir, &deep, None)
+            .unwrap()
+            .text,
+        "\\section{Profond}\n"
+    );
     // FS-12 : refus hors projet.
-    assert_eq!(cartouche_lib::files::read_file(&p.dir, "../simple/main.tex", None).unwrap_err().code, ErrorCode::OutsideProject);
+    assert_eq!(
+        cartouche_lib::files::read_file(&p.dir, "../simple/main.tex", None)
+            .unwrap_err()
+            .code,
+        ErrorCode::OutsideProject
+    );
     // Binaire et taille.
     std::fs::write(dir.join("img.png"), b"\x89PNG\r\n\x1a\n\x00\x00").unwrap();
-    assert_eq!(cartouche_lib::files::read_file(&p.dir, "img.png", None).unwrap_err().code, ErrorCode::Binary);
+    assert_eq!(
+        cartouche_lib::files::read_file(&p.dir, "img.png", None)
+            .unwrap_err()
+            .code,
+        ErrorCode::Binary
+    );
 }
 
 #[tokio::test(flavor = "multi_thread")]

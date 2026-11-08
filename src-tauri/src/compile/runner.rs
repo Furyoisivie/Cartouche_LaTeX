@@ -46,6 +46,10 @@ pub struct JobSpec {
     pub has_bibliography: bool,
     /// Fichiers `.bib` du graphe d'inclusion (chemins absolus).
     pub bib_files: Vec<PathBuf>,
+    /// Sous-dossiers (relatifs au dossier de la racine) des fichiers inclus :
+    /// créés dans `outDir` avant la compilation, car pdfTeX ne crée pas les
+    /// dossiers des `.aux` de `\include{chap/x}`.
+    pub include_dirs: Vec<String>,
     pub copy_pdf_to_root_dir: bool,
 }
 
@@ -518,6 +522,9 @@ impl Runner for RealRunner {
         cancel: CancellationToken,
     ) -> BoxFut<'a, RunOutcome> {
         Box::pin(async move {
+            for d in &spec.include_dirs {
+                let _ = std::fs::create_dir_all(spec.out_abs().join(d));
+            }
             if let Err(e) = std::fs::create_dir_all(spec.out_abs()) {
                 return RunOutcome {
                     status: ExecStatus::SpawnError,

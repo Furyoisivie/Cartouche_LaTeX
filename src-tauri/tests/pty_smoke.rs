@@ -45,7 +45,10 @@ async fn spawn_cmd_profile_with_injected_env() {
         args_override: Some(if cfg!(windows) {
             vec!["/c".into(), "echo é€ %CARTOUCHE_ROOT%".into()]
         } else {
-            vec!["-c".into(), "printf 'é€ %s|%s|%s\\n' \"$CARTOUCHE_ROOT\" \"$TERM\" \"$(pwd)\"".into()]
+            vec![
+                "-c".into(),
+                "printf 'é€ %s|%s|%s\\n' \"$CARTOUCHE_ROOT\" \"$TERM\" \"$(pwd)\"".into(),
+            ]
         }),
     };
     let params = cartouche_lib::ipc::commands::pty::spawn_params(&e.core, &req).unwrap();
@@ -55,27 +58,49 @@ async fn spawn_cmd_profile_with_injected_env() {
     assert!(wait_for(|| !e.rec.of(events::PTY_EXIT).is_empty(), 5000).await);
     let text = String::from_utf8_lossy(&out.0.lock()).into_owned();
     assert!(text.contains("é€"), "{text:?}");
-    assert!(text.contains("Mémoire 2026.tex"), "CARTOUCHE_ROOT injecté : {text:?}");
+    assert!(
+        text.contains("Mémoire 2026.tex"),
+        "CARTOUCHE_ROOT injecté : {text:?}"
+    );
     if cfg!(unix) {
         assert!(text.contains("xterm-256color"));
     }
     // Profil inconnu.
-    let bad = PtySpawnReq { profile_id: "inconnu".into(), cols: 80, rows: 24, args_override: None };
-    assert_eq!(cartouche_lib::ipc::commands::pty::spawn_params(&e.core, &bad).unwrap_err().code, cartouche_lib::ipc::error::ErrorCode::NotFound);
+    let bad = PtySpawnReq {
+        profile_id: "inconnu".into(),
+        cols: 80,
+        rows: 24,
+        args_override: None,
+    };
+    assert_eq!(
+        cartouche_lib::ipc::commands::pty::spawn_params(&e.core, &bad)
+            .unwrap_err()
+            .code,
+        cartouche_lib::ipc::error::ErrorCode::NotFound
+    );
 }
 
 #[cfg(unix)]
 #[tokio::test(flavor = "multi_thread")]
 async fn attach_after_reload_and_kill_tree() {
     let e = env_with("simple");
-    let req = PtySpawnReq { profile_id: "cmd".into(), cols: 80, rows: 24, args_override: Some(vec!["-c".into(), "echo prêt; sleep 60 & sleep 60".into()]) };
+    let req = PtySpawnReq {
+        profile_id: "cmd".into(),
+        cols: 80,
+        rows: 24,
+        args_override: Some(vec!["-c".into(), "echo prêt; sleep 60 & sleep 60".into()]),
+    };
     let params = cartouche_lib::ipc::commands::pty::spawn_params(&e.core, &req).unwrap();
     let s = e.core.pty.spawn(params, Arc::new(Buf::default())).unwrap();
     tokio::time::sleep(std::time::Duration::from_millis(300)).await;
     // Rechargement du webview : liste puis rattachement avec le tampon.
     let list = e.core.pty.list();
     assert_eq!(list.len(), 1);
-    let a = e.core.pty.attach(&list[0].session_id, Arc::new(Buf::default())).unwrap();
+    let a = e
+        .core
+        .pty
+        .attach(&list[0].session_id, Arc::new(Buf::default()))
+        .unwrap();
     assert!(a.backlog.contains("prêt"));
     assert!(e.core.pty.foreground(&s.session_id).unwrap().running);
     e.core.shutdown();

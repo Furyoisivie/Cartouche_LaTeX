@@ -1,0 +1,7 @@
+{
+  "kind": "bibtexBlg",
+  "maxPrintLine": 1000,
+  "entries": [
+    { "severity": "error", "code": "bibError", "file": "main.aux", "line": null, "messageContains": "I found no \\bibstyle command", "source": "bibtex" }
+  ]
+}

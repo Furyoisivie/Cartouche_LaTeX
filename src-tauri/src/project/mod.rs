@@ -771,6 +771,26 @@ impl Core {
                 .flatten()
                 .any(|e| e.kind == texmeta::IncludeKind::Bibliography),
             bib_files: graph.bib_files.iter().map(|b| p.dir.join(b)).collect(),
+            include_dirs: {
+                let root_parent = texmeta::parent_dir(&root).to_string();
+                let mut dirs: Vec<String> = graph
+                    .files
+                    .iter()
+                    .filter_map(|f| {
+                        let d = texmeta::parent_dir(f);
+                        let rel = if root_parent.is_empty() {
+                            Some(d)
+                        } else {
+                            d.strip_prefix(&root_parent)
+                                .map(|x| x.trim_start_matches('/'))
+                        };
+                        rel.filter(|x| !x.is_empty()).map(str::to_string)
+                    })
+                    .collect();
+                dirs.sort();
+                dirs.dedup();
+                dirs
+            },
             copy_pdf_to_root_dir: self.setting_bool("compile.copyPdfToRootDir"),
             root_dir,
         })

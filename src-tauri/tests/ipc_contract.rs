@@ -9,7 +9,10 @@ use std::path::PathBuf;
 use cartouche_lib::ipc::{self, examples};
 
 fn repo() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf()
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .to_path_buf()
 }
 
 #[test]
@@ -29,7 +32,10 @@ fn writes_examples() {
         assert!(names.contains(ty), "pas d'exemple pour {ty} ({ev})");
     }
     // Index pour le test TS.
-    let index: BTreeMap<&str, String> = ex.iter().map(|(n, _)| (*n, format!("{}.json", n.replace('#', "__")))).collect();
+    let index: BTreeMap<&str, String> = ex
+        .iter()
+        .map(|(n, _)| (*n, format!("{}.json", n.replace('#', "__"))))
+        .collect();
     std::fs::write(out.join("index.json"), serde_json::to_string_pretty(&serde_json::json!({ "examples": index, "commands": ipc::COMMANDS, "events": ipc::events::ALL, "eventPayloads": examples::EVENT_PAYLOADS.iter().map(|(e, t)| (e.to_string(), t.to_string())).collect::<BTreeMap<_, _>>() })).unwrap()).unwrap();
 }
 
@@ -41,7 +47,10 @@ fn null_fields_are_present() {
             match v {
                 serde_json::Value::Object(m) => {
                     for (k, x) in m {
-                        assert!(!k.contains('_') || k.starts_with('$') || k.contains('.'), "{name}: clé non camelCase {path}.{k}");
+                        assert!(
+                            !k.contains('_') || k.starts_with('$') || k.contains('.'),
+                            "{name}: clé non camelCase {path}.{k}"
+                        );
                         walk(x, &format!("{path}.{k}"), name);
                     }
                 }
@@ -51,7 +60,11 @@ fn null_fields_are_present() {
         }
         walk(&v, "", name);
     }
-    let pdf = examples::examples().into_iter().find(|(n, _)| *n == "SyncInverseResult").unwrap().1;
+    let pdf = examples::examples()
+        .into_iter()
+        .find(|(n, _)| *n == "SyncInverseResult")
+        .unwrap()
+        .1;
     assert!(pdf.as_object().unwrap().contains_key("column"));
     assert!(pdf["file"].as_object().unwrap().contains_key("rel"));
 }
@@ -78,21 +91,43 @@ fn matches_frontend_lists_when_present() {
     let evs = repo().join("src/ipc/events.ts");
     if let Ok(src) = std::fs::read_to_string(&cmds) {
         let ts = ts_string_list(&src, "COMMAND_NAMES").expect("COMMAND_NAMES introuvable");
-        assert_eq!(ts, ipc::COMMANDS.iter().map(|s| s.to_string()).collect::<Vec<_>>(), "COMMAND_NAMES diffère de ipc::COMMANDS");
+        assert_eq!(
+            ts,
+            ipc::COMMANDS
+                .iter()
+                .map(|s| s.to_string())
+                .collect::<Vec<_>>(),
+            "COMMAND_NAMES diffère de ipc::COMMANDS"
+        );
     }
     if let Ok(src) = std::fs::read_to_string(&evs) {
         let ts = ts_string_list(&src, "EVENT_NAMES").expect("EVENT_NAMES introuvable");
-        assert_eq!(ts, ipc::events::ALL.iter().map(|s| s.to_string()).collect::<Vec<_>>(), "EVENT_NAMES diffère de events::ALL");
+        assert_eq!(
+            ts,
+            ipc::events::ALL
+                .iter()
+                .map(|s| s.to_string())
+                .collect::<Vec<_>>(),
+            "EVENT_NAMES diffère de events::ALL"
+        );
     }
 }
 
 #[test]
 fn settings_keys_match_types_ts() {
-    let Ok(src) = std::fs::read_to_string(repo().join("src/ipc/types.ts")) else { return };
+    let Ok(src) = std::fs::read_to_string(repo().join("src/ipc/types.ts")) else {
+        return;
+    };
     let start = src.find("export interface Settings {").unwrap();
     let end = start + src[start..].find("\n}").unwrap();
     let re = regex::Regex::new(r"'([a-zA-Z.]+)':").unwrap();
-    let ts: BTreeSet<String> = re.captures_iter(&src[start..end]).map(|c| c[1].to_string()).collect();
-    let rs: BTreeSet<String> = cartouche_lib::settings::schema::keys().iter().map(|k| k.name.to_string()).collect();
+    let ts: BTreeSet<String> = re
+        .captures_iter(&src[start..end])
+        .map(|c| c[1].to_string())
+        .collect();
+    let rs: BTreeSet<String> = cartouche_lib::settings::schema::keys()
+        .iter()
+        .map(|k| k.name.to_string())
+        .collect();
     assert_eq!(ts, rs);
 }

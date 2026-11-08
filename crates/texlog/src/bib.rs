@@ -158,6 +158,23 @@ pub fn parse_bibtex(text: &str) -> ParsedLog {
             i = j;
             continue;
         }
+        // "I found no \bibstyle command---while reading file main.aux"
+        if let Some(idx) = line.find("---while reading file ") {
+            let msg = line[..idx].trim().to_string();
+            let file = line[idx + "---while reading file ".len()..].trim();
+            let mut e = entry(
+                Severity::Error,
+                DiagnosticCode::BibError,
+                msg,
+                log_line,
+                line.to_string(),
+                EntrySource::Bibtex,
+            );
+            e.file = Some(normalize_log_path(file));
+            out.entries.push(e);
+            i += 1;
+            continue;
+        }
         if line.starts_with("Aborted at line") || line.starts_with("Sorry---you've exceeded") {
             out.entries.push(entry(
                 Severity::Error,

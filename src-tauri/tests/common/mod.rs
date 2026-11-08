@@ -13,7 +13,9 @@ use cartouche_lib::settings::AppDirs;
 use cartouche_lib::state::{Core, CoreOptions};
 
 pub fn fixture(name: &str) -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/projects").join(name)
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/projects")
+        .join(name)
 }
 
 pub fn copy_dir(src: &Path, dst: &Path) {
@@ -42,7 +44,14 @@ impl Env {
 }
 
 pub fn hardware() -> HardwareInfo {
-    HardwareInfo { ram_bytes: 16 << 30, cpu_logical: 8, gpus: vec![], on_battery: false, power_saver: false, recommended_preset: PerformancePreset::Portable }
+    HardwareInfo {
+        ram_bytes: 16 << 30,
+        cpu_logical: 8,
+        gpus: vec![],
+        on_battery: false,
+        power_saver: false,
+        recommended_preset: PerformancePreset::Portable,
+    }
 }
 
 /// Crée un `Core` avec une configuration isolée et copie la fixture `project`.
@@ -135,22 +144,45 @@ exec "{dir}/pdflatex" -output-directory="$out" "$root"
 "#,
         dir = dir.display()
     );
-    for (name, body) in [("pdflatex", pdflatex.as_str()), ("latexmk", latexmk.as_str())] {
+    for (name, body) in [
+        ("pdflatex", pdflatex.as_str()),
+        ("latexmk", latexmk.as_str()),
+    ] {
         let p = dir.join(name);
         std::fs::write(&p, body).unwrap();
         std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
     let mut tools = std::collections::BTreeMap::new();
-    tools.insert(TexTool::Pdflatex, dir.join("pdflatex").display().to_string());
+    tools.insert(
+        TexTool::Pdflatex,
+        dir.join("pdflatex").display().to_string(),
+    );
     tools.insert(TexTool::Latexmk, dir.join("latexmk").display().to_string());
-    TexDistribution { kind: TexDistributionKind::Texlive, year: Some(2026), version: Some("TeX Live 2026".into()), bin_dir: Some(dir.display().to_string()), tools, perl_usable: true, miktex_auto_install: None, tectonic_version: None }
+    TexDistribution {
+        kind: TexDistributionKind::Texlive,
+        year: Some(2026),
+        version: Some("TeX Live 2026".into()),
+        bin_dir: Some(dir.display().to_string()),
+        tools,
+        perl_usable: true,
+        miktex_auto_install: None,
+        tectonic_version: None,
+    }
 }
 
 /// Injecte une distribution dans le rapport d'environnement.
 pub fn set_tex(core: &Core, tex: TexDistribution) {
-    *core.env.write() = Some(EnvReport { items: vec![], tex, hardware: hardware(), detected_at_ms: now_ms() });
+    *core.env.write() = Some(EnvReport {
+        items: vec![],
+        tex,
+        hardware: hardware(),
+        detected_at_ms: now_ms(),
+    });
 }
 
 pub fn finished(rec: &RecordingSink) -> Vec<CompileResult> {
-    rec.of(cartouche_lib::ipc::events::COMPILE_FINISHED).into_iter().map(|v| serde_json::from_value(v).unwrap()).collect()
+    rec.of(cartouche_lib::ipc::events::COMPILE_FINISHED)
+        .into_iter()
+        .map(|v| serde_json::from_value(v).unwrap())
+        .collect()
 }

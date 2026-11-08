@@ -5,6 +5,9 @@ use std::collections::HashMap;
 
 use crate::model::*;
 
+/// Votes (tag, ligne) -> nombre de feuilles.
+type Votes = HashMap<(u32, u32), u32>;
+
 #[derive(Debug, Clone)]
 pub struct SynctexIndex {
     pub preamble: Preamble,
@@ -17,6 +20,10 @@ pub struct SynctexIndex {
     pub(crate) by_line: HashMap<(u32, u32), Vec<u32>>,
     /// tag -> lignes triées ayant au moins un nœud.
     pub(crate) lines_of_tag: HashMap<u32, Vec<u32>>,
+    /// (tag, ligne majoritaire des feuilles) -> boîtes horizontales. pdfTeX
+    /// étiquette la boîte d'une ligne de paragraphe avec la ligne qui a fermé
+    /// le paragraphe ; le contenu (glyphes, glue, kern) porte la vraie ligne.
+    pub(crate) by_hbox_line: HashMap<(u32, u32), Vec<u32>>,
 }
 
 impl SynctexIndex {
@@ -37,6 +44,48 @@ impl SynctexIndex {
                 by_line.entry((n.tag, n.line)).or_default().push(i as u32);
             }
         }
+        // Ligne majoritaire des feuilles directes de chaque boîte horizontale.
+        // Les feuilles qui portent la même ligne que la boîte (ligne de fermeture
+        // du paragraphe) ne votent que s'il n'y en a pas d'autres.
+        let mut votes: HashMap<u32, (Votes, Votes)> = HashMap::new();
+        for n in &nodes {
+            if n.line == 0 || n.kind.is_box() {
+                continue;
+            }
+            if let Some(p) = n.parent {
+                let pn = &nodes[p as usize];
+                if pn.kind == NodeKind::HBox {
+                    let e = votes.entry(p).or_default();
+                    *e.1.entry((n.tag, n.line)).or_default() += 1;
+                    if !(n.tag == pn.tag && n.line == pn.line) {
+                        *e.0.entry((n.tag, n.line)).or_default() += 1;
+                    }
+                }
+            }
+        }
+        let mut by_hbox_line: HashMap<(u32, u32), Vec<u32>> = HashMap::new();
+        for (hb, (others, all)) in votes {
+            // Ligne de paragraphe (boîte horizontale dans une boîte verticale) : la ligne
+            // de fermeture ne vote qu'en dernier recours. Boîtes imbriquées (maths) : vote complet.
+            let hn = &nodes[hb as usize];
+            let line_box = hn
+                .parent
+                .is_some_and(|g| nodes[g as usize].kind == NodeKind::VBox);
+            let v = if others.is_empty() || !line_box {
+                all
+            } else {
+                others
+            };
+            if let Some((key, _)) = v
+                .into_iter()
+                .max_by(|a, b| a.1.cmp(&b.1).then(b.0.1.cmp(&a.0.1)))
+            {
+                by_hbox_line.entry(key).or_default().push(hb);
+            }
+        }
+        for v in by_hbox_line.values_mut() {
+            v.sort_unstable();
+        }
         let mut lines_of_tag: HashMap<u32, Vec<u32>> = HashMap::new();
         for &(tag, line) in by_line.keys() {
             lines_of_tag.entry(tag).or_default().push(line);
@@ -52,6 +101,7 @@ impl SynctexIndex {
             by_page,
             by_line,
             lines_of_tag,
+            by_hbox_line,
         }
     }
 

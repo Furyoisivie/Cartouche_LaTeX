@@ -89,29 +89,62 @@ impl SynctexIndex {
         rects
     }
 
+    /// Boîtes horizontales dont le contenu appartient majoritairement à la ligne.
+    fn majority_rects(&self, tags: &[u32], line: u32) -> Vec<Rect> {
+        let mut ids: Vec<u32> = Vec::new();
+        for &t in tags {
+            if let Some(v) = self.by_hbox_line.get(&(t, line)) {
+                ids.extend_from_slice(v);
+            }
+        }
+        self.rects_for_nodes(&ids)
+    }
+
+    /// Lignes candidates : la ligne, puis les voisines (suivante d'abord :
+    /// une ligne vide ou un commentaire renvoie au texte qui suit).
+    fn neighbours(line: u32) -> impl Iterator<Item = u32> {
+        std::iter::once(line).chain(
+            (1..=NEAR_LINE_RADIUS)
+                .flat_map(move |d| [line.saturating_add(d), line.saturating_sub(d)])
+                .filter(|&c| c > 0),
+        )
+    }
+
     /// Requête avant pour `(tags du fichier, ligne)`.
+    ///
+    /// Comme le binaire `synctex` : lignes de texte dont la ligne source est
+    /// majoritaire ; une ligne sans sortie (ligne vide, commentaire) renvoie au
+    /// texte qui suit, puis à celui qui précède, dans un rayon de 5 lignes.
     pub fn forward_tags(&self, tags: &[u32], line: u32) -> ForwardResult {
-        let direct = self.line_nodes(tags, line);
-        let r = self.rects_for_nodes(&direct);
-        if !r.is_empty() {
+        // Boîte vide étiquetée exactement sur la ligne (image `\includegraphics`, règle).
+        let exact: Vec<u32> = self
+            .line_nodes(tags, line)
+            .into_iter()
+            .filter(|&i| self.nodes[i as usize].kind == NodeKind::VoidHBox)
+            .collect();
+        if self.majority_rects(tags, line).is_empty() && !exact.is_empty() {
             return ForwardResult {
-                rects: r,
+                rects: self.rects_for_nodes(&exact),
                 used_line: Some(line),
             };
         }
-        for d in 1..=NEAR_LINE_RADIUS {
-            for cand in [line.saturating_add(d), line.saturating_sub(d)] {
-                if cand == 0 || cand == line {
-                    continue;
-                }
-                let ids = self.line_nodes(tags, cand);
-                let r = self.rects_for_nodes(&ids);
-                if !r.is_empty() {
-                    return ForwardResult {
-                        rects: r,
-                        used_line: Some(cand),
-                    };
-                }
+        for cand in Self::neighbours(line) {
+            let r = self.majority_rects(tags, cand);
+            if !r.is_empty() {
+                return ForwardResult {
+                    rects: r,
+                    used_line: Some(cand),
+                };
+            }
+        }
+        // Boîtes étiquetées directement (boîtes vides, figures, sorties sans feuilles).
+        for cand in Self::neighbours(line) {
+            let r = self.rects_for_nodes(&self.line_nodes(tags, cand));
+            if !r.is_empty() {
+                return ForwardResult {
+                    rects: r,
+                    used_line: Some(cand),
+                };
             }
         }
         ForwardResult {

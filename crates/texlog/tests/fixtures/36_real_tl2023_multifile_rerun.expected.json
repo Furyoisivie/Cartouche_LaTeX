@@ -1,0 +1,10 @@
+{
+  "kind": "tex",
+  "maxPrintLine": 1000,
+  "entries": [
+    { "severity": "warning", "code": "undefinedCitation", "file": "chapitres/intro.tex", "line": 2, "messageContains": "knuth" },
+    { "severity": "warning", "code": "undefinedReference", "file": "chapitres/methode.tex", "line": 2, "messageContains": "chap:intro" },
+    { "severity": "warning", "code": "rerunNeeded", "file": "main.tex", "line": null }
+  ],
+  "rerunNeeded": true
+}

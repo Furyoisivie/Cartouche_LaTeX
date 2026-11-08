@@ -134,6 +134,7 @@ impl SpecProvider for Provider {
             bib_program: None,
             has_bibliography: false,
             bib_files: vec![],
+            include_dirs: vec![],
             copy_pdf_to_root_dir: true,
         })
     }

@@ -269,6 +269,98 @@ fn perf_200_pages() {
     samples.sort_by(f64::total_cmp);
     let median = samples[samples.len() / 2];
     eprintln!("chargement {load_ms:.1} ms, médiane {median:.4} ms");
-    assert!(load_ms < 150.0);
-    assert!(median < 2.0);
+    let k = if cfg!(debug_assertions) { 10.0 } else { 1.0 };
+    assert!(load_ms < 150.0 * k);
+    assert!(median < 2.0 * k);
+}
+
+/// Fixture réelle (pdfLaTeX TeX Live 2023, références produites par le binaire
+/// `synctex` via `scripts/gen-synctex-refs.py`) : critère SYN-04.
+/// Avant : même page et chaque rectangle de référence recouvert par un des
+/// nôtres à 2 pt près (le binaire renvoie une boîte par nœud, nous les fusionnons
+/// par ligne de base). Les rectangles de référence de hauteur nulle (boîtes
+/// d'en-tête et de pied de page renvoyées par le binaire aux sauts de page)
+/// ne sont pas exigés : ils ne peuvent pas servir de repère visuel.
+/// Inverse : même fichier, à 1 ligne près.
+#[test]
+fn real_pdflatex_matches_synctex_binary() {
+    let d = dir().join("real-pdflatex");
+    let q: Value =
+        serde_json::from_str(&fs::read_to_string(d.join("queries.json")).unwrap()).unwrap();
+    let idx = parse_bytes(
+        &fs::read(d.join("main.synctex.gz")).unwrap(),
+        &ReadOptions::default(),
+    )
+    .unwrap();
+    let input = idx
+        .inputs
+        .iter()
+        .find(|i| i.path.ends_with("/main.tex"))
+        .unwrap()
+        .path
+        .clone();
+    let mut ok = 0;
+    let mut total = 0;
+    let mut fails = Vec::new();
+    for f in q["forward"].as_array().unwrap() {
+        total += 1;
+        let line = f["line"].as_u64().unwrap() as u32;
+        let r = idx.forward(&input, line, false);
+        let covered = f["expectedRects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["height"].as_f64().unwrap() >= 0.5)
+            .all(|e| {
+                let (ex, ey, ew, eh) = (
+                    e["x"].as_f64().unwrap(),
+                    e["y"].as_f64().unwrap(),
+                    e["width"].as_f64().unwrap(),
+                    e["height"].as_f64().unwrap(),
+                );
+                r.rects.iter().any(|g| {
+                    g.page as u64 == e["page"].as_u64().unwrap()
+                        && g.x <= ex + 2.0
+                        && g.y <= ey + 2.0
+                        && g.x + g.width >= ex + ew - 2.0
+                        && g.y + g.height >= ey + eh - 2.0
+                })
+            });
+        let page_ok = r.rects.first().map(|x| x.page as u64) == f["expectedPage"].as_u64();
+        if covered && page_ok {
+            ok += 1;
+        } else if fails.len() < 40 {
+            fails.push(format!(
+                "avant l.{line} : {:?} attendu {}",
+                r.rects, f["expectedRects"]
+            ));
+        }
+    }
+    for i in q["inverse"].as_array().unwrap() {
+        total += 1;
+        let hit = idx.inverse(
+            i["page"].as_u64().unwrap() as u32,
+            i["x"].as_f64().unwrap(),
+            i["y"].as_f64().unwrap(),
+        );
+        let exp = i["expectedLine"].as_i64().unwrap();
+        match &hit {
+            Some(h) if h.path.ends_with("/main.tex") && (h.line as i64 - exp).abs() <= 1 => ok += 1,
+            _ => {
+                if fails.len() < 60 {
+                    fails.push(format!(
+                        "inverse p{} ({}, {}) -> {hit:?} attendu l.{exp}",
+                        i["page"], i["x"], i["y"]
+                    ));
+                }
+            }
+        }
+    }
+    let pct = 100.0 * ok as f64 / total as f64;
+    eprintln!("real-pdflatex : {ok}/{total} = {pct:.2} %");
+    assert!(
+        pct >= 95.0,
+        "concordance {pct:.2} % < 95 %\n{}",
+        fails.join("\n")
+    );
 }
