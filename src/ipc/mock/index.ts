@@ -189,7 +189,7 @@ export function createMockBackend(scn: Scenario = readScenario()): Backend {
   let currentBuild = lastSuccessPdf?.buildId ?? null;
   let previousBuild: string | null = null;
   let lastLog = demoLog;
-  let synctexMs: number[] = [];
+  const synctexMs: number[] = [];
 
   const knownLabels = () => {
     const s = new Set<string>();

@@ -6,19 +6,23 @@ import { registerCommands } from '../palette/commandRegistry';
 import { app, setApp } from '../state/app';
 import {
   closeTab, confirmCloseAll, editorsSnapshot, editors, openFile, reopenClosed, resetEditors, restoreEditors, saveActive,
-  saveAll, saveFile, activeRel, activeGroup, openSpecialTab, SETTINGS_TAB,
+  saveAll, saveFile, activeRel, activeGroup, openSpecialTab, SETTINGS_TAB, bufferText,
 } from '../state/editors';
 import { applyChanges, loadSnapshot } from '../state/files';
 import { notify } from '../state/notifications';
 import { isOpen, project, setOpening, setOutline, setProjectInfo, setRecent, rootRel } from '../state/project';
 import { layoutSnapshot, restoreLayout } from '../state/layout';
 import { hydrateCompile, resetCompile, setRecipes } from '../state/compile';
-import { setPdf } from '../state/pdf';
+import { pdf, setPdf } from '../state/pdf';
+import { term } from '../state/terminal';
 import { S } from '../state/settings';
 import { mark } from '../util/perf';
 import { debounce } from '../util/debounce';
 import { ask, promptDialog } from '../components/Dialog';
 import { isMock } from '../ipc/transport';
+import { requestQuit } from './lifecycle';
+import { restoreTerminals } from './terminal';
+import { compile } from './compile';
 
 async function dialogOpen(opts: { directory: boolean; filters?: { name: string; extensions: string[] }[] }): Promise<string | null> {
   if (isMock()) {
@@ -68,11 +72,9 @@ export async function openProject(path: string, opts: { askIfOpen?: boolean } = 
     if (existing) setPdf('doc', existing);
     if ((ws as any)?.pdf) setPdf({ zoom: (ws as any).pdf.zoom ?? 1, fit: (ws as any).pdf.fit ?? 'textWidth', page: (ws as any).pdf.page ?? 1 });
     if ((ws as any)?.terminal?.profiles?.length) {
-      const { restoreTerminals } = await import('./terminal');
       restoreTerminals((ws as any).terminal.profiles);
     }
     if (S('compile.compileOnOpen') && (!existing || existing.stale)) {
-      const { compile } = await import('./compile');
       void compile('build', 'open');
     }
     void ipc.projectRecentList().then(setRecent).catch(() => undefined);
@@ -143,7 +145,6 @@ export async function saveAs(): Promise<void> {
     notify('warning', "Le fichier doit rester dans le dossier du projet : l'ouverture en lecture seule hors projet n'est pas prise en charge.");
     return;
   }
-  const { bufferText } = await import('../state/editors');
   const text = bufferText(rel) ?? '';
   try {
     await ipc.fsWriteFile({ rel: target, text, encoding: editors.meta[rel].encoding, eol: editors.meta[rel].eol, expectedHash: null, force: false, create: true });
@@ -155,8 +156,6 @@ export async function saveAs(): Promise<void> {
 
 // ---- Espace de travail (workspace.json, debounce 1 s)
 export function workspaceBlob() {
-  const { pdf } = pdfRef;
-  const { term } = termRef;
   return {
     version: 1,
     layout: layoutSnapshot(),
@@ -165,10 +164,6 @@ export function workspaceBlob() {
     terminal: { profiles: term.tabs.map((t) => ({ profileId: t.session.profileId, args: t.argsOverride })) },
   };
 }
-import { pdf } from '../state/pdf';
-import { term } from '../state/terminal';
-const pdfRef = { pdf };
-const termRef = { term };
 const saveWorkspace = debounce(() => {
   if (!isOpen()) return;
   ipc.workspaceSet(workspaceBlob()).catch(() => undefined);
@@ -190,7 +185,6 @@ export async function handleDrop(paths: string[]): Promise<void> {
 }
 
 export async function quit(): Promise<void> {
-  const { requestQuit } = await import('./lifecycle');
   await requestQuit();
 }
 

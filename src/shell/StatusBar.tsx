@@ -20,6 +20,7 @@ import { fmtBytes, fmtDuration, plural, basename } from '../util/text';
 import * as ipc from '../ipc/commands';
 import type { TextEncoding } from '../ipc/types';
 import { reduceMotion } from '../commands/view';
+import { openLink } from '../util/links';
 
 function CompileCell() {
   return (
@@ -77,7 +78,7 @@ function OllamaCell() {
           items.push({ separator: true }, { header: true, label: 'Modèle de chat' });
           for (const m of chatModels()) items.push({ label: m.name, checked: m.name === currentModel(), run: () => selectModel(m.name) });
         } else if (s?.state === 'offline') items.push({ label: 'Démarrer ollama serve', run: () => void startServer() });
-        else if (s?.state === 'notInstalled') items.push({ label: 'Installer Ollama', run: () => import('../util/links').then((m) => m.openLink('https://ollama.com/download')) });
+        else if (s?.state === 'notInstalled') items.push({ label: 'Installer Ollama', run: () => openLink('https://ollama.com/download') });
         items.push({ separator: true }, { label: 'Vérifier maintenant', run: () => void refreshStatus(true) }, { label: 'Réglages de l\'IA locale', run: () => runCommand('app.settings') });
         if (pull()) items.push({ separator: true }, { label: `Annuler le téléchargement de ${pull()!.model}`, run: () => cancelPull(pull()!.pullId) });
         openMenu(items as any, e.currentTarget, { minWidth: 260 });

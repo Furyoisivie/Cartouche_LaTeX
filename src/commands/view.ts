@@ -86,7 +86,10 @@ function zoom(dir: 1 | -1 | 0): void {
   const a = document.activeElement;
   if (zoneEl('pdf')?.contains(a)) {
     const c = pdfController();
-    if (c) dir === 0 ? c.setFit('textWidth') : c.setZoom(nextZoomOf(dir));
+    if (c) {
+      if (dir === 0) c.setFit('textWidth');
+      else c.setZoom(nextZoomOf(dir));
+    }
     return;
   }
   if (zoneEl('bottom')?.contains(a) && a?.closest('.xterm')) {

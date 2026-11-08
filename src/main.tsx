@@ -38,7 +38,7 @@ import { setOutline, setProjectInfo, setRoot, project } from './state/project';
 import { applyChanges } from './state/files';
 import {
   activeRel, bufferText, editors, handleFsChanges, onFocusChangeAutoSave, reconfigureAll, setAllDiagnostics, setEditorHooks,
-  openFile, viewFor, activeView,
+  viewFor, activeView,
 } from './state/editors';
 import { dispatchCompile } from './state/compile';
 import { byFile } from './state/diagnostics';
@@ -65,7 +65,7 @@ import { fileList } from './state/files';
 import { outlineLabels } from './state/project';
 import { ignoreDiagnostic } from './state/editors';
 import { showBottom } from './state/layout';
-import { problems, setProblems } from './state/diagnostics';
+import { setProblems } from './state/diagnostics';
 import { syncForward } from './commands/compile';
 import { mark, observeLongTasks, setMetricsSender } from './util/perf';
 import { reattachSessions } from './commands/terminal';
@@ -277,8 +277,6 @@ function editorInteractive() {
 }
 
 void editors;
-void openFile;
-void problems;
 start().catch((e) => {
   console.error(e);
   document.getElementById('root')!.innerHTML = `<div class="fatal"><p>Démarrage impossible : ${String(e?.message ?? e)}</p></div>`;

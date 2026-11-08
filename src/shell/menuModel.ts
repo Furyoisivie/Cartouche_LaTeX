@@ -8,6 +8,8 @@ import { project } from '../state/project';
 import { S } from '../state/settings';
 import { layout, PRESET_LABELS, type Preset } from '../state/layout';
 import { term } from '../state/terminal';
+import { openProject } from '../commands/file';
+import { newTerminal } from '../commands/terminal';
 
 const c = (id: string, label?: string, access?: string): MenuItem => {
   const cmd = getCommand(id);
@@ -26,7 +28,7 @@ export const MENUS: TopMenu[] = [
       {
         label: 'Projets récents', access: 'R',
         submenu: project.recent.length
-          ? project.recent.map((r) => ({ label: r.name, detail: r.path, disabled: r.exists ? false : 'Dossier introuvable', run: () => import('../commands/file').then((m) => m.openProject(r.path, { askIfOpen: true })) }))
+          ? project.recent.map((r) => ({ label: r.name, detail: r.path, disabled: r.exists ? false : 'Dossier introuvable', run: () => openProject(r.path, { askIfOpen: true }) }))
           : [{ label: 'Aucun projet récent', disabled: true }],
       },
       sep, c('file.save', 'Enregistrer', 'E'), c('file.saveAs', 'Enregistrer sous...'), c('file.saveAll', 'Tout enregistrer', 'T'),
@@ -98,10 +100,10 @@ export const MENUS: TopMenu[] = [
       c('terminal.toggle', 'Basculer le terminal'), c('terminal.new', 'Nouveau terminal'), sep,
       ...term.profiles.map((p) => ({
         label: p.label, disabled: p.available ? false : (p.unavailableReason ?? 'Introuvable'),
-        run: () => import('../commands/terminal').then((m) => m.newTerminal(p.id)),
+        run: () => newTerminal(p.id),
         submenu: p.submenu.length ? [
-          { label: p.label, run: () => import('../commands/terminal').then((m) => m.newTerminal(p.id)) },
-          ...p.submenu.map((s) => ({ label: s.label, run: () => import('../commands/terminal').then((m) => m.newTerminal(p.id, s.args)) })),
+          { label: p.label, run: () => newTerminal(p.id) },
+          ...p.submenu.map((s) => ({ label: s.label, run: () => newTerminal(p.id, s.args) })),
         ] : undefined,
       })),
       sep, c('terminal.close'), c('terminal.toRight', layout.terminalInDock ? 'Terminal dans le panneau bas' : 'Terminal à droite'),

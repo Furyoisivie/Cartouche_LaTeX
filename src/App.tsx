@@ -22,10 +22,10 @@ import { pdf } from './state/pdf';
 import { isCompiling } from './state/compile';
 import { scheduleWorkspaceSave } from './commands/file';
 import { titleWithKey } from './keyboard/dispatcher';
+import { TerminalPanel } from './terminal/TerminalPanel';
 
 const PdfPane = lazy(() => import('./pdf/PdfPane').then((m) => ({ default: m.PdfPane })));
 const AssistantPanel = lazy(() => import('./assistant/AssistantPanel').then((m) => ({ default: m.AssistantPanel })));
-const TerminalPanel = lazy(() => import('./terminal/TerminalPanel').then((m) => ({ default: m.TerminalPanel })));
 const Onboarding = lazy(() => import('./onboarding/Onboarding'));
 const Palette = lazy(() => import('./palette/Palette').then((m) => ({ default: m.Palette })));
 const Metrics = lazy(() => import('./shell/Metrics'));
@@ -67,7 +67,7 @@ function Dock() {
         </Show>
         <Show when={layout.terminalInDock && wantTerm()}>
           <div class="dock-view" data-zone="bottom" style={{ display: layout.dockTab === 'terminal' ? undefined : 'none' }}>
-            <Suspense><TerminalPanel compact /></Suspense>
+            <TerminalPanel compact />
           </div>
         </Show>
       </div>

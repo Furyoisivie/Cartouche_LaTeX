@@ -17,6 +17,7 @@ import { buildContext, type ChipToggles, type ContextInput } from '../assistant/
 import { FIX_SCHEMA, explainPrompt, fixPrompt } from '../assistant/prompts';
 import { lineEdits, propose, type DiffDecision } from '../editor/diff/DiffController';
 import { basename } from '../util/text';
+import { compile } from './compile';
 
 /** Dernier éditeur actif (cible d'Insérer quand le focus est dans l'assistant). */
 let lastEditor: { rel: string } | null = null;
@@ -152,7 +153,6 @@ export async function fixWithAi(d: Diagnostic): Promise<void> {
   }
   if (compileAfter && acceptAndRecompile) {
     acceptAndRecompile = false;
-    const { compile } = await import('./compile');
     void compile('build', 'manual');
   }
 }

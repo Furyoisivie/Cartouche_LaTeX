@@ -94,8 +94,10 @@ export const cartoucheTheme = EditorView.theme({
   '.cm-changedLine': { backgroundColor: 'var(--diff-add) !important' },
   '.cm-insertedLine': { backgroundColor: 'var(--diff-add) !important' },
   '.cm-deletedChunk': { backgroundColor: 'transparent', paddingLeft: '4px' },
-  '.cm-deletedChunk .cm-deletedLine': { backgroundColor: 'var(--diff-del)' },
-  '.cm-deletedChunk .cm-deletedLine': { textDecoration: 'line-through', textDecorationColor: 'color-mix(in srgb, var(--err) 60%, transparent)' },
+  '.cm-deletedChunk .cm-deletedLine': {
+    backgroundColor: 'var(--diff-del)', paddingLeft: '4px',
+    textDecoration: 'line-through', textDecorationColor: 'color-mix(in srgb, var(--err) 60%, transparent)',
+  },
   '.cm-changedText': { background: 'color-mix(in srgb, var(--ok) 22%, transparent) !important' },
   '.cm-deletedText': { background: 'color-mix(in srgb, var(--err) 22%, transparent) !important' },
   '.cm-changeGutter': { width: '12px' },
@@ -114,7 +116,6 @@ export const cartoucheTheme = EditorView.theme({
   },
   '.cm-deletedChunk .cm-chunkButtons button.primary': { background: 'var(--accent)', borderColor: 'var(--accent)', color: 'var(--accent-ink)' },
   '.cm-deletedChunk .cm-chunkButtons button kbd': { color: 'inherit', borderColor: 'currentColor', opacity: '.85' },
-  '.cm-deletedChunk .cm-deletedLine': { paddingLeft: '4px' },
   // Repère SyncTeX inverse (SYN-09)
   '.cm-syncFlash': { backgroundColor: 'var(--accent-wash)', boxShadow: 'inset 2px 0 0 var(--accent)' },
   '.cm-syncFlash.cm-fade': { transition: 'background-color 400ms linear, box-shadow 400ms linear', backgroundColor: 'transparent', boxShadow: 'none' },
