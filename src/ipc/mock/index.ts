@@ -466,8 +466,10 @@ export function createMockBackend(scn: Scenario = readScenario()): Backend {
     app_notify_action: () => undefined,
     sys_keyboard_layout: (): T.KeyboardLayoutInfo => ({ klid: '0000040C', family: 'azertyFr' }),
     sys_hardware: (): T.HardwareInfo => hardware,
-    async env_detect() {
+    async env_detect({ req }: { req: { force: boolean } }) {
       const items = envItems();
+      // Comme le cœur (env-cache.json), un appel non forcé hors premier lancement répond depuis le cache.
+      if (!req.force && !firstRun) return { items, tex: texDist(), hardware, detectedAtMs: Date.now() } satisfies T.EnvReport;
       for (const it of items) emit('env://item', { ...it, state: 'checking', version: null, detail: null, actions: [] });
       for (const it of items) { await delay(180 + Math.random() * 260); emit('env://item', it); }
       return { items, tex: texDist(), hardware, detectedAtMs: Date.now() } satisfies T.EnvReport;
@@ -682,7 +684,7 @@ export function createMockBackend(scn: Scenario = readScenario()): Backend {
       for (const [rel, table] of Object.entries(SYNCTEX)) {
         for (const [ln, rects] of Object.entries(table)) {
           for (const r of rects) {
-            if (r.page !== req.page) continue;
+            if (r.page !== req.page || r.height > 120) continue;
             const inside = req.x >= r.x && req.x <= r.x + r.width && req.y >= r.y && req.y <= r.y + r.height;
             const area = r.width * r.height;
             if (inside && (!best || area < best.area)) best = { rel, line: Number(ln), area };

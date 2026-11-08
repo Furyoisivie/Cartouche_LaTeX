@@ -55,3 +55,7 @@ canvas.ruler.v { border-right: 1px solid var(--line-strong); box-sizing: border-
 .nopdf-page { width: min(78%, 420px); aspect-ratio: 210 / 297; border: 1px dashed var(--line-strong); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--fg-2); font-size: 12.5px; text-align: center; padding: 16px; }
 .nopdf-page p { margin: 0; }
 .pages .notex { position: absolute; left: 0; right: 0; top: 0; }
+
+.stale-banner { display: flex; gap: 8px; align-items: center; padding: 4px 10px 4px 12px; background: var(--bg-panel); border-bottom: 1px solid var(--line); color: var(--fg-2); font-size: 12px; position: relative; }
+.stale-banner .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; margin: 0; background: var(--err); }
+.stale-banner .g { flex: none; width: 7px; height: 7px; }

@@ -93,15 +93,28 @@ export const cartoucheTheme = EditorView.theme({
   // Diff en ligne (ED-14)
   '.cm-changedLine': { backgroundColor: 'var(--diff-add) !important' },
   '.cm-insertedLine': { backgroundColor: 'var(--diff-add) !important' },
-  '.cm-deletedChunk': { backgroundColor: 'var(--diff-del) !important', paddingLeft: '4px' },
+  '.cm-deletedChunk': { backgroundColor: 'transparent', paddingLeft: '4px' },
+  '.cm-deletedChunk .cm-deletedLine': { backgroundColor: 'var(--diff-del)' },
   '.cm-deletedChunk .cm-deletedLine': { textDecoration: 'line-through', textDecorationColor: 'color-mix(in srgb, var(--err) 60%, transparent)' },
   '.cm-changedText': { background: 'color-mix(in srgb, var(--ok) 22%, transparent) !important' },
   '.cm-deletedText': { background: 'color-mix(in srgb, var(--err) 22%, transparent) !important' },
   '.cm-changeGutter': { width: '12px' },
-  '.cm-changedLineGutter': { background: 'none !important' },
+  '.cm-changedLineGutter, .cm-deletedLineGutter': { background: 'none !important' },
   '.cm-changedLineGutter::before': { content: '"+"', color: 'var(--ok)', paddingLeft: '2px' },
   '.cm-deletedLineGutter::before': { content: '"-"', color: 'var(--err)', paddingLeft: '2px' },
-  '.cm-chunkButtons': { display: 'none' },
+  // Barre de bloc conforme à la planche 1 : rangée statique au-dessus des lignes supprimées.
+  '.cm-deletedChunk .cm-chunkButtons': {
+    position: 'static', display: 'flex', alignItems: 'center', gap: '6px', height: '26px',
+    margin: '0 0 0 -4px', padding: '0 8px', background: 'var(--bg-panel)', borderTop: '1px solid var(--line)',
+    borderBottom: '1px solid var(--line)', font: '500 11.5px/1 var(--f-cond)', color: 'var(--fg-2)',
+  },
+  '.cm-deletedChunk .cm-chunkButtons button': {
+    margin: '0', borderRadius: '2px', cursor: 'default', height: '20px', padding: '0 7px', fontSize: '11.5px',
+    border: '1px solid var(--line-input)', background: 'transparent', color: 'var(--fg)', display: 'inline-flex', alignItems: 'center', gap: '6px',
+  },
+  '.cm-deletedChunk .cm-chunkButtons button.primary': { background: 'var(--accent)', borderColor: 'var(--accent)', color: 'var(--accent-ink)' },
+  '.cm-deletedChunk .cm-chunkButtons button kbd': { color: 'inherit', borderColor: 'currentColor', opacity: '.85' },
+  '.cm-deletedChunk .cm-deletedLine': { paddingLeft: '4px' },
   // Repère SyncTeX inverse (SYN-09)
   '.cm-syncFlash': { backgroundColor: 'var(--accent-wash)', boxShadow: 'inset 2px 0 0 var(--accent)' },
   '.cm-syncFlash.cm-fade': { transition: 'background-color 400ms linear, box-shadow 400ms linear', backgroundColor: 'transparent', boxShadow: 'none' },

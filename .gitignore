@@ -6,3 +6,4 @@ coverage/
 *.log
 # Track A (Rust)
 target/
+scripts/.dbg/

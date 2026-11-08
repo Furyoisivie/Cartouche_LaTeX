@@ -244,6 +244,8 @@ async function start() {
   }
 
   if (S('ai.enabled')) void refreshStatus(true);
+  // Rapport d'environnement (en cache côté cœur) : état "Aucune distribution TeX" du volet PDF (TEX-08)
+  void ipc.envDetect({ force: false }).then((r) => setApp({ env: r, hardware: r.hardware })).catch(() => undefined);
   if (boot.firstRun || !S('onboarding.completed')) {
     setApp('screen', 'onboarding');
     return;

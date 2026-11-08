@@ -290,7 +290,20 @@ kbd { white-space: nowrap; }
 .ob .srow { grid-template-columns: minmax(0, 1fr) 240px; max-width: 760px; }
 
 /* ---------------------------------------------------------------- réglages */
-.set { flex: 1; min-height: 0; }
+.set { flex: 1; min-height: 0; overflow: hidden; }
+.editor { container-type: inline-size; container-name: editor; }
+.editor > .set { display: grid; }
+/* Sous 900 px de large (UX 11.6) : contrôle sous le libellé, navigation plus étroite */
+@container editor (max-width: 900px) {
+  .set .srow { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .set .srow .ctl { justify-content: flex-start; }
+  .set .set-list { padding: 6px 14px 32px; }
+}
+@container editor (max-width: 640px) {
+  .set { grid-template-columns: 150px minmax(0, 1fr) !important; }
+  .set .set-top { flex-wrap: wrap; padding: 8px 14px; }
+  .set .set-top .filter { max-width: none; }
+}
 .set-nav { overflow: auto; }
 .set-nav .row { width: 100%; border: 0; background: none; text-align: left; cursor: default; font: inherit; color: var(--fg); }
 .set-nav .row .t.v1 { color: var(--fg-3); }
@@ -327,12 +340,9 @@ kbd { white-space: nowrap; }
 .metrics-marks div { display: flex; justify-content: space-between; }
 
 /* ---------------------------------------------------------------- diff (barre de bloc) */
-.hunkbar.top { padding-left: 12px; flex: none; }
-.hunk-accept { display: inline-flex; align-items: center; gap: 8px; }
+.hunkbar.top { padding-left: 12px; flex: none; display: flex; }
+.hunk-accept { display: flex; align-items: center; gap: 6px; flex: 1; }
 .hunk-who { color: var(--fg-2); font: 500 11.5px/1 var(--f-cond); margin-right: 8px; }
-.cm-merge-controls, .cm-chunkButtons { display: flex !important; gap: 4px; padding: 3px 8px 3px 52px; background: var(--bg-panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font: 500 11.5px/1 var(--f-cond); }
-.cm-chunkButtons .btn { height: 20px; font-size: 11.5px; padding: 0 7px; }
-.cm-chunkButtons .hunk-accept { margin-right: auto; flex: 1; }
 
 /* fusion */
 .merge-surface { flex: 1; display: flex; flex-direction: column; min-height: 0; border-top: 1px solid var(--line-strong); max-height: 60%; }

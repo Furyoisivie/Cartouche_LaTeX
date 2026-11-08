@@ -121,7 +121,6 @@ export function toCmDiagnostics(doc: Text, list: Diagnostic[]): CmDiagnostic[] {
       to: r.to,
       severity: severityOf(d.severity),
       message: d.message,
-      source: d.id,
       markClass: d.severity === 'badbox' ? 'cm-badbox' : undefined,
       renderMessage: () => renderDiagnostic(d),
     });

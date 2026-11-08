@@ -138,19 +138,25 @@ export class Viewer {
       inner.remove();
       return r.destroy();
     }
-    // Échange en une trame
+    // Échange en une trame. La position est relue au moment de l'échange : l'utilisateur (ou un repère
+    // SyncTeX) a pu faire défiler l'ancien document pendant le chargement.
     requestAnimationFrame(() => {
       const old = this.doc;
+      const now = old ? this.positionAnchor() : keep;
+      const np = Math.min(now.page, sizes.length);
+      const swapTop = next.slots[np - 1].top + now.frac * next.slots[np - 1].height - this.anchorOffset();
       inner.style.position = '';
       inner.style.visibility = '';
       this.doc = next;
-      this.scroller.scrollTop = Math.max(0, targetTop);
-      this.scroller.scrollLeft = keep.xFrac * Math.max(0, inner.scrollWidth - this.scroller.clientWidth);
+      this.scroller.scrollTop = Math.max(0, swapTop);
+      this.scroller.scrollLeft = now.xFrac * Math.max(0, inner.scrollWidth - this.scroller.clientWidth);
       if (old) {
         old.inner.remove();
         old.renderer.destroy();
       }
       this.lru = visible.slice();
+      // Le repère SyncTeX éventuellement affiché sur l'ancien document est redessiné sur le nouveau.
+      this.redrawMarker();
       this.clearFind();
       this.o.onLoaded(sizes.length, buildId);
       this.o.onZoom(this.zoom, this.fit);

@@ -23,12 +23,15 @@ export function diffExtension(original: string, label: string): Extension {
         action(e);
       });
       if (type === 'accept') {
-        const wrap = document.createElement('span');
-        wrap.className = 'hunk-who';
-        wrap.textContent = label;
+        // Libellé "Proposé par ..." à gauche, puis Accepter et Rejeter à droite (planche 1)
         const frag = document.createElement('span');
         frag.className = 'hunk-accept';
-        frag.append(wrap, b);
+        const who = document.createElement('span');
+        who.className = 'hunk-who';
+        who.textContent = label;
+        const grow = document.createElement('span');
+        grow.style.flex = '1';
+        frag.append(who, grow, b);
         return frag;
       }
       return b;

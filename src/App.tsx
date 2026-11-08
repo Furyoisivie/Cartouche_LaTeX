@@ -56,7 +56,7 @@ function Dock() {
       </div>
       <div class="dock-body">
         <div class="dock-view" data-zone="pdf" style={{ display: layout.dockTab === 'pdf' ? undefined : 'none' }}>
-          <Show when={wantPdf()} fallback={<div class="nopdf"><div class="nopdf-page"><p>Pas encore de PDF. Compilez avec F5.</p></div></div>}>
+          <Show when={wantPdf() || app.env?.tex.kind === 'none'} fallback={<div class="nopdf"><div class="nopdf-page"><p>Pas encore de PDF. Compilez avec F5.</p></div></div>}>
             <Suspense><PdfPane /></Suspense>
           </Show>
         </div>

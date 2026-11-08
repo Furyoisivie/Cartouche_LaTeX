@@ -316,3 +316,80 @@ kbd{
 .status .r .cell{border-right:0;border-left:1px solid var(--line)}
 .status .r{display:flex}
 .cell .fim{color:var(--fg-3)}
+
+/* ---- Planches 1 à 3 de design/mockup_states.html : diff, infobulle, onboarding, réglages ---- */
+/* Planche 1 : erreur + diff */
+.del-l{background:color-mix(in srgb,var(--err) 12%,transparent)}
+.del-l .tx{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--err) 60%,transparent)}
+.add-l{background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.del-l .no::before{content:"-";position:absolute;left:8px;color:var(--err)}
+.add-l .no::before{content:"+";position:absolute;left:8px;color:var(--ok)}
+.sq-err{text-decoration:underline wavy var(--err);text-decoration-skip-ink:none;text-underline-offset:4px;text-decoration-thickness:1px}
+.hunkbar{
+  display:flex;align-items:center;gap:6px;height:26px;padding:0 8px 0 52px;background:var(--bg-panel);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:500 11.5px/1 var(--f-cond);color:var(--fg-2);
+}
+.hunkbar .btn{height:20px;font-size:11.5px;padding:0 7px}
+.hunkbar .grow{flex:1}
+.hover-card .hc-h{display:flex;align-items:flex-start;gap:8px;padding:8px 10px 4px}
+.hover-card .hc-h .g{margin-top:5px}
+.hover-card .hc-h b{font-weight:600;color:var(--fg)}
+.hover-card pre{margin:0 10px 8px;padding:4px 8px;background:var(--bg-editor);border-left:2px solid var(--err);font:400 11.5px/17px var(--f-mono);color:var(--fg-2);white-space:pre-wrap}
+.hover-card .hc-a{display:flex;gap:4px;padding:6px 10px;border-top:1px solid var(--line)}
+.hover-card .hc-a .grow{flex:1}
+.hover-card .hc-a .src{color:var(--fg-3);font-size:11px;align-self:center;white-space:nowrap}
+
+/* Planche 2 : onboarding */
+.ob{flex:1;display:grid;grid-template-columns:220px minmax(0,1fr);min-width:0;background:var(--bg-editor)}
+.ob-steps{border-right:1px solid var(--line-strong);background:var(--bg-panel);padding:20px 0}
+.ob-steps h3{font:600 20px/28px var(--f-cond);margin:0 16px 16px}
+.ob-step{display:flex;gap:10px;align-items:center;height:30px;padding:0 16px;color:var(--fg-2);position:relative}
+.ob-step .sn{font:500 12px/1 var(--f-mono);color:var(--fg-3);width:16px}
+.ob-step.on{color:var(--fg);font-weight:600;background:var(--accent-wash)}
+.ob-step.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+.ob-step.on .sn{color:var(--accent)}
+.ob-step.done .sn{color:var(--ok)}
+.ob-main{display:flex;flex-direction:column;min-width:0;padding:20px 24px 0}
+.ob-main h4{font:600 15px/22px var(--f-cond);margin:0 0 2px}
+.ob-main > p{margin:0 0 14px;color:var(--fg-2);font-size:13px;max-width:70ch}
+.det{width:100%;border-collapse:collapse;font-size:12px}
+.det th{font:500 11px/1 var(--f-cond);color:var(--fg-3);text-align:left;padding:0 10px 6px 0;border-bottom:1px solid var(--line-strong)}
+.det td{padding:0 10px 0 0;height:30px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.det td.p{font-family:var(--f-mono);font-size:11.5px;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
+.det td .st{display:inline-flex;align-items:center;gap:6px}
+.det td.a{text-align:right}
+.det td .btn{height:20px;font-size:11.5px}
+.det tr.sub td:first-child{padding-left:16px;color:var(--fg-2)}
+.spin{width:10px;height:10px;border:1.5px solid var(--line-strong);border-top-color:var(--accent);border-radius:50%;display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation:none;border-color:var(--accent)}}
+.ob-note{margin-top:14px;display:flex;gap:10px;padding:8px 12px;border-left:2px solid var(--warn);background:var(--bg-panel);font-size:12px;color:var(--fg-2);max-width:80ch}
+.ob-foot{margin-top:auto;display:flex;justify-content:flex-end;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.ob-foot .grow{flex:1}
+
+/* Planche 3 : réglages */
+.set{flex:1;display:grid;grid-template-columns:200px minmax(0,1fr);min-width:0;background:var(--bg-editor)}
+.set-nav{background:var(--bg-panel);border-right:1px solid var(--line-strong);padding:8px 0}
+.set-nav .row{padding-left:14px}
+.set-main{display:flex;flex-direction:column;min-width:0}
+.set-top{display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--line)}
+.set-top .filter{margin:0;flex:1;max-width:460px;height:26px}
+.scope{display:flex;border:1px solid var(--line-input);border-radius:2px}
+.scope button{height:22px;padding:0 10px;font:500 11.5px/1 var(--f-cond);color:var(--fg-2)}
+.scope button.on{background:var(--accent);color:var(--accent-ink)}
+.set-list{padding:6px 20px 0;overflow:hidden}
+.set-list h4{font:600 15px/22px var(--f-cond);margin:10px 0 4px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:center;padding:8px 0 8px 12px;border-bottom:1px solid var(--line);position:relative}
+.srow.mod::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;background:var(--accent)}
+.srow .lab{font:500 13px/18px var(--f-ui);color:var(--fg)}
+.srow .desc{font-size:12px;color:var(--fg-2);margin-top:1px}
+.srow .key{font:400 11px/16px var(--f-mono);color:var(--fg-3)}
+.srow .ctl{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.dd{height:24px;min-width:200px;display:inline-flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px;border:1px solid var(--line-input);border-radius:2px;background:var(--bg-raised);font-size:12px}
+.dd svg.i{width:12px;height:12px;color:var(--fg-3)}
+.num-in{height:24px;width:80px;display:inline-flex;align-items:center;padding:0 8px;border:1px solid var(--line-input);border-radius:2px;background:var(--bg-raised);font-variant-numeric:tabular-nums}
+.unit{color:var(--fg-3);font-size:12px}
+.chk{width:14px;height:14px;border:1px solid var(--line-input);border-radius:2px;display:inline-grid;place-items:center;background:var(--bg-raised)}
+.chk.on{background:var(--accent);border-color:var(--accent)}
+.chk.on::after{content:"";width:7px;height:4px;border-left:1.5px solid var(--accent-ink);border-bottom:1.5px solid var(--accent-ink);transform:rotate(-45deg) translate(1px,-1px)}
+.reset{font-size:11.5px;color:var(--accent)}

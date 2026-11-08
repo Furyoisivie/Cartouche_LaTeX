@@ -312,3 +312,17 @@ export function zoom(dir: 1 | -1 | 0): void {
   fontDelta = dir === 0 ? 0 : Math.max(-5, Math.min(19, fontDelta + dir));
   refreshAll();
 }
+
+/** Accès de test (mode simulé uniquement) : texte visible du tampon d'une session. */
+if (isMock() && typeof window !== 'undefined') {
+  (window as any).__cartoucheTerm = {
+    text(id?: string): string {
+      const e = id ? entries.get(id) : [...entries.values()].pop();
+      if (!e) return '';
+      const b = e.term.buffer.active;
+      const out: string[] = [];
+      for (let i = 0; i < b.length; i++) out.push(b.getLine(i)?.translateToString(true) ?? '');
+      return out.join('\n');
+    },
+  };
+}
