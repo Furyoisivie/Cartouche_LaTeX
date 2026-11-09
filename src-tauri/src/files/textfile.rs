@@ -181,6 +181,59 @@ pub fn decode(bytes: &[u8], forced: Option<TextEncoding>) -> Result<Decoded, Dec
     })
 }
 
+/// Ligne UTF-8 coupée au milieu d'un caractère par le repli des lignes du
+/// journal (`max_print_line`) : octets de continuation en tête et/ou séquence
+/// incomplète en fin, le reste étant de l'UTF-8 valide.
+fn utf8_cut_by_wrap(body: &[u8]) -> bool {
+    let lead = body
+        .iter()
+        .take(3)
+        .take_while(|b| (0x80..=0xBF).contains(*b))
+        .count();
+    match std::str::from_utf8(&body[lead..]) {
+        Ok(_) => lead > 0,
+        Err(e) => e.error_len().is_none(),
+    }
+}
+
+/// Décode une ligne produite par un outil TeX (sortie console, `.log`, `.blg`,
+/// `.ilg`) (M-4) : UTF-8 strict, sinon Windows-1252 (anciens MiKTeX, noms de
+/// fichiers accentués écrits dans la page de code ANSI). Une ligne UTF-8 dont
+/// un caractère a été coupé par le repli à 79 octets reste décodée en UTF-8
+/// (caractère de remplacement aux bords seulement). La fin de ligne (`\n`,
+/// `\r\n`) est ignorée pour la décision et conservée dans le résultat.
+pub fn decode_tool_line(bytes: &[u8]) -> std::borrow::Cow<'_, str> {
+    if let Ok(s) = std::str::from_utf8(bytes) {
+        return std::borrow::Cow::Borrowed(s);
+    }
+    let mut body = bytes.strip_suffix(b"\n").unwrap_or(bytes);
+    body = body.strip_suffix(b"\r").unwrap_or(body);
+    if utf8_cut_by_wrap(body) {
+        String::from_utf8_lossy(bytes)
+    } else {
+        encoding_rs::WINDOWS_1252
+            .decode_without_bom_handling(bytes)
+            .0
+    }
+}
+
+/// Décode un fichier produit par un outil TeX ligne par ligne (voir
+/// [`decode_tool_line`]) : un journal peut mêler des lignes UTF-8 (contenu des
+/// sources) et Windows-1252 (chemins fournis par le système).
+pub fn decode_tool_output(bytes: &[u8]) -> std::borrow::Cow<'_, str> {
+    if let Ok(s) = std::str::from_utf8(bytes) {
+        return std::borrow::Cow::Borrowed(s);
+    }
+    let mut out = String::with_capacity(bytes.len() + bytes.len() / 8);
+    for (i, line) in bytes.split(|&b| b == b'\n').enumerate() {
+        if i > 0 {
+            out.push('\n');
+        }
+        out.push_str(&decode_tool_line(line));
+    }
+    std::borrow::Cow::Owned(out)
+}
+
 fn position_of(text: &str, byte_idx: usize) -> (u32, u32) {
     let before = &text[..byte_idx];
     let line = before.matches('\n').count() as u32 + 1;
@@ -257,6 +310,34 @@ pub fn encode(text: &str, encoding: TextEncoding, eol: Eol) -> Result<Vec<u8>, U
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tool_line_cp1252_fallback() {
+        // « Mémoire » en Windows-1252 (é = E9) : plus de U+FFFD (M-4).
+        assert_eq!(
+            decode_tool_line(b"(./M\xE9moire.tex\r\n"),
+            "(./Mémoire.tex\r\n"
+        );
+        assert_eq!(decode_tool_line(b"\x80 \xAB x \xBB"), "€ « x »");
+        // UTF-8 valide : inchangé, sans copie.
+        let utf8 = "(./Mémoire.tex\n".as_bytes();
+        assert!(matches!(
+            decode_tool_line(utf8),
+            std::borrow::Cow::Borrowed(_)
+        ));
+        // Caractère UTF-8 coupé par le repli à 79 octets : reste de l'UTF-8.
+        assert_eq!(
+            decode_tool_line(b"abc \xC3\xA9t\xC3\n"),
+            "abc \u{e9}t\u{FFFD}\n"
+        );
+        assert_eq!(decode_tool_line(b"\xA9t\xC3\xA9"), "\u{FFFD}t\u{e9}");
+    }
+
+    #[test]
+    fn tool_output_decides_per_line() {
+        let bytes = b"(./M\xE9moire.tex\nPackage: caf\xC3\xA9\n";
+        assert_eq!(decode_tool_output(bytes), "(./Mémoire.tex\nPackage: café\n");
+    }
 
     #[test]
     fn utf8_bom_crlf_roundtrip() {

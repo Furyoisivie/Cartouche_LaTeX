@@ -80,7 +80,11 @@ pub fn needs_rerun(
 
 fn read_log(p: &Path) -> texlog::ParsedLog {
     match std::fs::read(p) {
-        Ok(b) => texlog::parse_log_bytes(&b, &texlog::LogContext::tex()),
+        // UTF-8 strict, repli Windows-1252 par ligne (M-4).
+        Ok(b) => texlog::parse_log(
+            &crate::files::textfile::decode_tool_output(&b),
+            &texlog::LogContext::tex(),
+        ),
         Err(_) => texlog::ParsedLog::default(),
     }
 }

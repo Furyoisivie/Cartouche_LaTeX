@@ -43,38 +43,81 @@ fn net_err(host: &str, e: reqwest::Error) -> IpcError {
     }
 }
 
-/// Lecture d'un flux NDJSON ligne par ligne.
+/// Taille maximale d'une ligne NDJSON (M-3). La dernière ligne de
+/// `/api/generate` porte le tableau `context` (quelques octets par jeton,
+/// soit ~1 Mio pour 128 k jetons) : la limite garde une marge confortable.
+pub const NDJSON_LINE_MAX: usize = 4 * 1024 * 1024;
+
+/// Lecture d'un flux NDJSON ligne par ligne. Comme une ligne mal formée, une
+/// ligne de plus de `max` octets est ignorée (M-3) : le tampon reste borné.
 pub struct NdjsonReader {
     buf: Vec<u8>,
+    max: usize,
+    /// Une ligne trop longue est en cours : ses octets sont jetés jusqu'au `\n`.
+    skipping: bool,
 }
 
 impl NdjsonReader {
     pub fn new() -> Self {
-        Self { buf: Vec::new() }
+        Self::with_max(NDJSON_LINE_MAX)
+    }
+    pub fn with_max(max: usize) -> Self {
+        Self {
+            buf: Vec::new(),
+            max,
+            skipping: false,
+        }
+    }
+    fn parse(line: &[u8]) -> Option<Value> {
+        let t = String::from_utf8_lossy(line);
+        let t = t.trim();
+        if t.is_empty() {
+            None
+        } else {
+            serde_json::from_str::<Value>(t).ok()
+        }
     }
     pub fn push(&mut self, chunk: &[u8]) -> Vec<Value> {
-        self.buf.extend_from_slice(chunk);
         let mut out = Vec::new();
-        while let Some(pos) = self.buf.iter().position(|&b| b == b'\n') {
-            let line: Vec<u8> = self.buf.drain(..=pos).collect();
-            let t = String::from_utf8_lossy(&line);
-            let t = t.trim();
-            if !t.is_empty()
-                && let Ok(v) = serde_json::from_str::<Value>(t)
+        let mut chunk = chunk;
+        if self.skipping {
+            match chunk.iter().position(|&b| b == b'\n') {
+                Some(p) => {
+                    self.skipping = false;
+                    chunk = &chunk[p + 1..];
+                }
+                None => return out,
+            }
+        }
+        // Le découpage se fait sur les octets : un caractère UTF-8 coupé entre
+        // deux blocs est recollé avant le décodage de la ligne.
+        self.buf.extend_from_slice(chunk);
+        let mut start = 0;
+        while let Some(p) = self.buf[start..].iter().position(|&b| b == b'\n') {
+            let line = &self.buf[start..start + p + 1];
+            if line.len() <= self.max
+                && let Some(v) = Self::parse(line)
             {
                 out.push(v);
             }
+            start += p + 1;
+        }
+        self.buf.drain(..start);
+        if self.buf.len() > self.max {
+            self.buf.clear();
+            self.skipping = true;
         }
         out
     }
     pub fn finish(&mut self) -> Option<Value> {
-        let t = String::from_utf8_lossy(&self.buf).trim().to_string();
-        self.buf.clear();
-        if t.is_empty() {
+        let skipped = std::mem::replace(&mut self.skipping, false);
+        let v = if skipped {
             None
         } else {
-            serde_json::from_str(&t).ok()
-        }
+            Self::parse(&self.buf)
+        };
+        self.buf.clear();
+        v
     }
 }
 
@@ -653,6 +696,32 @@ mod tests {
                 "coupure à l'octet {cut}"
             );
         }
+    }
+
+    #[test]
+    fn ndjson_oversized_line_dropped() {
+        // Une ligne sans `\n` plus longue que la limite est jetée, comme une ligne
+        // mal formée, et le flux reprend à la ligne suivante (M-3).
+        let mut r = NdjsonReader::with_max(64);
+        assert_eq!(r.push(b"{\"a\":1}\n{\"big\":\"").len(), 1);
+        for _ in 0..1000 {
+            assert!(r.push(&[b'x'; 50]).is_empty());
+            assert!(r.buf.len() <= 64);
+        }
+        let v = r.push("\"}\n{\"b\":\"é".as_bytes());
+        assert!(v.is_empty());
+        let v = r.push(b"\"}\n");
+        assert_eq!(v.len(), 1);
+        assert_eq!(v[0]["b"], "é");
+        // Ligne trop longue reçue d'un bloc : jetée aussi.
+        let long = format!("{{\"c\":\"{}\"}}\n{{\"d\":2}}\n", "y".repeat(100));
+        let v = r.push(long.as_bytes());
+        assert_eq!(v.len(), 1);
+        assert_eq!(v[0]["d"], 2);
+        // Ligne trop longue en fin de flux : pas de valeur finale.
+        r.push(&[b'z'; 100]);
+        assert!(r.finish().is_none());
+        assert!(r.push(b"{\"e\":3}\n").len() == 1);
     }
 
     #[test]

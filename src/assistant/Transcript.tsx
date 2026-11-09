@@ -5,7 +5,7 @@
 import { For, Index, Match, Show, Switch, createEffect, createMemo, createSignal, onMount } from 'solid-js';
 import { ai, regenerate, type Turn } from '../state/assistant';
 import { S } from '../state/settings';
-import { fmtBytes, fmtClock, fmtK } from '../util/text';
+import { fmtBytes, fmtClock, fmtK, plural } from '../util/text';
 import { loadMarkdown, renderCached, segment } from './markdown';
 import { CodeBlock } from './CodeBlock';
 import { ChipView } from './ContextChips';
@@ -56,6 +56,9 @@ function TurnView(props: { t: Turn }) {
       </div>
       <Show when={t().role === 'user' && t().chips.length}>
         <div class="chips"><For each={t().chips}>{(c, i) => <ChipView chip={c} preview={t().sentParts?.[i()]?.text} />}</For></div>
+      </Show>
+      <Show when={t().role === 'user' && t().droppedMessages}>
+        <p class="turn-note">{plural(t().droppedMessages!, 'message ancien non envoyé', 'messages anciens non envoyés')} au modèle (contexte limité à {fmtK(S('ai.numCtx'))} jetons).</p>
       </Show>
       <Show when={t().loadingModel}>
         <p class="turn-loading"><span class="spin" />Chargement de {t().loadingModel!.model} en mémoire{t().loadingModel!.sizeBytes ? ` (${fmtBytes(t().loadingModel!.sizeBytes!)})` : ''}</p>

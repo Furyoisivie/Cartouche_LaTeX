@@ -9,7 +9,7 @@ import type {
 } from '../ipc/types';
 import { S } from './settings';
 import { mark } from '../util/perf';
-import { buildMessages } from '../assistant/prompts';
+import { buildMessages, contextBlock, fitHistory } from '../assistant/prompts';
 import type { ContextPart } from '../assistant/context';
 
 export interface Turn {
@@ -31,6 +31,8 @@ export interface Turn {
   fix?: boolean;
   /** Contexte estimé en jetons au moment de l'envoi */
   ctxTokens?: number;
+  /** Messages anciens non envoyés au modèle faute de place dans num_ctx (M-2) */
+  droppedMessages?: number;
 }
 
 export interface AiOutputEntry { id: string; atMs: number; title: string; model: string; text: string; streaming: boolean; error: string | null; stats: ChatStats | null; }
@@ -137,10 +139,13 @@ export async function send(o: SendOptions): Promise<{ text: string; ok: boolean 
   const history: ChatMessage[] = ai.turns
     .filter((t) => !t.error && t.content && !t.fix)
     .map((t) => ({ role: t.role, content: t.content }));
-  const messages = buildMessages(o.toOutput ? [] : history, o.text, o.parts);
+  // Les échanges les plus anciens sont retirés pour tenir dans num_ctx (M-2).
+  const fit = fitHistory(o.toOutput ? [] : history, o.text + contextBlock(o.parts), S('ai.numCtx'));
+  const messages = buildMessages(fit.history, o.text, o.parts);
   const userTurn: Turn = {
     id: uid(), role: 'user', content: o.text, model: null, atMs: Date.now(), chips: o.chips, sentParts: o.parts,
     stats: null, error: null, streaming: false, loadingModel: null, target: o.target, fix: o.fix, ctxTokens: o.ctxTokens,
+    droppedMessages: fit.dropped || undefined,
   };
   const aiTurn: Turn = {
     id: uid(), role: 'assistant', content: '', model, atMs: Date.now(), chips: [], stats: null, error: null,
