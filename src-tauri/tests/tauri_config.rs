@@ -36,6 +36,28 @@ fn style_src_is_not_modified_by_tauri() {
     );
 }
 
+/// M-9 de la revue : `base-uri`, `form-action` et `frame-ancestors` ne retombent pas sur `default-src` ;
+/// `object-src` est fermé explicitement. Aucun de ces quatre n'est surchargé par la configuration Windows.
+#[test]
+fn csp_closes_non_fetch_directives() {
+    let csp = conf()["app"]["security"]["csp"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let dirs: Vec<&str> = csp.split(';').map(str::trim).collect();
+    for d in [
+        "base-uri 'none'",
+        "form-action 'none'",
+        "frame-ancestors 'none'",
+        "object-src 'none'",
+    ] {
+        assert!(dirs.contains(&d), "directive CSP manquante : {d}");
+    }
+    let p = concat!(env!("CARGO_MANIFEST_DIR"), "/tauri.windows.conf.json");
+    let w: Value = serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap();
+    assert!(w["app"]["security"]["csp"].is_null());
+}
+
 /// `freezePrototype` est conservé (sécurité) ; la compatibilité de xterm.js est assurée au build
 /// (scripts/freeze-prototype-compat.mjs, contrôlé par scripts/check-bundle.mjs).
 #[test]

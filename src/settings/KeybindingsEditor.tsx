@@ -16,7 +16,6 @@ import { comboOf, isModifierOnly } from '../keyboard/keymap';
 import { comboLabel } from '../keyboard/labels';
 import { notify } from '../state/notifications';
 import { isMock } from '../ipc/transport';
-import { promptDialog } from '../components/Dialog';
 
 const SCOPE_LABEL: Record<KeyScope, string> = {
   global: 'global', editor: 'éditeur', pdf: 'PDF', terminal: 'terminal', chat: 'assistant', list: 'liste', diff: 'diff', completion: 'complétion', outline: 'structure',
@@ -90,21 +89,18 @@ export function KeybindingsEditor() {
       await navigator.clipboard?.writeText(JSON.stringify(app.keybindings, null, 2)).catch(() => undefined);
       return notify('info', 'Backend simulé : keybindings.json copié dans le presse-papiers.');
     }
-    const d = await import('@tauri-apps/plugin-dialog');
-    const path = await d.save({ defaultPath: 'keybindings.json', filters: [{ name: 'JSON', extensions: ['json'] }] });
-    if (path) await ipc.keybindingsExport({ path }).catch((e) => notify('error', e.message));
+    // M-1 : le dialogue natif est ouvert par le cœur, le webview ne choisit pas le chemin.
+    try {
+      const path = await ipc.keybindingsExport();
+      if (path) notify('info', `Raccourcis exportés vers ${path}.`);
+    } catch (e) {
+      notify('error', (e as { message: string }).message);
+    }
   };
   const importFile = async () => {
-    let path: string | null = null;
-    if (isMock()) path = await promptDialog('Importer des raccourcis', 'Chemin du fichier keybindings.json :', 'C:\\Users\\iker\\keybindings.json');
-    else {
-      const d = await import('@tauri-apps/plugin-dialog');
-      const r = await d.open({ filters: [{ name: 'JSON', extensions: ['json'] }] });
-      path = typeof r === 'string' ? r : null;
-    }
-    if (!path) return;
     try {
-      const f = await ipc.keybindingsImport({ path });
+      const f = await ipc.keybindingsImport();
+      if (!f) return;
       setApp('keybindings', f);
       await setSetting('keyboard.profile', f.profile);
       setBindings(computeBindings(f.profile, f.overrides, S('keyboard.keepTexstudioFormatting')));
