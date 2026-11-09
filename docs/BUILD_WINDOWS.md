@@ -47,13 +47,14 @@ Déjà présent sur Windows 11 et sur Windows 10 à jour (il est livré avec Edg
 
 ### 1.5 Git
 
-<https://git-scm.com/download/win>, options par défaut, **sauf** les fins de ligne : choisir « Checkout as-is, commit as-is », ou, après installation :
+<https://git-scm.com/download/win>, options par défaut. Le `.gitattributes` racine (`* text=auto eol=lf`) impose des fins de ligne LF dans la copie de travail quel que soit `core.autocrlf`, et les fixtures gardent leurs octets exacts (`* -text` dans leurs dossiers), ce dont les tests octet pour octet ont besoin.
+
+Pour une copie clonée avant l'ajout de `eol=lf`, réécrire une fois les fichiers en LF (copie de travail propre requise) :
 
 ```powershell
-git config --global core.autocrlf false
+git rm -r --cached -q .
+git reset --hard
 ```
-
-Le dépôt n'a pas encore de `.gitattributes` racine (point M-12 de la revue) : avec la conversion CRLF de Git, scripts, instantanés de tests et sources passeraient en CRLF. Seules les fixtures sont protégées (`* -text` dans leurs dossiers), et les tests octet pour octet échoueraient sinon.
 
 ### 1.6 Distribution TeX (une au choix)
 
