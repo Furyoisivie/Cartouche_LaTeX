@@ -26,16 +26,18 @@ pub fn strip_verbatim_str(s: &str) -> std::borrow::Cow<'_, str> {
 
 /// Forme verbatim d'un chemin absolu Windows, pour les appels directs à l'API Win32 (inverse de
 /// `strip_verbatim_str`) : `C:\x` donne `\\?\C:\x`, `\\srv\x` donne `\\?\UNC\srv\x`.
+/// Sous la forme verbatim, Windows ne convertit plus `/` en `\` : `C:\a\b/c` deviendrait un nom
+/// invalide (erreur 123 de `ReplaceFileW`). Les séparateurs sont donc normalisés en `\`.
 pub fn to_verbatim_str(s: &str) -> std::borrow::Cow<'_, str> {
     let b = s.as_bytes();
     if s.starts_with(r"\\?\") || s.starts_with(r"\\.\") {
         return s.into();
     }
-    if b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && b[2] == b'\\' {
-        return format!(r"\\?\{s}").into();
+    if b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && matches!(b[2], b'\\' | b'/') {
+        return format!(r"\\?\{}", s.replace('/', r"\")).into();
     }
     if let Some(rest) = s.strip_prefix(r"\\") {
-        return format!(r"\\?\UNC\{rest}").into();
+        return format!(r"\\?\UNC\{}", rest.replace('/', r"\")).into();
     }
     s.into()
 }
@@ -246,6 +248,16 @@ mod tests {
         );
         assert_eq!(to_verbatim_str(&long), long);
         assert_eq!(to_verbatim_str("relatif/x"), "relatif/x");
+        // Séparateurs `/` normalisés : la forme verbatim ne les accepte pas (erreur 123).
+        assert_eq!(
+            to_verbatim_str(r"C:\Temp\proj/.cartouche/settings.json"),
+            r"\\?\C:\Temp\proj\.cartouche\settings.json"
+        );
+        assert_eq!(to_verbatim_str("C:/a/b.tex"), r"\\?\C:\a\b.tex");
+        assert_eq!(
+            to_verbatim_str(r"\\serveur\partage/a.tex"),
+            r"\\?\UNC\serveur\partage\a.tex"
+        );
         // Formes non verbatim ou non disque : inchangées.
         for s in [r"C:\x", "/home/x", r"\\?\Volume{abc}\x", r"\\.\pipe\x"] {
             assert_eq!(strip_verbatim_str(s), s);

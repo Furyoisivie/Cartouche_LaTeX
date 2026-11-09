@@ -64,6 +64,12 @@ async fn spawn_cmd_profile_with_injected_env() {
     let out = Arc::new(Buf::default());
     let s = e.core.pty.spawn(params, out.clone()).unwrap();
     assert!(s.cwd.ends_with("spaces dir"));
+    if cfg!(windows) {
+        // ConPTY demande d'abord la position du curseur (`ESC[6n`) et n'exécute rien avant la
+        // réponse ; xterm.js répond seul dans l'application, ce faux terminal doit le faire.
+        assert!(wait_for(|| out.0.lock().windows(4).any(|w| w == b"\x1b[6n"), 5000).await);
+        e.core.pty.write(&s.session_id, "\x1b[1;1R").unwrap();
+    }
     assert!(wait_for(|| !e.rec.of(events::PTY_EXIT).is_empty(), 5000).await);
     let text = String::from_utf8_lossy(&out.0.lock()).into_owned();
     assert!(text.contains("é€"), "{text:?}");
