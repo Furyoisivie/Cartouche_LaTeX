@@ -183,6 +183,15 @@ pub fn parse_perl_version(out: &str) -> Option<String> {
         .or_else(|| out.contains("This is perl").then(|| "5".to_string()))
 }
 
+/// Perl d'une couche d'émulation POSIX (MSYS de Git pour Windows, Cygwin), d'après `perl -v`
+/// ("built for x86_64-msys-thread-multi"). Sous Windows, latexmk lancé par un tel Perl écrit des
+/// chemins `/c/Users/...` dans `BIBINPUTS`, que BibTeX natif (MiKTeX, TeX Live) ne sait pas lire :
+/// toute bibliographie échoue (« I couldn't open database file »). Un tel Perl est donc écarté.
+pub fn is_posix_emulation_perl(perl_v_out: &str) -> bool {
+    let re = regex::Regex::new(r"built for \S*-(msys|cygwin)").unwrap();
+    re.is_match(perl_v_out)
+}
+
 /// `tectonic --version` : "Tectonic 0.17.0".
 pub fn parse_tectonic_version(out: &str) -> Option<String> {
     let re = regex::Regex::new(r"(?i)tectonic\s+(\d+\.\d+\.\d+)").unwrap();
@@ -250,12 +259,13 @@ pub async fn probe_distribution(inp: &DetectInputs, loc: &Located) -> TexDistrib
         .get(&TexTool::Pdflatex)
         .or_else(|| loc.tools.get(&TexTool::Xelatex))
         .cloned();
-    let perl_candidate = inp
+    let tlperl = loc.bin_dir.as_ref().and_then(|b| tlperl_from_bin(b));
+    let mut perl_candidate = inp
         .perl_setting
         .clone()
         .filter(|p| p.is_file())
         .or_else(|| find_in_path("perl", None))
-        .or_else(|| loc.bin_dir.as_ref().and_then(|b| tlperl_from_bin(b)));
+        .or_else(|| tlperl.clone());
     let tectonic = loc.tools.get(&TexTool::Tectonic).cloned();
     let (engine_out, perl_out, tect_out) = tokio::join!(
         async {
@@ -285,6 +295,23 @@ pub async fn probe_distribution(inp: &DetectInputs, loc: &Located) -> TexDistrib
         tex.version = v.version;
     } else if engine.is_some() {
         tex.kind = TexDistributionKind::Texlive;
+    }
+    // Perl MSYS ou Cygwin sous Windows : écarté, repli sur le tlperl de TeX Live s'il existe,
+    // sinon recette directe (sans Perl).
+    let mut perl_out = perl_out;
+    if cfg!(windows)
+        && let Some((_, out)) = &perl_out
+        && is_posix_emulation_perl(out)
+    {
+        log::warn!(
+            "Perl d'émulation POSIX écarté pour latexmk : {:?}",
+            perl_candidate.as_deref()
+        );
+        perl_out = None;
+        perl_candidate = tlperl.filter(|t| Some(t) != perl_candidate.as_ref());
+        if let Some(t) = &perl_candidate {
+            perl_out = crate::proc::run_probe(t, &["-v"], PROBE_TIMEOUT).await;
+        }
     }
     if let Some((Some(0), out)) = &perl_out
         && parse_perl_version(out).is_some()
@@ -659,6 +686,16 @@ mod tests {
             ),
             Some("5.38.2".into())
         );
+        // Perl de Git pour Windows (MSYS) ou Cygwin : écarté ; Strawberry, tlperl, Linux : gardés.
+        let v = |b: &str| {
+            format!("\nThis is perl 5, version 38, subversion 2 (v5.38.2) built for {b}\n")
+        };
+        assert!(is_posix_emulation_perl(&v("x86_64-msys-thread-multi")));
+        assert!(is_posix_emulation_perl(&v("x86_64-cygwin-threads-multi")));
+        assert!(!is_posix_emulation_perl(&v("MSWin32-x64-multi-thread")));
+        assert!(!is_posix_emulation_perl(&v(
+            "x86_64-linux-gnu-thread-multi"
+        )));
         assert_eq!(
             parse_tectonic_version("Tectonic 0.17.0"),
             Some("0.17.0".into())

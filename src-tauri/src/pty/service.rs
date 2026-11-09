@@ -66,7 +66,9 @@ impl Utf8Carry {
 
 struct Session {
     info: PtySession,
-    master: Mutex<Box<dyn MasterPty + Send>>,
+    /// `None` une fois le processus terminé : sous Windows, libérer le pseudo-console
+    /// (`ClosePseudoConsole`) est ce qui ferme le tube de sortie et débloque le lecteur.
+    master: Mutex<Option<Box<dyn MasterPty + Send>>>,
     writer: Mutex<Box<dyn Write + Send>>,
     killer: Mutex<Box<dyn portable_pty::ChildKiller + Send + Sync>>,
     output: Mutex<Option<Arc<dyn PtyOutput>>>,
@@ -192,7 +194,7 @@ impl PtyService {
         };
         let s = Arc::new(Session {
             info: info.clone(),
-            master: Mutex::new(pair.master),
+            master: Mutex::new(Some(pair.master)),
             writer: Mutex::new(writer),
             killer: Mutex::new(killer),
             output: Mutex::new(Some(output)),
@@ -226,6 +228,21 @@ impl PtyService {
                         }
                     }
                 }
+            })
+            .ok();
+        // Attente du processus. Sous ConPTY, la fin de l'enfant ne ferme pas le tube de sortie :
+        // seul `ClosePseudoConsole` (libération du master) le fait. Sans cela le lecteur ne voit
+        // jamais la fin de fichier et `pty:exit` n'est jamais émis (onglet figé après `exit`).
+        let (exit_tx, exit_rx) = std::sync::mpsc::channel::<Option<i32>>();
+        let waited = s.clone();
+        std::thread::Builder::new()
+            .name(format!("pty-wait-{}", s.info.session_id))
+            .spawn(move || {
+                let code = child.wait().ok().map(|st| st.exit_code() as i32);
+                if cfg!(windows) {
+                    drop(waited.master.lock().take());
+                }
+                let _ = exit_tx.send(code);
             })
             .ok();
         // Coalescence et envoi ; fin de session.
@@ -282,7 +299,7 @@ impl PtyService {
                         }
                     }
                 }
-                let code = child.wait().ok().map(|st| st.exit_code() as i32);
+                let code = exit_rx.recv().ok().flatten();
                 s.alive.store(false, std::sync::atomic::Ordering::SeqCst);
                 if let Some(svc) = me.upgrade() {
                     svc.sessions.lock().remove(&s.info.session_id);
@@ -319,17 +336,18 @@ impl PtyService {
             return Err(IpcError::invalid("Taille de terminal invalide."));
         }
         let s = self.get(id)?;
-        s.master
-            .lock()
-            .resize(PtySize {
-                rows,
-                cols,
-                pixel_width: 0,
-                pixel_height: 0,
-            })
-            .map_err(|e| {
-                IpcError::internal(format!("Redimensionnement du terminal impossible : {e}"))
-            })
+        let master = s.master.lock();
+        // Processus déjà terminé : la session est en cours de fermeture, rien à redimensionner.
+        let Some(m) = master.as_ref() else {
+            return Ok(());
+        };
+        m.resize(PtySize {
+            rows,
+            cols,
+            pixel_width: 0,
+            pixel_height: 0,
+        })
+        .map_err(|e| IpcError::internal(format!("Redimensionnement du terminal impossible : {e}")))
     }
 
     pub fn kill(&self, id: &str) -> Result<(), IpcError> {
@@ -554,7 +572,10 @@ mod tests {
         assert_eq!(c.push(b"a\xFFb"), "a\u{FFFD}b");
     }
 
+    // Utilisé seulement par les tests Unix ci-dessous : sans ce cfg, `dead_code` sous Windows.
+    #[cfg(unix)]
     struct Collect(Mutex<Vec<u8>>, Mutex<u32>);
+    #[cfg(unix)]
     impl PtyOutput for Collect {
         fn send(&self, d: &[u8]) -> bool {
             self.0.lock().extend_from_slice(d);
