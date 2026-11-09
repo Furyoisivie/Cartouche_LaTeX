@@ -8,7 +8,7 @@ import { PT_PER_CM, flipY, formatCoords, pdfToScreen, rulerTicks, screenToPdf, t
 import { decideExternal, minimalChange, guessAgent } from '../../src/editor/buffers';
 import { segment } from '../../src/assistant/markdown';
 import { buildContext, estimateTokens, parseMentions, preambleOf, truncateAround, type ContextInput } from '../../src/assistant/context';
-import { PROMPT_VERSION, SYSTEM_PROMPT, buildMessages } from '../../src/assistant/prompts';
+import { PROMPT_VERSION, SYSTEM_PROMPT, buildMessages, fitHistory } from '../../src/assistant/prompts';
 import { latexFoldRange } from '../../src/editor/cm/folding';
 import { diagnosticRange } from '../../src/editor/cm/diagnostics';
 import { findFileLinks, toProjectRel } from '../../src/terminal/links';
@@ -16,7 +16,7 @@ import { classifyTermKey } from '../../src/terminal/keys';
 import { changedLines } from '../../src/editor/cm/agentGutter';
 import { stepProblem, visibleProblems } from '../../src/state/diagnostics';
 import { fmtDuration, fmtK, plural } from '../../src/util/text';
-import type { Diagnostic } from '../../src/ipc/types';
+import type { ChatMessage, Diagnostic } from '../../src/ipc/types';
 
 describe('correspondance floue (PAL-01, PAL-02)', () => {
   it('trouve une sous-séquence et privilégie les débuts de mots et le nom de fichier', () => {
@@ -138,6 +138,36 @@ describe('prompt système (AI-10, instantané versionné)', () => {
     const m = buildMessages([], 'Bonjour', []);
     expect(m[0].role).toBe('system');
     expect(m[1]).toEqual({ role: 'user', content: 'Bonjour' });
+  });
+});
+
+describe('historique borné par num_ctx (M-2)', () => {
+  const msg = (role: 'user' | 'assistant', n: number, chars = 3500): ChatMessage => ({ role, content: `${n}`.padEnd(chars, 'x') });
+  // 3500 caractères ≈ 1000 jetons par message.
+  const hist = [msg('user', 1), msg('assistant', 1), msg('user', 2), msg('assistant', 2), msg('user', 3), msg('assistant', 3)];
+  it('garde tout quand ça tient', () => {
+    const r = fitHistory(hist, 'question', 32768);
+    expect(r).toEqual({ history: hist, dropped: 0 });
+  });
+  it('retire les échanges les plus anciens, par paires', () => {
+    // Réserve ≈ 572 + système ≈ 180 + question ≈ 7 : il reste ~3300 jetons ; un échange en coûte ~2000.
+    // Garder 3 messages couperait une paire : seul le dernier échange est conservé.
+    const r = fitHistory(hist, 'question', 4096);
+    expect(r.dropped).toBe(4);
+    expect(r.history).toEqual(hist.slice(4));
+    expect(r.history[0].role).toBe('user');
+  });
+  it('compte le contexte joint au dernier message', () => {
+    const r = fitHistory(hist, 'q'.padEnd(3500 * 2, 'q'), 6144);
+    expect(r.history).toEqual(hist.slice(4));
+    const all = fitHistory(hist, 'q'.padEnd(3500 * 10, 'q'), 6144);
+    expect(all).toEqual({ history: [], dropped: 6 });
+  });
+  it('garde ensemble un échange dont la réponse a été filtrée', () => {
+    const h = [msg('user', 1, 7000), msg('user', 2), msg('assistant', 2), msg('assistant', 22, 10)];
+    const r = fitHistory(h, 'question', 4096);
+    expect(r.history).toEqual(h.slice(1));
+    expect(buildMessages(r.history, 'question', []).map((m) => m.role)).toEqual(['system', 'user', 'assistant', 'assistant', 'user']);
   });
 });
 

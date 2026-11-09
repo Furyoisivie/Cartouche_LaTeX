@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Prompts système (AI-10), versionnés : toute modification incrémente PROMPT_VERSION et l'instantané de test.
 import type { ChatMessage, Diagnostic } from '../ipc/types';
-import type { ContextPart } from './context';
+import { estimateTokens, type ContextPart } from './context';
 
 export const PROMPT_VERSION = 1;
 
@@ -42,6 +42,40 @@ export function contextBlock(parts: ContextPart[]): string {
 
 export function buildMessages(history: ChatMessage[], userText: string, parts: ContextPart[]): ChatMessage[] {
   return [{ role: 'system', content: SYSTEM_PROMPT }, ...history, { role: 'user', content: userText + contextBlock(parts) }];
+}
+
+/** Place réservée à la réponse, comme pour la troncature du fichier courant (AI-09). */
+export const ANSWER_RESERVE_CHARS = 2000;
+/** Jetons de balisage par message (rôle, séparateurs du gabarit). */
+const MSG_OVERHEAD = 4;
+
+/**
+ * Historique qui tient dans `numCtx` (M-2) : retire les échanges les plus anciens jusqu'à ce que
+ * prompt système + historique + dernier message (contexte compris) + réserve de réponse tiennent
+ * dans la fenêtre. Un échange (message utilisateur et réponses qui suivent) est retiré en entier ;
+ * le prompt système et le dernier message ne sont jamais retirés. Estimation : `estimateTokens`.
+ */
+export function fitHistory(history: ChatMessage[], userContent: string, numCtx: number): { history: ChatMessage[]; dropped: number } {
+  const cost = (m: ChatMessage) => estimateTokens(m.content.length) + MSG_OVERHEAD;
+  const budget = numCtx
+    - estimateTokens(ANSWER_RESERVE_CHARS)
+    - cost({ role: 'system', content: SYSTEM_PROMPT })
+    - cost({ role: 'user', content: userContent });
+  const groups: ChatMessage[][] = [];
+  for (const m of history) {
+    if (m.role === 'user' || !groups.length) groups.push([m]);
+    else groups[groups.length - 1].push(m);
+  }
+  let used = 0;
+  let keepFrom = groups.length;
+  for (let i = groups.length - 1; i >= 0; i--) {
+    const c = groups[i].reduce((n, m) => n + cost(m), 0);
+    if (used + c > budget) break;
+    used += c;
+    keepFrom = i;
+  }
+  const kept = groups.slice(keepFrom).flat();
+  return { history: kept, dropped: history.length - kept.length };
 }
 
 export function explainPrompt(d: Diagnostic): string {

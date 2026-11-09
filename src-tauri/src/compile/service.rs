@@ -17,6 +17,7 @@ use tokio_util::sync::CancellationToken;
 use super::diagnostics;
 use super::pdf_cache::PdfCache;
 use super::runner::{ExecStatus, JobSink, JobSpec, RunOutcome, Runner};
+use crate::files::textfile::decode_tool_output;
 use crate::ipc::error::IpcError;
 use crate::ipc::events::{self, Emitter, Throttle};
 use crate::ipc::types::*;
@@ -448,8 +449,9 @@ impl CompileService {
         if fresh(&log_path)
             && let Ok(bytes) = std::fs::read(&log_path)
         {
-            parsed.push(texlog::parse_log_bytes(&bytes, &texlog::LogContext::tex()));
-            let text = String::from_utf8_lossy(&bytes);
+            // UTF-8 strict, repli Windows-1252 par ligne (M-4).
+            let text = decode_tool_output(&bytes);
+            parsed.push(texlog::parse_log(&text, &texlog::LogContext::tex()));
             if text.len() > LOG_MAX {
                 let mut cut = text.len() - LOG_MAX;
                 while !text.is_char_boundary(cut) {
@@ -479,7 +481,7 @@ impl CompileService {
         if fresh(&blg)
             && let Ok(b) = std::fs::read(&blg)
         {
-            let t = String::from_utf8_lossy(&b);
+            let t = decode_tool_output(&b);
             let kind = if t.contains("> INFO - This is Biber") || t.contains("Biber.pm") {
                 texlog::LogKind::BiberBlg
             } else {
@@ -491,8 +493,8 @@ impl CompileService {
         if fresh(&ilg)
             && let Ok(b) = std::fs::read(&ilg)
         {
-            parsed.push(texlog::parse_log_bytes(
-                &b,
+            parsed.push(texlog::parse_log(
+                &decode_tool_output(&b),
                 &texlog::LogContext::of(texlog::LogKind::MakeindexIlg),
             ));
         }

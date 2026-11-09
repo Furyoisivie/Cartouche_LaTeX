@@ -17,6 +17,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::recipes::{self, Cmd, CmdParams};
 use super::stall::StallTimer;
+use crate::files::textfile::decode_tool_line;
 use crate::ipc::types::*;
 
 /// Tout ce qu'il faut pour exécuter un job, calculé au démarrage.
@@ -128,6 +129,69 @@ pub trait Runner: Send + Sync + 'static {
 }
 
 pub const CONSOLE_MAX: usize = 8 * 1024 * 1024;
+
+/// Longueur maximale d'une ligne de sortie en attente de `\n` (M-3) : au-delà,
+/// le début de la ligne est émis tel quel et la suite forme une nouvelle ligne.
+pub const LINE_MAX: usize = 1024 * 1024;
+
+/// Découpe un flux d'octets en lignes, décodées une à une une fois complètes
+/// (M-4 : UTF-8 strict, sinon Windows-1252 ; un caractère coupé entre deux
+/// blocs est recollé avant le décodage). Le tampon est borné par `max` (M-3).
+pub struct LineSplitter {
+    buf: Vec<u8>,
+    max: usize,
+}
+
+impl LineSplitter {
+    pub fn new(max: usize) -> Self {
+        Self {
+            buf: Vec::new(),
+            max: max.max(4),
+        }
+    }
+
+    /// Segments décodés : lignes terminées par `\n` (inclus), ou morceaux de
+    /// `max` octets au plus pour une ligne trop longue.
+    pub fn push(&mut self, bytes: &[u8]) -> Vec<String> {
+        self.buf.extend_from_slice(bytes);
+        let mut out = Vec::new();
+        let mut start = 0;
+        loop {
+            let rest = &self.buf[start..];
+            let end = match rest.iter().position(|&b| b == b'\n') {
+                Some(p) if p < self.max => p + 1,
+                _ if rest.len() >= self.max => utf8_cut(&rest[..self.max]),
+                _ => break,
+            };
+            out.push(decode_tool_line(&rest[..end]).into_owned());
+            start += end;
+        }
+        self.buf.drain(..start);
+        out
+    }
+
+    /// Reste du flux sans `\n` final.
+    pub fn finish(&mut self) -> Option<String> {
+        if self.buf.is_empty() {
+            return None;
+        }
+        let s = decode_tool_line(&self.buf).into_owned();
+        self.buf.clear();
+        Some(s)
+    }
+}
+
+fn stream_idx(s: OutputStream) -> usize {
+    if s == OutputStream::Stdout { 0 } else { 1 }
+}
+
+/// Point de coupe d'un morceau de ligne : ne coupe pas un caractère UTF-8.
+fn utf8_cut(b: &[u8]) -> usize {
+    match std::str::from_utf8(b) {
+        Err(e) if e.error_len().is_none() && e.valid_up_to() > 0 => e.valid_up_to(),
+        _ => b.len(),
+    }
+}
 
 /// Résultat d'un processus.
 #[derive(Debug, Clone)]
@@ -253,39 +317,25 @@ pub async fn exec(
     drop(tx);
     let mut timer = StallTimer::new(stall);
     let mut output = String::new();
-    let mut partial: [Vec<u8>; 2] = [Vec::new(), Vec::new()];
-    let mut line_buf: [String; 2] = [String::new(), String::new()];
+    // Lignes décodées une fois complètes (M-4), tampon borné (M-3).
+    let mut splitters = [LineSplitter::new(LINE_MAX), LineSplitter::new(LINE_MAX)];
     let mut installing: Option<String> = None;
-    let mut handle = |stream: OutputStream,
-                      bytes: Vec<u8>,
-                      timer: &mut StallTimer,
-                      output: &mut String,
-                      installing: &mut Option<String>| {
-        let idx = if stream == OutputStream::Stdout { 0 } else { 1 };
-        let mut data = std::mem::take(&mut partial[idx]);
-        data.extend_from_slice(&bytes);
-        // Garde les octets UTF-8 incomplets pour le bloc suivant.
-        let valid_up_to = match std::str::from_utf8(&data) {
-            Ok(_) => data.len(),
-            Err(e) if e.error_len().is_none() => e.valid_up_to(),
-            Err(_) => data.len(),
-        };
-        let rest = data.split_off(valid_up_to);
-        partial[idx] = rest;
-        let text = String::from_utf8_lossy(&data).into_owned();
-        if text.is_empty() {
+    let handle = |stream: OutputStream,
+                  segments: Vec<String>,
+                  timer: &mut StallTimer,
+                  output: &mut String,
+                  installing: &mut Option<String>| {
+        if segments.is_empty() {
             return;
         }
-        timer.touch();
+        let text = segments.concat();
         sink.output(stream, &text);
         if output.len() < CONSOLE_MAX {
             output.push_str(&text);
         }
-        line_buf[idx].push_str(&text);
-        while let Some(pos) = line_buf[idx].find('\n') {
-            let line: String = line_buf[idx][..pos].trim_end_matches('\r').to_string();
-            line_buf[idx].drain(..=pos);
-            if let Some(pkg) = texlog::miktex_installing_package(&line) {
+        for seg in &segments {
+            let line = seg.strip_suffix('\n').unwrap_or(seg).trim_end_matches('\r');
+            if let Some(pkg) = texlog::miktex_installing_package(line) {
                 sink.package(&pkg, PackageInstallState::Installing);
                 timer.set_installing(true);
                 *installing = Some(pkg);
@@ -305,11 +355,11 @@ pub async fn exec(
                 timer.set_installing(false);
                 *installing = None;
             }
-            if track_latexmk && let Some((ph, pass)) = latexmk_phase(&line) {
+            if track_latexmk && let Some((ph, pass)) = latexmk_phase(line) {
                 sink.phase(ph, pass);
             }
             if !line.trim().is_empty() {
-                sink.line(stream, &line);
+                sink.line(stream, line);
             }
         }
     };
@@ -317,8 +367,22 @@ pub async fn exec(
     loop {
         tokio::select! {
             m = rx.recv() => match m {
-                Some((s, b)) => handle(s, b, &mut timer, &mut output, &mut installing),
-                None => break,
+                Some((s, b)) => {
+                    // Toute sortie, même une ligne inachevée (« [1] [2] »), repousse le blocage.
+                    if !b.is_empty() {
+                        timer.touch();
+                    }
+                    let segs = splitters[stream_idx(s)].push(&b);
+                    handle(s, segs, &mut timer, &mut output, &mut installing);
+                }
+                None => {
+                    // Dernière ligne sans `\n` final.
+                    for s in [OutputStream::Stdout, OutputStream::Stderr] {
+                        let segs: Vec<String> = splitters[stream_idx(s)].finish().into_iter().collect();
+                        handle(s, segs, &mut timer, &mut output, &mut installing);
+                    }
+                    break;
+                }
             },
             _ = cancel.cancelled() => {
                 let _ = Box::into_pin(child.kill()).await;
@@ -600,6 +664,57 @@ mod tests {
         fn package(&self, p: &str, s: PackageInstallState) {
             self.pkgs.lock().push((p.into(), s));
         }
+    }
+
+    #[test]
+    fn splitter_cp1252_line() {
+        // Ancien MiKTeX : sortie dans la page de code ANSI (M-4).
+        let mut s = LineSplitter::new(LINE_MAX);
+        assert_eq!(
+            s.push(b"(./M\xE9moire.tex\r\nPackage: caf\xC3\xA9\n"),
+            vec!["(./Mémoire.tex\r\n".to_string(), "Package: café\n".into()]
+        );
+        assert_eq!(s.finish(), None);
+    }
+
+    #[test]
+    fn splitter_utf8_split_across_chunks() {
+        // Un caractère UTF-8 coupé entre deux blocs est recollé avant le décodage.
+        let text = "Mémoire € — fin\nsuite é\n";
+        let bytes = text.as_bytes();
+        for cut in 1..bytes.len() {
+            let mut s = LineSplitter::new(LINE_MAX);
+            let mut v = s.push(&bytes[..cut]);
+            v.extend(s.push(&bytes[cut..]));
+            v.extend(s.finish());
+            assert_eq!(v.concat(), text, "coupure à l'octet {cut}");
+            assert_eq!(v.len(), 2, "coupure à l'octet {cut}");
+        }
+    }
+
+    #[test]
+    fn splitter_caps_long_lines() {
+        // Sans `\n`, le tampon reste borné : la ligne est émise par morceaux (M-3).
+        let mut s = LineSplitter::new(LINE_MAX);
+        let chunk = "é".repeat(8 * 1024); // 16 Kio
+        let mut segs = Vec::new();
+        for _ in 0..200 {
+            segs.extend(s.push(chunk.as_bytes()));
+            assert!(s.buf.len() < LINE_MAX);
+        }
+        segs.extend(s.push(b"\nok\n"));
+        segs.extend(s.finish());
+        assert!(segs.len() >= 3);
+        for seg in &segs {
+            assert!(seg.len() <= LINE_MAX);
+            assert!(!seg.contains('\u{FFFD}'), "caractère coupé");
+        }
+        assert_eq!(segs.last().unwrap(), "ok\n");
+        assert_eq!(segs.concat().len(), 200 * chunk.len() + 4);
+        // Coupe impaire : jamais au milieu d'un caractère.
+        let mut s = LineSplitter::new(5);
+        assert_eq!(s.push("aéééé".as_bytes()), vec!["aéé".to_string()]);
+        assert_eq!(s.finish().as_deref(), Some("éé"));
     }
 
     #[test]

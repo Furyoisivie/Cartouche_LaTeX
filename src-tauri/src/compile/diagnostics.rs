@@ -211,4 +211,40 @@ mod tests {
         assert_eq!(v[0].id, "d0");
         assert_eq!(counts(&v).errors, 4);
     }
+
+    #[test]
+    fn cp1252_log_keeps_accented_path() {
+        // Journal d'un ancien MiKTeX écrit en Windows-1252 (é = E9) : le chemin du
+        // diagnostic doit correspondre au fichier réel, sans U+FFFD (M-4).
+        let d = tempfile::tempdir().unwrap();
+        let proj = dunce::canonicalize(d.path()).unwrap();
+        std::fs::create_dir_all(proj.join("chapitres")).unwrap();
+        std::fs::write(proj.join("chapitres/Mémoire.tex"), "x").unwrap();
+        let log: &[u8] = b"This is pdfTeX, Version 3.141592653-2.6-1.40.21 (MiKTeX 2.9)\n\
+**main.tex\n\
+(./main.tex\n\
+LaTeX2e <2020-02-02>\n\
+(./chapitres/M\xE9moire.tex\n\
+! Undefined control sequence.\n\
+l.3 Texte \\foo\n\
+              bar\n\
+) [1] )\n";
+        let text = crate::files::textfile::decode_tool_output(log);
+        let parsed = texlog::parse_log(&text, &texlog::LogContext::tex());
+        let v = convert(
+            parsed.entries,
+            &proj,
+            &proj,
+            &proj.join(".build"),
+            "main.tex",
+        );
+        let diag = v
+            .iter()
+            .find(|d| d.severity == Severity::Error)
+            .expect("erreur attendue");
+        let f = diag.file.as_ref().expect("fichier attendu");
+        assert_eq!(f.rel.as_deref(), Some("chapitres/Mémoire.tex"));
+        assert!(f.abs.contains("Mémoire.tex"), "{}", f.abs);
+        assert_eq!(diag.line, Some(3));
+    }
 }
