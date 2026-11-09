@@ -21,6 +21,7 @@ Dans [`docs/screenshots/`](docs/screenshots/) : les fichiers `real-*` viennent d
 
 ## Construire
 
+- Script automatique (Git Bash sous Windows, Linux, macOS) : `scripts/build.sh` vérifie les prérequis, lance `npm ci` si besoin puis construit l'installeur NSIS. Options utiles : `--test` (vérifications avant le build), `--notices` (avis de licence), `--debug`, `--dev`, `--mock` (interface seule, sans Rust), `--check` (vérifications seules). Liste complète : `scripts/build.sh --help`.
 - Windows (cible principale) : guide pas à pas dans [`docs/BUILD_WINDOWS.md`](docs/BUILD_WINDOWS.md) (prérequis, `npm ci`, `npm run tauri dev`, `npm run tauri build`, Ollama, recette).
 - Développement de l'interface sans Rust : `npm ci` puis `npm run dev:mock`.
 - Tests : `cargo test --workspace`, `npm test`, `npm run build:mock` puis `node scripts/smoke-mock.mjs` (le script démarre lui-même `vite preview` et trouve Chrome ou Edge ; `CHROME=` pour un autre chemin).
