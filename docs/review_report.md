@@ -259,12 +259,18 @@ Date : 8 novembre 2026. Tous les points Bloquant et Important ont été traités
 | I-4 | corrigé (à confirmer sous Windows) | portable-pty échappe chaque argument et n'a pas de `raw_arg` : la ligne, échappée comme pour la compilation (`quote_cmd_arg`), est transmise par la variable `CARTOUCHE_CMD_LINE` et lancée par `cmd.exe /d /s /c %CARTOUCHE_CMD_LINE%` ; aucun argument de `cmd.exe` ne contient d'espace ni de guillemet. | `proc/spawn.rs` (`cmd_via_env_line`, chemin « Jean Dupont ») ; lancement ConPTY réel de `claude.cmd` à vérifier sous Windows |
 | I-5 | corrigé | Réécriture par arbre syntaxique (acorn) au lieu d'une expression régulière : couvre `a.b.toString=`, `o["toString"]=`, `Object.assign(o, {toString})`, ne touche ni chaînes ni commentaires, idempotente. Contrôle d'exécution réel `scripts/check-frozen.mjs` (lancé par `npm run build`) : chaque chunk est importé dans Chromium sous `Object.prototype` gelé et comparé à un import normal ; témoin vérifié (sans le plugin, `XtermHost` et `addon-webgl` échouent avec l'erreur de l'intégration). `xtermHost()` notifie l'échec et ne mémorise plus la promesse rejetée. `freezePrototype` est conservé : le contrôle d'exécution en rend le coût acceptable. | Vitest `freeze-prototype.test.ts` (7 cas), `xterm-import.test.ts` (échoue sans la correction), `check-frozen.mjs` |
 | I-6 | corrigé | `cross-env` pour `dev:mock` et `build:mock` ; script `e2e` vers un fichier absent retiré. | job `windows` de la CI (`npm run build:mock`) |
-| I-7 | corrigé (à confirmer sous Windows) | `pty_smoke` : `/c chcp 65001 >NUL & echo é€ %CARTOUCHE_ROOT%`. Les tests ne passent plus par `argsOverride` (refusé depuis B-1) mais remplacent les arguments dans `SpawnParams`. Compilation du code `cfg(windows)` confiée à la CI. | `tests/pty_smoke.rs`, job `windows` |
+| I-7 | corrigé, vérifié sous Windows (10.5) | `pty_smoke` : `/c chcp 65001 >NUL & echo é€ %CARTOUCHE_ROOT%`. Les tests ne passent plus par `argsOverride` (refusé depuis B-1) mais remplacent les arguments dans `SpawnParams`. Compilation du code `cfg(windows)` confiée à la CI. | `tests/pty_smoke.rs`, job `windows` |
 | I-8 | corrigé | `.github/workflows/ci.yml` : ubuntu-latest (fmt, clippy, tests avec TeX réel, `cargo deny`, avis à jour, tsc, ESLint, Vitest, build, fumée) et windows-latest (`cargo check`/`clippy`/`test`, tsc, Vitest, build, build:mock, installeur NSIS et sa taille). `.github/workflows/e2e-windows.yml` (manuel) : application réelle sous WebView2 par tauri-driver et msedgedriver. | workflows ; `tests/e2e/smoke-real.mjs` exécuté localement contre l'application réelle Linux |
 | M-10 | corrigé | `smoke-mock.mjs` démarre lui-même `vite preview` et trouve Chrome, Chromium ou Edge (`scripts/browser.mjs`). | exécution : 33 vérifications, 0 échec |
 | M-11 | corrigé | Voir B-3. | `cargo deny check licenses` |
 | M-13 | partiel | Renvois « §7 » corrigés en « §8 » ; `aws-lc-sys` et Defender ajoutés au guide (voir 4.3). | relecture |
-| M-1 à M-9, M-12 | non corrigé | Hors périmètre de cette passe. M-12 (`.gitattributes` racine) reste ouvert : le guide recommande `core.autocrlf false` et la CI Windows le règle. | |
+| M-1 | corrigé (9 nov.) | `keybindings_import` et `keybindings_export` ne reçoivent plus de chemin : le cœur ouvre lui-même le dialogue natif (`tauri-plugin-dialog`, filtre JSON, confirmation d'écrasement par le dialogue d'enregistrement) et refuse tout fichier sans extension `.json`. Réponses : `KeybindingsFile \| null` et `AbsPath \| null` (`null` = annulé). | `settings.rs` (`keybindings_file_must_be_json`), Vitest (commandes envoyées sans argument) ; dialogue à vérifier à la main |
+| M-2 | corrigé (9 nov.) | `fitHistory` (`src/assistant/prompts.ts`) : les échanges les plus anciens (question et réponses, jamais séparées) sont retirés pour tenir dans `ai.numCtx` moins la réserve de réponse, le prompt système et le dernier message ; note « N messages anciens non envoyés au modèle » sur le tour. Estimation `estimateTokens` (caractères / 3,5) : approximative. | Vitest, 4 cas |
+| M-3 | corrigé (9 nov.) | Ligne de sortie des moteurs bornée à 1 Mio (`LINE_MAX`, émise par morceaux sans couper un caractère) ; ligne NDJSON bornée à 4 Mio (la dernière ligne de `/api/generate` porte `context`, environ 1 Mio à 128k jetons), écartée au-delà. | `runner.rs` (`splitter_caps_long_lines`), `client.rs` (`ndjson_oversized_line_dropped`) |
+| M-4 | corrigé (9 nov.) | Journaux et sortie des moteurs décodés ligne par ligne : UTF-8 strict, sinon Windows-1252 (`decode_tool_line`, `decode_tool_output`, `LineSplitter`). La console reste affichée en direct, ligne inachevée comprise (progression « [1] [2] »). Limite : une ligne CP1252 dont le seul octet non ASCII est en toute fin reste lue en UTF-8. | `textfile.rs`, `runner.rs` (4 tests du découpage), `diagnostics.rs` (`cp1252_log_keeps_accented_path`) |
+| M-9 | corrigé (9 nov.) | CSP complétée : `base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'` ; `tauri.windows.conf.json` n'en définit pas d'autre. | `tauri_config.rs` (`csp_closes_non_fetch_directives`) |
+| M-12 | corrigé (9 nov.) | `.gitattributes` racine : `* text=auto eol=lf` ; les fixtures gardent `* -text`. | `git ls-files --eol` |
+| M-5 à M-8 | non corrigé | Hors périmètre. | |
 
 ### 10.2 Demande de modification du contrat (8.4)
 
@@ -273,6 +279,7 @@ Deux évolutions rétrocompatibles côté réponses, à consigner dans `docs/ipc
 1. `TrustReason` gagne la valeur `projectSettings` (`src-tauri/src/ipc/types.rs`, `src/ipc/types.ts`) ; `pty_spawn` peut renvoyer `restricted` quand `argsOverride` ne correspond à aucune entrée de sous-menu ; `settings_set` en portée projet renvoie `invalidArgument` pour les clés sensibles hors confiance ; `compile_start` avec `trigger = open` renvoie `restricted` si la compilation à l'ouverture n'est pas effective.
 2. Nouvelle commande 65 `pdf_open_external` (sans argument, `void`, erreurs `noProject`, `notFound`, `spawnFailed`).
 3. Section 3.6 de la spec : « clés autorisées au niveau projet : `compile.*` » doit préciser que `compile.extraArgs`, `compile.shellEscape` et `compile.compileOnOpen` ne s'appliquent qu'aux dossiers approuvés.
+4. (M-1, 9 novembre) `keybindings_import` et `keybindings_export` ne prennent plus d'argument (`PathReq` retiré) ; ils renvoient respectivement `KeybindingsFile | null` et `AbsPath | null`, `null` signifiant que l'utilisateur a annulé le dialogue. Changement incompatible pour un client qui envoyait un chemin.
 
 ### 10.3 Vérifications relancées (Linux x86_64, Rust 1.97, Node 22.23)
 
@@ -293,4 +300,31 @@ Deux évolutions rétrocompatibles côté réponses, à consigner dans `docs/ipc
 
 ### 10.4 Reste à vérifier sous Windows
 
-Le premier passage du job `windows` de la CI (ou d'un PC Windows) doit confirmer : la compilation et `clippy -D warnings` du code `cfg(windows)` (dont les nouvelles fonctions `to_verbatim` et `cmd_via_env`) ; `pty_smoke` sous ConPTY avec `chcp 65001` ; le test des chemins de plus de 260 caractères et `ReplaceFileW` ; le lancement réel d'un profil `.cmd` (Claude Code installé par npm) depuis un compte dont le nom contient une espace ; l'ouverture d'URL et de PDF externes dans l'application installée ; la page de licence NSIS et la présence du dossier `licenses` après installation ; le workflow E2E Windows (version de msedgedriver alignée sur WebView2).
+Vérifié le 9 novembre sur un PC Windows (voir 10.5) : compilation et `clippy -D warnings` du code `cfg(windows)` ; `pty_smoke` sous ConPTY avec `chcp 65001` ; chemins de plus de 260 caractères et `ReplaceFileW` ; compilations réelles avec MiKTeX.
+
+Reste à confirmer : le lancement réel d'un profil `.cmd` (Claude Code installé par npm) depuis un compte dont le nom contient une espace (I-4) ; dans l'application, l'ouverture d'URL et de PDF externes, le dialogue natif des raccourcis (M-1), la note « messages anciens » de l'assistant (M-2) et la console en direct pendant une compilation ; la page de licence NSIS et le dossier `licenses` après installation ; le premier passage du job `windows` de la CI ; le workflow E2E Windows (version de msedgedriver alignée sur WebView2).
+
+### 10.5 Vérification sous Windows (9 novembre 2026)
+
+Windows 11 26200, Rust 1.97 MSVC, Visual Studio 2022, MiKTeX, Node 25.9. Première exécution réelle du code `cfg(windows)`. Elle a révélé cinq défauts propres à Windows, tous corrigés :
+
+| Défaut | Cause | Correction |
+|---|---|---|
+| Vitest : `terminal-restore.test.ts` ne se charge pas | module virtuel `@solid-refresh` transformé en URL `file:///@solid-refresh` invalide | `solid({ hot: false })` dans `vitest.config.ts` |
+| `clippy -D warnings` échoue | `Collect` (aide des tests Unix) jamais construit sous Windows | `#[cfg(unix)]` |
+| `ReplaceFileW` : erreur 123 | la forme `\\?\` ne convertit plus `/` en `\` | `to_verbatim_str` normalise les séparateurs |
+| Terminal figé après `exit` | sous ConPTY, la fin de l'enfant ne ferme pas le tube de sortie tant que le pseudo-console existe ; `pty:exit` jamais émis | un fil attend le processus puis libère le master (`ClosePseudoConsole`) ; le test répond à `ESC[6n` comme xterm.js |
+| BibTeX : « I couldn't open database file » | Perl MSYS de Git : latexmk met des chemins `/c/...` dans `BIBINPUTS`, illisibles par BibTeX natif | Perl MSYS ou Cygwin écarté sous Windows ; repli sur tlperl, sinon recette directe |
+
+| Commande | Résultat |
+|---|---|
+| `scripts/build.sh --debug` | build réel en 6 min 33 s, 0 erreur, 0 avertissement ; l'application démarre |
+| `cargo fmt --all --check` | propre |
+| `cargo clippy --workspace --all-targets -- -D warnings` | propre |
+| `cargo test --workspace --no-fail-fast -- --include-ignored --skip perf_` | 0 échec (cœur : 116 tests unitaires ; compilations réelles MiKTeX : 3/3) |
+| `npx tsc --noEmit`, `npm run lint` | propres |
+| `npx vitest run` | 9 fichiers, 83 tests réussis |
+| `npm run build` / `npm run build:mock` | 237,0 Ko gzip (budget 250 Ko), 36 chunks sous prototype gelé, 0 échec |
+| `scripts/build.sh --mock` puis `smoke-mock.mjs` | fumée : tout est vert |
+
+Remarques : sur ce poste, aucun Perl Windows natif n'est installé ; Cartouche y utilise donc la recette directe (latexmk sous MiKTeX demande Strawberry Perl). Le nom du compte ne contient pas d'espace, I-4 n'a donc pas pu être vérifié en conditions réelles.
