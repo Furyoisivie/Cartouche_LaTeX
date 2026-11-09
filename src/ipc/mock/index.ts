@@ -504,8 +504,9 @@ export function createMockBackend(scn: Scenario = readScenario()): Backend {
     },
     keybindings_get: () => keybindings,
     keybindings_set: ({ req }: { req: T.KeybindingsFile }) => { keybindings = req; save('keys', req); },
-    keybindings_import: () => keybindings,
-    keybindings_export: () => undefined,
+    // Le cœur ouvre le dialogue (M-1) : le mock simule un fichier choisi, sans chemin venant du webview.
+    keybindings_import: (): T.KeybindingsFile | null => keybindings,
+    keybindings_export: (): T.AbsPath | null => 'C:\\Users\\iker\\keybindings.json',
     workspace_get: () => { requireProject(); return workspace; },
     workspace_set: ({ req }: { req: T.WorkspaceBlob }) => {
       requireProject();

@@ -70,8 +70,9 @@ export const settingsSet = (r: { scope: T.SettingsScope; patch: T.SettingsPatch 
   req<T.SettingsSnapshot>('settings_set', r);
 export const keybindingsGet = () => call<T.KeybindingsFile>('keybindings_get');
 export const keybindingsSet = (r: T.KeybindingsFile) => req<void>('keybindings_set', r);
-export const keybindingsImport = (r: { path: T.AbsPath }) => req<T.KeybindingsFile>('keybindings_import', r);
-export const keybindingsExport = (r: { path: T.AbsPath }) => req<void>('keybindings_export', r);
+// M-1 : le cœur ouvre lui-même le dialogue natif, le webview ne fournit aucun chemin ; `null` = annulé.
+export const keybindingsImport = () => call<T.KeybindingsFile | null>('keybindings_import');
+export const keybindingsExport = () => call<T.AbsPath | null>('keybindings_export');
 // ---- Espace de travail
 export const workspaceGet = () => call<T.WorkspaceBlob | null>('workspace_get');
 export const workspaceSet = (r: T.WorkspaceBlob) => req<void>('workspace_set', r);

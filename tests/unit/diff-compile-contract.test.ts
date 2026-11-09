@@ -7,7 +7,8 @@ import { history, undo } from '@codemirror/commands';
 import { diffSlot } from '../../src/editor/cm/extensionSlots';
 import { acceptAll, acceptHunk, hasDiff, lineEdits, propose, rejectAll, rejectHunk, remainingChunks } from '../../src/editor/diff/DiffController';
 import { announce, initialCompile, reduceCompile } from '../../src/state/compile';
-import { COMMAND_NAMES } from '../../src/ipc/commands';
+import { COMMAND_NAMES, keybindingsExport, keybindingsImport } from '../../src/ipc/commands';
+import { setBackendForTests } from '../../src/ipc/transport';
 import { EVENT_NAMES } from '../../src/ipc/events';
 import { createMockBackend } from '../../src/ipc/mock';
 import { readScenario } from '../../src/ipc/mock/scenarios';
@@ -125,6 +126,14 @@ describe('contrat IPC (3.4.2, 3.4.3)', () => {
     createMockBackend(readScenario('?scenario=compileSuccess&mockSpeed=50'));
     const handlers = (window as unknown as { __cartoucheMock: { handlers: Record<string, unknown> } }).__cartoucheMock.handlers;
     expect(COMMAND_NAMES.filter((c) => typeof handlers[c] !== 'function')).toEqual([]);
+  });
+  it('M-1 : import/export des raccourcis sans chemin fourni par le webview', async () => {
+    const calls: [string, unknown][] = [];
+    const real = createMockBackend(readScenario(''));
+    setBackendForTests({ ...real, invoke: <R>(cmd: string, args?: Record<string, unknown>) => { calls.push([cmd, args]); return real.invoke<R>(cmd, args); } });
+    expect(await keybindingsImport()).toMatchObject({ version: 1 });
+    expect(typeof (await keybindingsExport())).toBe('string');
+    expect(calls).toEqual([['keybindings_import', undefined], ['keybindings_export', undefined]]);
   });
   it('erreur IPC typée pour une commande inconnue', async () => {
     const b = createMockBackend(readScenario(''));
