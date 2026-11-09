@@ -137,9 +137,23 @@ pub const LINE_MAX: usize = 1024 * 1024;
 /// Découpe un flux d'octets en lignes, décodées une à une une fois complètes
 /// (M-4 : UTF-8 strict, sinon Windows-1252 ; un caractère coupé entre deux
 /// blocs est recollé avant le décodage). Le tampon est borné par `max` (M-3).
+///
+/// En plus des lignes complètes (analyse, console conservée), `push` rend le
+/// texte à afficher tout de suite : la partie de ligne arrivée, même sans `\n`
+/// (progression « [1] [2] [3] » de pdfTeX), sans jamais répéter ce qui a déjà
+/// été affiché ni couper un caractère UTF-8.
 pub struct LineSplitter {
     buf: Vec<u8>,
     max: usize,
+    /// Octets de la ligne en cours (début de `buf`) déjà rendus à l'affichage.
+    shown: usize,
+}
+
+/// Résultat d'un `push` : lignes complètes et texte à afficher en direct.
+#[derive(Debug, Default, PartialEq)]
+pub struct Pushed {
+    pub lines: Vec<String>,
+    pub live: String,
 }
 
 impl LineSplitter {
@@ -147,14 +161,15 @@ impl LineSplitter {
         Self {
             buf: Vec::new(),
             max: max.max(4),
+            shown: 0,
         }
     }
 
     /// Segments décodés : lignes terminées par `\n` (inclus), ou morceaux de
-    /// `max` octets au plus pour une ligne trop longue.
-    pub fn push(&mut self, bytes: &[u8]) -> Vec<String> {
+    /// `max` octets au plus pour une ligne trop longue ; et texte en direct.
+    pub fn push(&mut self, bytes: &[u8]) -> Pushed {
         self.buf.extend_from_slice(bytes);
-        let mut out = Vec::new();
+        let mut out = Pushed::default();
         let mut start = 0;
         loop {
             let rest = &self.buf[start..];
@@ -163,21 +178,40 @@ impl LineSplitter {
                 _ if rest.len() >= self.max => utf8_cut(&rest[..self.max]),
                 _ => break,
             };
-            out.push(decode_tool_line(&rest[..end]).into_owned());
+            // Ce qui n'a pas encore été affiché de cette ligne.
+            let skip = self.shown.min(end);
+            out.live.push_str(&decode_tool_line(&rest[skip..end]));
+            self.shown -= skip;
+            out.lines.push(decode_tool_line(&rest[..end]).into_owned());
             start += end;
         }
         self.buf.drain(..start);
+        // Ligne inachevée : affiche la partie nouvelle, jusqu'au dernier caractère complet.
+        let pending = &self.buf[self.shown..];
+        let upto = match std::str::from_utf8(pending) {
+            Err(e) if e.error_len().is_none() => e.valid_up_to(),
+            _ => pending.len(),
+        };
+        if upto > 0 {
+            out.live.push_str(&decode_tool_line(&pending[..upto]));
+            self.shown += upto;
+        }
         out
     }
 
     /// Reste du flux sans `\n` final.
-    pub fn finish(&mut self) -> Option<String> {
+    pub fn finish(&mut self) -> Pushed {
         if self.buf.is_empty() {
-            return None;
+            return Pushed::default();
         }
-        let s = decode_tool_line(&self.buf).into_owned();
+        let live = decode_tool_line(&self.buf[self.shown.min(self.buf.len())..]).into_owned();
+        let line = decode_tool_line(&self.buf).into_owned();
         self.buf.clear();
-        Some(s)
+        self.shown = 0;
+        Pushed {
+            lines: vec![line],
+            live,
+        }
     }
 }
 
@@ -321,17 +355,20 @@ pub async fn exec(
     let mut splitters = [LineSplitter::new(LINE_MAX), LineSplitter::new(LINE_MAX)];
     let mut installing: Option<String> = None;
     let handle = |stream: OutputStream,
-                  segments: Vec<String>,
+                  pushed: Pushed,
                   timer: &mut StallTimer,
                   output: &mut String,
                   installing: &mut Option<String>| {
+        // Affichage en direct, y compris une ligne inachevée.
+        if !pushed.live.is_empty() {
+            sink.output(stream, &pushed.live);
+        }
+        let segments = pushed.lines;
         if segments.is_empty() {
             return;
         }
-        let text = segments.concat();
-        sink.output(stream, &text);
         if output.len() < CONSOLE_MAX {
-            output.push_str(&text);
+            output.push_str(&segments.concat());
         }
         for seg in &segments {
             let line = seg.strip_suffix('\n').unwrap_or(seg).trim_end_matches('\r');
@@ -372,14 +409,14 @@ pub async fn exec(
                     if !b.is_empty() {
                         timer.touch();
                     }
-                    let segs = splitters[stream_idx(s)].push(&b);
-                    handle(s, segs, &mut timer, &mut output, &mut installing);
+                    let pushed = splitters[stream_idx(s)].push(&b);
+                    handle(s, pushed, &mut timer, &mut output, &mut installing);
                 }
                 None => {
                     // Dernière ligne sans `\n` final.
                     for s in [OutputStream::Stdout, OutputStream::Stderr] {
-                        let segs: Vec<String> = splitters[stream_idx(s)].finish().into_iter().collect();
-                        handle(s, segs, &mut timer, &mut output, &mut installing);
+                        let pushed = splitters[stream_idx(s)].finish();
+                        handle(s, pushed, &mut timer, &mut output, &mut installing);
                     }
                     break;
                 }
@@ -670,26 +707,57 @@ mod tests {
     fn splitter_cp1252_line() {
         // Ancien MiKTeX : sortie dans la page de code ANSI (M-4).
         let mut s = LineSplitter::new(LINE_MAX);
+        let p = s.push(b"(./M\xE9moire.tex\r\nPackage: caf\xC3\xA9\n");
         assert_eq!(
-            s.push(b"(./M\xE9moire.tex\r\nPackage: caf\xC3\xA9\n"),
+            p.lines,
             vec!["(./Mémoire.tex\r\n".to_string(), "Package: café\n".into()]
         );
-        assert_eq!(s.finish(), None);
+        assert_eq!(p.live, "(./Mémoire.tex\r\nPackage: café\n");
+        assert_eq!(s.finish(), Pushed::default());
     }
 
     #[test]
     fn splitter_utf8_split_across_chunks() {
-        // Un caractère UTF-8 coupé entre deux blocs est recollé avant le décodage.
+        // Un caractère UTF-8 coupé entre deux blocs est recollé avant le décodage ; l'affichage
+        // en direct ne répète rien et ne montre jamais de caractère coupé.
         let text = "Mémoire € — fin\nsuite é\n";
         let bytes = text.as_bytes();
         for cut in 1..bytes.len() {
             let mut s = LineSplitter::new(LINE_MAX);
-            let mut v = s.push(&bytes[..cut]);
-            v.extend(s.push(&bytes[cut..]));
-            v.extend(s.finish());
-            assert_eq!(v.concat(), text, "coupure à l'octet {cut}");
-            assert_eq!(v.len(), 2, "coupure à l'octet {cut}");
+            let (a, b, c) = (s.push(&bytes[..cut]), s.push(&bytes[cut..]), s.finish());
+            let lines: Vec<String> = [a.lines, b.lines, c.lines].concat();
+            assert_eq!(lines.concat(), text, "coupure à l'octet {cut}");
+            assert_eq!(lines.len(), 2, "coupure à l'octet {cut}");
+            assert_eq!(
+                a.live + &b.live + &c.live,
+                text,
+                "direct, coupure à l'octet {cut}"
+            );
         }
+    }
+
+    #[test]
+    fn splitter_shows_unfinished_line_live() {
+        // Progression de pdfTeX sur une seule ligne : visible au fur et à mesure, pas à la fin.
+        let mut s = LineSplitter::new(LINE_MAX);
+        let p = s.push(b"[1] [2");
+        assert!(p.lines.is_empty());
+        assert_eq!(p.live, "[1] [2");
+        let p = s.push(b"] [3]");
+        assert!(p.lines.is_empty());
+        assert_eq!(p.live, "] [3]");
+        // Fin de ligne : la ligne complète part à l'analyse, seul le reste est affiché.
+        let p = s.push(b" (./M\xE9moire.aux)\n");
+        assert_eq!(p.lines, vec!["[1] [2] [3] (./Mémoire.aux)\n".to_string()]);
+        assert_eq!(p.live, " (./Mémoire.aux)\n");
+        // Octet CP1252 isolé en fin de bloc : retenu, puis affiché décodé avec la suite.
+        let p = s.push(b"caf\xE9");
+        assert_eq!(p.live, "caf");
+        let p = s.push(b" noir");
+        assert_eq!(p.live, "é noir");
+        let f = s.finish();
+        assert_eq!(f.lines, vec!["café noir".to_string()]);
+        assert_eq!(f.live, "");
     }
 
     #[test]
@@ -698,12 +766,17 @@ mod tests {
         let mut s = LineSplitter::new(LINE_MAX);
         let chunk = "é".repeat(8 * 1024); // 16 Kio
         let mut segs = Vec::new();
+        let mut live = String::new();
+        let mut take = |p: Pushed| {
+            segs.extend(p.lines);
+            live.push_str(&p.live);
+        };
         for _ in 0..200 {
-            segs.extend(s.push(chunk.as_bytes()));
+            take(s.push(chunk.as_bytes()));
             assert!(s.buf.len() < LINE_MAX);
         }
-        segs.extend(s.push(b"\nok\n"));
-        segs.extend(s.finish());
+        take(s.push(b"\nok\n"));
+        take(s.finish());
         assert!(segs.len() >= 3);
         for seg in &segs {
             assert!(seg.len() <= LINE_MAX);
@@ -711,10 +784,11 @@ mod tests {
         }
         assert_eq!(segs.last().unwrap(), "ok\n");
         assert_eq!(segs.concat().len(), 200 * chunk.len() + 4);
+        assert_eq!(live, segs.concat(), "affichage en direct sans doublon");
         // Coupe impaire : jamais au milieu d'un caractère.
         let mut s = LineSplitter::new(5);
-        assert_eq!(s.push("aéééé".as_bytes()), vec!["aéé".to_string()]);
-        assert_eq!(s.finish().as_deref(), Some("éé"));
+        assert_eq!(s.push("aéééé".as_bytes()).lines, vec!["aéé".to_string()]);
+        assert_eq!(s.finish().lines, vec!["éé".to_string()]);
     }
 
     #[test]
