@@ -1,0 +1,3 @@
+# Fins de ligne LF partout, quel que soit core.autocrlf (M-12 de la revue).
+# Les fixtures gardent leurs octets exacts grâce à leur propre `* -text`.
+* text=auto eol=lf
