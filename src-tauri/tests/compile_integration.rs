@@ -45,7 +45,7 @@ async fn compile(e: &Env, project: &str, root: Option<&str>) -> CompileResult {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-#[ignore = "nécessite une distribution TeX (CI Windows)"]
+#[ignore = "nécessite une distribution TeX (CI Linux)"]
 async fn real_projects() {
     let _g = SERIAL.lock().await;
     for (proj, root, expect_ok) in [
@@ -89,7 +89,7 @@ async fn real_projects() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-#[ignore = "nécessite une distribution TeX (CI Windows)"]
+#[ignore = "nécessite une distribution TeX (CI Linux)"]
 async fn cancel_leaves_no_process() {
     let _g = SERIAL.lock().await;
     let e = env_with("simple");
@@ -145,7 +145,7 @@ async fn cancel_leaves_no_process() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-#[ignore = "nécessite XeLaTeX (CI Windows)"]
+#[ignore = "nécessite XeLaTeX (CI Linux)"]
 async fn magic_xelatex() {
     let _g = SERIAL.lock().await;
     let e = env_with("magic-xelatex");

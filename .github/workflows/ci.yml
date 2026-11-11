@@ -27,12 +27,15 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Dépendances système (WebKitGTK, TeX Live minimal pour les tests réels)
+      - name: Dépendances système (WebKitGTK, TeX Live pour les tests réels)
+        # texlive-xetex : test magic_xelatex (sans xelatex, la recette se replie sur pdfTeX).
+        # texlive-latex-extra : subfiles.sty (projet de test « subfiles »).
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev \
-            latexmk texlive-latex-base texlive-latex-recommended texlive-lang-french
+            latexmk texlive-latex-base texlive-latex-recommended texlive-lang-french \
+            texlive-xetex texlive-latex-extra
       - name: Chaîne Rust (rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
