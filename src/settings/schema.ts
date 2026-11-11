@@ -13,7 +13,7 @@ export const CATEGORIES: { id: CategoryId; label: string; v1?: boolean }[] = [
   { id: 'providers', label: "Fournisseurs d'IA" },
   { id: 'agents', label: 'Agents', v1: true },
   { id: 'keys', label: 'Raccourcis' },
-  { id: 'kb', label: 'Base de connaissances', v1: true },
+  { id: 'kb', label: 'Base de connaissances' },
   { id: 'advanced', label: 'Avancé' },
 ];
 
