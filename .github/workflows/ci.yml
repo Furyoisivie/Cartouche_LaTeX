@@ -113,6 +113,12 @@ jobs:
         run: node scripts/gen-notices.mjs --check
       - name: Installeur NSIS
         run: npm run tauri build -- --bundles nsis
+      - name: Fumée release (binaire démarre sans crasher, P0.3)
+        # Comble le trou P0.3 : la CI validait la production de l'installeur
+        # mais pas le lancement effectif. Un conflit log/tracing crashait
+        # l'application au boot (commit 19755a7) sans que la CI s'en aperçoive.
+        # Lance cartouche.exe, attend 15 s, vérifie qu'il est toujours vivant.
+        run: pwsh -NoProfile -File scripts/smoke-release.ps1 -Seconds 15
       - name: Taille de l'installeur (cible 15 Mo)
         run: |
           $f = Get-ChildItem target\release\bundle\nsis\*-setup.exe | Select-Object -First 1
