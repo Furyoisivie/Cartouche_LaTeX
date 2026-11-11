@@ -42,7 +42,10 @@ fn degrades_gracefully_when_cargo_deny_missing() {
     let findings = &result.reports[0].findings;
     assert_eq!(findings.len(), 1);
     assert_eq!(findings[0].id, "security/tool/missing");
-    assert!(!result.has_blocking(), "l'absence d'outil n'est pas bloquante");
+    assert!(
+        !result.has_blocking(),
+        "l'absence d'outil n'est pas bloquante"
+    );
     // Aucune commande externe n'a dû être tentée, donc aucun tool_output.
     assert!(result.reports[0].tool_outputs.is_empty());
 }

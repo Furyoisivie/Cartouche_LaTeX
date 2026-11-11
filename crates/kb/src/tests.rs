@@ -59,7 +59,13 @@ fn ingest_is_idempotent_on_same_content() {
 fn ingest_updates_in_place_on_content_change() {
     let kb = Kb::open_in_memory().unwrap();
     let id1 = kb
-        .ingest(doc("sty", "iker.sty", "iker.sty", "% v1\n\\def\\a{A}\n", &[]))
+        .ingest(doc(
+            "sty",
+            "iker.sty",
+            "iker.sty",
+            "% v1\n\\def\\a{A}\n",
+            &[],
+        ))
         .unwrap();
     let id2 = kb
         .ingest(doc(
@@ -72,8 +78,15 @@ fn ingest_updates_in_place_on_content_change() {
         .unwrap();
     assert_eq!(id1, id2, "mise à jour en place => id conservé");
     let hits = kb.search_fts("v2", 10).unwrap();
-    assert_eq!(hits.len(), 1, "après update, seule la nouvelle version est indexée");
-    assert_eq!(hits[0].meta, vec![("version".to_string(), "1.1".to_string())]);
+    assert_eq!(
+        hits.len(),
+        1,
+        "après update, seule la nouvelle version est indexée"
+    );
+    assert_eq!(
+        hits[0].meta,
+        vec![("version".to_string(), "1.1".to_string())]
+    );
 }
 
 #[test]
@@ -108,7 +121,10 @@ fn search_fts_finds_by_commands_and_sorts_by_relevance() {
     assert!(!hits.is_empty(), "au moins un hit pour « tikz »");
     // Le doc qui ne parle que de tikz doit être strictement mieux noté que
     // celui qui ne le mentionne qu'une fois.
-    let tikz_cwl = hits.iter().find(|h| h.source_path == "pkg/tikz.cwl").unwrap();
+    let tikz_cwl = hits
+        .iter()
+        .find(|h| h.source_path == "pkg/tikz.cwl")
+        .unwrap();
     let iker_sty = hits.iter().find(|h| h.source_path == "iker.sty").unwrap();
     assert!(
         tikz_cwl.score >= iker_sty.score,
@@ -131,7 +147,10 @@ fn search_is_diacritics_insensitive() {
     ))
     .unwrap();
     let hits = kb.search_fts("memoire", 5).unwrap();
-    assert!(!hits.is_empty(), "le tokenizer remove_diacritics doit matcher « mémoire »");
+    assert!(
+        !hits.is_empty(),
+        "le tokenizer remove_diacritics doit matcher « mémoire »"
+    );
     let hits2 = kb.search_fts("résumé", 5).unwrap();
     assert!(!hits2.is_empty(), "et doit aussi matcher avec accents");
 }
@@ -164,9 +183,12 @@ fn forget_deletes_from_fts_and_meta() {
 #[test]
 fn stats_groups_by_source_kind() {
     let kb = Kb::open_in_memory().unwrap();
-    kb.ingest(doc("cwl", "pkg/a.cwl", "a", "\\alpha", &[])).unwrap();
-    kb.ingest(doc("cwl", "pkg/b.cwl", "b", "\\beta", &[])).unwrap();
-    kb.ingest(doc("sty", "u/iker.sty", "iker", "...", &[])).unwrap();
+    kb.ingest(doc("cwl", "pkg/a.cwl", "a", "\\alpha", &[]))
+        .unwrap();
+    kb.ingest(doc("cwl", "pkg/b.cwl", "b", "\\beta", &[]))
+        .unwrap();
+    kb.ingest(doc("sty", "u/iker.sty", "iker", "...", &[]))
+        .unwrap();
     let s = kb.stats().unwrap();
     assert_eq!(s.documents, 3);
     let kinds: std::collections::HashMap<_, _> = s.by_source_kind.into_iter().collect();
@@ -272,22 +294,32 @@ fn hybrid_merges_fts_and_vec_ranks() {
     let kb = Kb::open_in_memory().unwrap();
     // Trois docs : seul `a` a « tikz » dans son texte ET un embedding proche.
     // `b` n'a que l'embedding proche, `c` n'a que le texte proche.
-    let a = kb.ingest(doc("cwl", "tikz.cwl", "tikz", "\\tikz draw", &[])).unwrap();
-    let b = kb.ingest(doc("sty", "x.sty", "x", "contenu sans mot-clé", &[])).unwrap();
-    let _c = kb.ingest(doc("ref", "r.md", "R", "tikz ailleurs", &[])).unwrap();
+    let a = kb
+        .ingest(doc("cwl", "tikz.cwl", "tikz", "\\tikz draw", &[]))
+        .unwrap();
+    let b = kb
+        .ingest(doc("sty", "x.sty", "x", "contenu sans mot-clé", &[]))
+        .unwrap();
+    let _c = kb
+        .ingest(doc("ref", "r.md", "R", "tikz ailleurs", &[]))
+        .unwrap();
     kb.attach_embedding(a, &one_hot(1)).unwrap();
     kb.attach_embedding(b, &one_hot(1)).unwrap();
     // Pas d'embedding sur c.
 
     let hits = kb.search_hybrid("tikz", Some(&one_hot(1)), 3).unwrap();
     assert_eq!(hits.len(), 3);
-    assert_eq!(hits[0].doc_id, a, "a (match des deux rangs) doit arriver premier");
+    assert_eq!(
+        hits[0].doc_id, a,
+        "a (match des deux rangs) doit arriver premier"
+    );
 }
 
 #[test]
 fn hybrid_without_embedding_falls_back_to_fts() {
     let kb = Kb::open_in_memory().unwrap();
-    kb.ingest(doc("ref", "a", "A", "tikz dessine un noeud", &[])).unwrap();
+    kb.ingest(doc("ref", "a", "A", "tikz dessine un noeud", &[]))
+        .unwrap();
     kb.ingest(doc("ref", "b", "B", "autre chose", &[])).unwrap();
     let hits = kb.search_hybrid("tikz", None, 2).unwrap();
     assert_eq!(hits.len(), 1);
@@ -308,5 +340,9 @@ fn fts_query_sanitization_escapes_operators() {
     // Sans sanitisation, `-bar` serait interprété comme un opérateur « not »
     // et NOT serait un mot-clé. On veut que la recherche reste littérale.
     let hits = kb.search_fts("NOT really", 5).unwrap();
-    assert_eq!(hits.len(), 1, "la sanitisation force la recherche littérale");
+    assert_eq!(
+        hits.len(),
+        1,
+        "la sanitisation force la recherche littérale"
+    );
 }

@@ -6,8 +6,8 @@
 use std::fs;
 use std::path::PathBuf;
 
-use kb::ingest;
 use kb::Kb;
+use kb::ingest;
 
 fn write(path: &PathBuf, content: &str) {
     if let Some(p) = path.parent() {

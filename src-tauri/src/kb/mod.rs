@@ -37,10 +37,7 @@ pub struct KbService {
 impl KbService {
     /// Ouvre la base. Si `ollama` est fourni, les commandes qui calculent des
     /// embeddings l'utilisent ; sinon elles retournent `Ok(None)` ou dégradent.
-    pub fn open(
-        path: &Path,
-        ollama: Option<Arc<OllamaService>>,
-    ) -> Result<Arc<Self>, IpcError> {
+    pub fn open(path: &Path, ollama: Option<Arc<OllamaService>>) -> Result<Arc<Self>, IpcError> {
         let kb = kb::Kb::open(path).map_err(map_err)?;
         Ok(Arc::new(Self {
             kb: Mutex::new(kb),

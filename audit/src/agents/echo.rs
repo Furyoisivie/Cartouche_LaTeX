@@ -40,9 +40,8 @@ impl Agent for EchoAgent {
     fn refine_level_2(&self, mut prev: AgentReport, _ctx: &AuditContext) -> AgentReport {
         // Pas de LLM : on documente juste la transition de niveau pour
         // montrer que le harnais appelle bien refine au N2.
-        prev.reasoning = Some(
-            "Agent echo : aucun raisonnement LLM à ce niveau (démonstration).".into(),
-        );
+        prev.reasoning =
+            Some("Agent echo : aucun raisonnement LLM à ce niveau (démonstration).".into());
         prev
     }
 }

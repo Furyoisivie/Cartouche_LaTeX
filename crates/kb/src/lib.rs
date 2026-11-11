@@ -48,9 +48,7 @@ fn ensure_vec_registered() {
             *const rusqlite::ffi::sqlite3_api_routines,
         ) -> std::os::raw::c_int;
         unsafe {
-            let entry: EntryFn = std::mem::transmute(
-                sqlite_vec::sqlite3_vec_init as *const (),
-            );
+            let entry: EntryFn = std::mem::transmute(sqlite_vec::sqlite3_vec_init as *const ());
             rusqlite::ffi::sqlite3_auto_extension(Some(entry));
         }
     });
@@ -463,9 +461,9 @@ impl Kb {
         let documents: i64 = self
             .conn
             .query_row("SELECT COUNT(*) FROM doc", [], |r| r.get(0))?;
-        let bytes_total: i64 = self
-            .conn
-            .query_row("SELECT COALESCE(SUM(bytes),0) FROM doc", [], |r| r.get(0))?;
+        let bytes_total: i64 =
+            self.conn
+                .query_row("SELECT COALESCE(SUM(bytes),0) FROM doc", [], |r| r.get(0))?;
         let mut stmt = self.conn.prepare(
             "SELECT source_kind, COUNT(*) FROM doc GROUP BY source_kind ORDER BY source_kind",
         )?;

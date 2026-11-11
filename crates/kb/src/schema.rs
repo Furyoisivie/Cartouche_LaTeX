@@ -17,11 +17,9 @@ pub fn apply(conn: &Connection) -> Result<()> {
         [],
     )?;
     let current: Option<i64> = conn
-        .query_row(
-            "SELECT MAX(version) FROM schema_version",
-            [],
-            |r| r.get::<_, Option<i64>>(0),
-        )
+        .query_row("SELECT MAX(version) FROM schema_version", [], |r| {
+            r.get::<_, Option<i64>>(0)
+        })
         .unwrap_or(None);
     let current = current.unwrap_or(0);
 

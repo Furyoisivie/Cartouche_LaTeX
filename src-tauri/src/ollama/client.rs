@@ -443,7 +443,11 @@ impl OllamaClient {
                     408 | 504 => ErrorCode::Timeout,
                     _ => ErrorCode::Network,
                 },
-                format!("Ollama embed {}: {}", status.as_u16(), body.chars().take(240).collect::<String>()),
+                format!(
+                    "Ollama embed {}: {}",
+                    status.as_u16(),
+                    body.chars().take(240).collect::<String>()
+                ),
             ));
         }
         let parsed: Resp = r.json().await.map_err(|e| net_err(&self.host, e))?;

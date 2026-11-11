@@ -31,5 +31,6 @@ fn run_stamp() -> String {
 
 /// ISO-8601 UTC d'une date connue, utilisé pour horodater les ToolOutputs.
 pub fn iso8601(ts: OffsetDateTime) -> String {
-    ts.format(&Iso8601::DEFAULT).unwrap_or_else(|_| "unknown".into())
+    ts.format(&Iso8601::DEFAULT)
+        .unwrap_or_else(|_| "unknown".into())
 }

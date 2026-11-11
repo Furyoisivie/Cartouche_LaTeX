@@ -120,8 +120,8 @@ fn credential_manager_roundtrip() {
         .arg("/list")
         .output()
         .expect("cmdkey disponible");
-    let listing = String::from_utf8_lossy(&out.stdout).to_string()
-        + &String::from_utf8_lossy(&out.stderr);
+    let listing =
+        String::from_utf8_lossy(&out.stdout).to_string() + &String::from_utf8_lossy(&out.stderr);
     assert!(
         listing.contains("fr.cartouche.app"),
         "le service fr.cartouche.app doit figurer dans la sortie de cmdkey /list (sortie reçue : {} octets)",
@@ -184,9 +184,7 @@ async fn ollama_local_tags_and_chat() {
     // Premier appel : le modèle peut avoir besoin d'être chargé en VRAM/RAM.
     let resp = timeout(
         Duration::from_secs(120),
-        http.post(format!("{base}/api/chat"))
-            .json(&body)
-            .send(),
+        http.post(format!("{base}/api/chat")).json(&body).send(),
     )
     .await
     .expect("délai dépassé à l'envoi (chargement du modèle ?)")

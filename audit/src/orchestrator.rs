@@ -9,9 +9,7 @@ use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{
-    Agent, AgentReport, AuditContext, Finding, Level, Proposal, Result, Severity,
-};
+use crate::{Agent, AgentReport, AuditContext, Finding, Level, Proposal, Result, Severity};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -63,7 +61,10 @@ impl Orchestrator {
                     s.spawn(move || a.run_level_1(&ctx))
                 })
                 .collect();
-            handles.into_iter().map(|h| h.join().expect("agent a paniqué")).collect()
+            handles
+                .into_iter()
+                .map(|h| h.join().expect("agent a paniqué"))
+                .collect()
         });
 
         // N2 : chaque agent peut raffiner son rapport (optionnellement via LLM).
@@ -78,7 +79,10 @@ impl Orchestrator {
                         s.spawn(move || a.refine_level_2(prev, &ctx))
                     })
                     .collect();
-                handles.into_iter().map(|h| h.join().expect("agent a paniqué")).collect()
+                handles
+                    .into_iter()
+                    .map(|h| h.join().expect("agent a paniqué"))
+                    .collect()
             });
         }
 

@@ -321,7 +321,8 @@ fn import_one(
     source_kind: &str,
     extra_meta: &[(&str, &str)],
 ) -> Result<bool, KbError> {
-    let text = read_text(p).map_err(|e| KbError::Invalid(format!("lecture {}: {e}", p.display())))?;
+    let text =
+        read_text(p).map_err(|e| KbError::Invalid(format!("lecture {}: {e}", p.display())))?;
     let rel = rel_path(root, p);
     let stem = file_stem_lossy(p);
     let doc = Document {

@@ -31,7 +31,10 @@ fn level_1_runs_echo_without_blocking() {
     assert_eq!(result.reports[0].agent, "echo");
     assert_eq!(result.reports[0].findings.len(), 1);
     assert_eq!(result.reports[0].findings[0].id, "echo/demo/started");
-    assert!(!result.has_blocking(), "l'agent echo ne doit jamais bloquer");
+    assert!(
+        !result.has_blocking(),
+        "l'agent echo ne doit jamais bloquer"
+    );
     assert!(result.contradictions.is_empty());
     assert!(result.proposals.is_empty());
     assert!(result.reports[0].reasoning.is_none(), "pas de LLM au N1");
@@ -43,7 +46,10 @@ fn level_2_adds_reasoning_marker() {
     ctx.level = Level::DeepMulti;
     let agents: Vec<Arc<dyn Agent>> = vec![Arc::new(EchoAgent)];
     let result = Orchestrator::run(Level::DeepMulti, &agents, &ctx).unwrap();
-    assert!(result.reports[0].reasoning.is_some(), "le N2 appelle refine");
+    assert!(
+        result.reports[0].reasoning.is_some(),
+        "le N2 appelle refine"
+    );
 }
 
 #[test]

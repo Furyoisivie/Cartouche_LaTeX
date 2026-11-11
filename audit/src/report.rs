@@ -19,7 +19,11 @@ pub fn write(trace_dir: &Path, result: &AuditResult) -> Result<()> {
 
 pub fn render_markdown(result: &AuditResult) -> String {
     let mut s = String::new();
-    let _ = writeln!(s, "# Rapport d'audit Cartouche (niveau {})\n", result.level.as_u8());
+    let _ = writeln!(
+        s,
+        "# Rapport d'audit Cartouche (niveau {})\n",
+        result.level.as_u8()
+    );
     let _ = writeln!(
         s,
         "Durée totale : {} ms. Agents : {}. Contradictions : {}. Propositions : {}.\n",
@@ -72,7 +76,12 @@ pub fn render_markdown(result: &AuditResult) -> String {
                     f.source_tool
                 );
                 if let Some(loc) = &f.location {
-                    let _ = writeln!(s, "  - Localisation : `{}`:{}", loc.rel, loc.line.unwrap_or(0));
+                    let _ = writeln!(
+                        s,
+                        "  - Localisation : `{}`:{}",
+                        loc.rel,
+                        loc.line.unwrap_or(0)
+                    );
                 }
             }
             let _ = writeln!(s);

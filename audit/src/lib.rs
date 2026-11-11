@@ -42,9 +42,9 @@ pub type Result<T> = std::result::Result<T, AuditError>;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Level {
-    Passive,     // N1
-    DeepMulti,   // N2
-    Propose,     // N3
+    Passive,   // N1
+    DeepMulti, // N2
+    Propose,   // N3
 }
 
 impl Level {

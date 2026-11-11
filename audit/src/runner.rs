@@ -119,7 +119,10 @@ pub fn is_tool_available(prog: &str, subcommand: Option<&str>) -> bool {
     if let Some(sub) = subcommand {
         c.arg(sub);
     }
-    c.arg("--version").output().map(|o| o.status.success()).unwrap_or(false)
+    c.arg("--version")
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false)
 }
 
 fn archive(
@@ -139,7 +142,9 @@ fn archive(
     let rel = PathBuf::from("tools").join(agent).join(&fname);
     let body = format!(
         "# commande : {command}\n# exit : {}\n\n--- stdout ---\n{stdout}\n--- stderr ---\n{stderr}",
-        status.map(|c| c.to_string()).unwrap_or_else(|| "<aucun>".into())
+        status
+            .map(|c| c.to_string())
+            .unwrap_or_else(|| "<aucun>".into())
     );
     std::fs::write(&abs, body).map_err(AuditError::Io)?;
     Ok((rel, abs))
