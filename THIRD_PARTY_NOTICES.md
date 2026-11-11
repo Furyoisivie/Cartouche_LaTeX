@@ -4,7 +4,7 @@ Cartouche est distribué sous licence GPL-3.0-or-later (fichier `LICENSE`). Il i
 
 Fichier généré par `node scripts/gen-notices.mjs` à partir de `cargo metadata` (cible `x86_64-pc-windows-msvc`, dépendances normales de l'application) et des dépendances de production de `package-lock.json` (hors dépendances optionnelles natives de Node, non embarquées). Ne pas modifier à la main.
 
-Composants : 341 crates Rust, 44 paquets npm.
+Composants : 348 crates Rust, 44 paquets npm.
 
 ## Polices IBM Plex (SIL Open Font License 1.1)
 
@@ -112,8 +112,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 | Licence (expression SPDX) | Composants |
 |---|---|
-| MIT OR Apache-2.0 | 165 |
-| MIT | 100 |
+| MIT OR Apache-2.0 | 166 |
+| MIT | 106 |
 | Apache-2.0 OR MIT | 37 |
 | Unicode-3.0 | 18 |
 | Unlicense OR MIT | 10 |
@@ -291,6 +291,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | log | 0.4.35 | MIT OR Apache-2.0 | https://github.com/rust-lang/log | [954f335b8baf](#texte-954f335b8baf) [14435fbcd271](#texte-14435fbcd271) |
 | crate | lru-slab | 0.1.3 | MIT OR Apache-2.0 OR Zlib | https://github.com/Ralith/lru-slab | [283ea6cc2997](#texte-283ea6cc2997) [c9cf4d18fd9d](#texte-c9cf4d18fd9d) [cebce11166dc](#texte-cebce11166dc) |
 | crate | markup5ever | 0.39.0 | MIT OR Apache-2.0 | https://github.com/servo/html5ever | [954f335b8baf](#texte-954f335b8baf) [35af0fd88338](#texte-35af0fd88338) |
+| crate | matchers | 0.2.0 | MIT | https://github.com/hawkw/matchers | [2aca90f05dbb](#texte-2aca90f05dbb) |
 | crate | memchr | 2.8.3 | Unlicense OR MIT | https://github.com/BurntSushi/memchr | [65314a6c9668](#texte-65314a6c9668) [154c1af2b38e](#texte-154c1af2b38e) [ca2abdf69588](#texte-ca2abdf69588) |
 | crate | mime | 0.3.18 | MIT OR Apache-2.0 | https://github.com/hyperium/mime | [954f335b8baf](#texte-954f335b8baf) [a302dc760d97](#texte-a302dc760d97) |
 | crate | miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide | [7427abc63036](#texte-7427abc63036) [4bf96504d6e8](#texte-4bf96504d6e8) [ac9859ce4e9a](#texte-ac9859ce4e9a) [eac3911cc3d4](#texte-eac3911cc3d4) |
@@ -304,6 +305,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | notify-debouncer-full | 0.7.0 | MIT OR Apache-2.0 | https://github.com/notify-rs/notify.git | [6f5cc4b4fa98](#texte-6f5cc4b4fa98) [4b2af3889ac2](#texte-4b2af3889ac2) |
 | crate | notify-types | 2.2.0 | MIT OR Apache-2.0 | https://github.com/notify-rs/notify.git | [6f5cc4b4fa98](#texte-6f5cc4b4fa98) [4b2af3889ac2](#texte-4b2af3889ac2) |
 | crate | ntapi | 0.4.3 | Apache-2.0 OR MIT | https://github.com/MSxDOS/ntapi | [283ea6cc2997](#texte-283ea6cc2997) [13c065e2f923](#texte-13c065e2f923) |
+| crate | nu-ansi-term | 0.50.3 | MIT | https://github.com/nushell/nu-ansi-term | [b03a9c03f816](#texte-b03a9c03f816) |
 | crate | num-conv | 0.2.2 | MIT OR Apache-2.0 | https://github.com/jhpratt/num-conv | [4bf96504d6e8](#texte-4bf96504d6e8) [4d83b119f786](#texte-4d83b119f786) |
 | crate | num-traits | 0.2.19 | MIT OR Apache-2.0 | https://github.com/rust-num/num-traits | [954f335b8baf](#texte-954f335b8baf) [14435fbcd271](#texte-14435fbcd271) |
 | crate | once_cell | 1.21.4 | MIT OR Apache-2.0 | https://github.com/matklad/once_cell | [954f335b8baf](#texte-954f335b8baf) [30fefc3a7d6a](#texte-30fefc3a7d6a) |
@@ -373,6 +375,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | servo_arc | 0.4.3 | MIT OR Apache-2.0 | https://github.com/servo/stylo | [954f335b8baf](#texte-954f335b8baf) [30fefc3a7d6a](#texte-30fefc3a7d6a) |
 | crate | sha2 | 0.10.9 | MIT OR Apache-2.0 | https://github.com/RustCrypto/hashes | [e8541ea93f02](#texte-e8541ea93f02) [4031faf6212e](#texte-4031faf6212e) |
 | crate | sha2 | 0.11.1 | MIT OR Apache-2.0 | https://github.com/RustCrypto/hashes | [e8541ea93f02](#texte-e8541ea93f02) [535a6aa345e8](#texte-535a6aa345e8) |
+| crate | sharded-slab | 0.1.7 | MIT | https://github.com/hawkw/sharded-slab | [23c3dce12b90](#texte-23c3dce12b90) |
 | crate | shared_library | 0.1.9 | Apache-2.0/MIT | https://github.com/tomaka/shared_library/ | [7e1b38c60796](#texte-7e1b38c60796) [1c07d19ccbe2](#texte-1c07d19ccbe2) |
 | crate | shell-words | 1.1.1 | MIT/Apache-2.0 | https://github.com/tmiasko/shell-words | [c7f51f2c5828](#texte-c7f51f2c5828) [104b7fa3c213](#texte-104b7fa3c213) |
 | crate | simd-adler32 | 0.3.10 | MIT | https://github.com/mcountryman/simd-adler32 | [627eff66d6c4](#texte-627eff66d6c4) |
@@ -413,6 +416,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | thiserror | 2.0.21 | MIT OR Apache-2.0 | https://github.com/dtolnay/thiserror | [85ad950cce87](#texte-85ad950cce87) [30fefc3a7d6a](#texte-30fefc3a7d6a) |
 | crate | thiserror-impl | 1.0.69 | MIT OR Apache-2.0 | https://github.com/dtolnay/thiserror | [85ad950cce87](#texte-85ad950cce87) [30fefc3a7d6a](#texte-30fefc3a7d6a) |
 | crate | thiserror-impl | 2.0.21 | MIT OR Apache-2.0 | https://github.com/dtolnay/thiserror | [85ad950cce87](#texte-85ad950cce87) [30fefc3a7d6a](#texte-30fefc3a7d6a) |
+| crate | thread_local | 1.1.10 | MIT OR Apache-2.0 | https://github.com/Amanieu/thread_local-rs | [954f335b8baf](#texte-954f335b8baf) [8d1f81ea4e87](#texte-8d1f81ea4e87) |
 | crate | time | 0.3.55 | MIT OR Apache-2.0 | https://github.com/time-rs/time | [4bf96504d6e8](#texte-4bf96504d6e8) [7fdbca77dec6](#texte-7fdbca77dec6) |
 | crate | time-core | 0.1.9 | MIT OR Apache-2.0 | https://github.com/time-rs/time | [4bf96504d6e8](#texte-4bf96504d6e8) [7fdbca77dec6](#texte-7fdbca77dec6) |
 | crate | time-macros | 0.2.32 | MIT OR Apache-2.0 | https://github.com/time-rs/time | [4bf96504d6e8](#texte-4bf96504d6e8) [7fdbca77dec6](#texte-7fdbca77dec6) |
@@ -433,6 +437,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | tracing | 0.1.44 | MIT | https://github.com/tokio-rs/tracing | [c1e08ee9a728](#texte-c1e08ee9a728) |
 | crate | tracing-attributes | 0.1.31 | MIT | https://github.com/tokio-rs/tracing | [c1e08ee9a728](#texte-c1e08ee9a728) |
 | crate | tracing-core | 0.1.36 | MIT | https://github.com/tokio-rs/tracing | [c1e08ee9a728](#texte-c1e08ee9a728) |
+| crate | tracing-log | 0.2.0 | MIT | https://github.com/tokio-rs/tracing | [c1e08ee9a728](#texte-c1e08ee9a728) |
+| crate | tracing-serde | 0.2.0 | MIT | https://github.com/tokio-rs/tracing | [c1e08ee9a728](#texte-c1e08ee9a728) |
+| crate | tracing-subscriber | 0.3.23 | MIT | https://github.com/tokio-rs/tracing | [c1e08ee9a728](#texte-c1e08ee9a728) |
 | crate | trash | 5.3.0 | MIT | https://github.com/ArturKovacs/trash | [2e5096718c28](#texte-2e5096718c28) |
 | crate | tray-icon | 0.25.1 | MIT OR Apache-2.0 | https://github.com/tauri-apps/tray-icon | [954f335b8baf](#texte-954f335b8baf) [859a90323b68](#texte-859a90323b68) [6c1e5d0ccf5e](#texte-6c1e5d0ccf5e) |
 | crate | try-lock | 0.2.5 | MIT | https://github.com/seanmonstar/try-lock | [381f992f70f7](#texte-381f992f70f7) |
@@ -1906,7 +1913,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ### Texte 954f335b8baf
 <a id="texte-954f335b8baf"></a>
 
-Utilisé par : atomic-waker 1.1.2 (LICENSE-APACHE), base64 0.23.1 (LICENSE-APACHE), bitflags 1.3.2 (LICENSE-APACHE), bitflags 2.13.2 (LICENSE-APACHE), bs58 0.5.1 (LICENSE-APACHE), bstr 1.13.1 (LICENSE-APACHE), bumpalo 3.20.3 (LICENSE-APACHE), camino 1.2.6 (LICENSE-APACHE), cfg-if 1.0.5 (LICENSE-APACHE), core_detect 1.0.0 (LICENSE-APACHE), crossbeam-channel 0.5.17 (LICENSE-APACHE), crossbeam-deque 0.8.8 (LICENSE-APACHE), crossbeam-epoch 0.9.21 (LICENSE-APACHE), crossbeam-utils 0.8.23 (LICENSE-APACHE), displaydoc 0.2.7 (LICENSE-APACHE), either 1.19.0 (LICENSE-APACHE), equivalent 1.0.3 (LICENSE-APACHE), fastrand 2.5.0 (LICENSE-APACHE), flate2 1.1.11 (LICENSE-APACHE), fnv 1.0.7 (LICENSE-APACHE), form_urlencoded 1.2.2 (LICENSE-APACHE), glob 0.3.4 (LICENSE-APACHE), hashbrown 0.12.3 (LICENSE-APACHE), hashbrown 0.17.1 (LICENSE-APACHE), heck 0.5.0 (LICENSE-APACHE), html5ever 0.39.0 (LICENSE-APACHE), httparse 1.10.1 (LICENSE-APACHE), hyper-rustls 0.27.10 (LICENSE-APACHE), idna 1.1.0 (LICENSE-APACHE), idna_adapter 1.2.2 (LICENSE-APACHE), indexmap 1.9.3 (LICENSE-APACHE), indexmap 2.14.2 (LICENSE-APACHE), itertools 0.15.0 (LICENSE-APACHE), keyboard-types 0.8.3 (LICENSE-APACHE), lazy_static 1.5.1 (LICENSE-APACHE), lock_api 0.4.14 (LICENSE-APACHE), lock_api 0.5.0 (LICENSE-APACHE), log 0.4.35 (LICENSE-APACHE), markup5ever 0.39.0 (LICENSE-APACHE), mime 0.3.18 (LICENSE-APACHE), muda 0.20.0 (LICENSE-APACHE), num-traits 0.2.19 (LICENSE-APACHE), once_cell 1.21.4 (LICENSE-APACHE), parking_lot 0.12.5 (LICENSE-APACHE), parking_lot 0.13.0 (LICENSE-APACHE), parking_lot_core 0.10.0 (LICENSE-APACHE), parking_lot_core 0.9.12 (LICENSE-APACHE), percent-encoding 2.3.2 (LICENSE-APACHE), png 0.18.1 (LICENSE-APACHE), regex 1.13.1 (LICENSE-APACHE), regex-automata 0.4.18 (LICENSE-APACHE), regex-syntax 0.8.11 (LICENSE-APACHE), rustls 0.23.46 (LICENSE-APACHE), scopeguard 1.2.0 (LICENSE-APACHE), serde_with 3.24.0 (LICENSE-APACHE), serde_with_macros 3.24.0 (LICENSE-APACHE), servo_arc 0.4.3 (LICENSE-APACHE), smallvec 1.16.5 (LICENSE-APACHE), socket2 0.6.5 (LICENSE-APACHE), stable_deref_trait 1.2.1 (LICENSE-APACHE), string_cache 0.9.0 (LICENSE-APACHE), tendril 0.5.1 (LICENSE-APACHE), tray-icon 0.25.1 (LICENSE-APACHE), unicode-segmentation 1.13.3 (LICENSE-APACHE), url 2.5.8 (LICENSE-APACHE), uuid 1.29.1 (LICENSE-APACHE), web_atoms 0.2.6 (LICENSE-APACHE), window-vibrancy 0.8.1 (LICENSE-APACHE), wry 0.57.1 (LICENSE-APACHE).
+Utilisé par : atomic-waker 1.1.2 (LICENSE-APACHE), base64 0.23.1 (LICENSE-APACHE), bitflags 1.3.2 (LICENSE-APACHE), bitflags 2.13.2 (LICENSE-APACHE), bs58 0.5.1 (LICENSE-APACHE), bstr 1.13.1 (LICENSE-APACHE), bumpalo 3.20.3 (LICENSE-APACHE), camino 1.2.6 (LICENSE-APACHE), cfg-if 1.0.5 (LICENSE-APACHE), core_detect 1.0.0 (LICENSE-APACHE), crossbeam-channel 0.5.17 (LICENSE-APACHE), crossbeam-deque 0.8.8 (LICENSE-APACHE), crossbeam-epoch 0.9.21 (LICENSE-APACHE), crossbeam-utils 0.8.23 (LICENSE-APACHE), displaydoc 0.2.7 (LICENSE-APACHE), either 1.19.0 (LICENSE-APACHE), equivalent 1.0.3 (LICENSE-APACHE), fastrand 2.5.0 (LICENSE-APACHE), flate2 1.1.11 (LICENSE-APACHE), fnv 1.0.7 (LICENSE-APACHE), form_urlencoded 1.2.2 (LICENSE-APACHE), glob 0.3.4 (LICENSE-APACHE), hashbrown 0.12.3 (LICENSE-APACHE), hashbrown 0.17.1 (LICENSE-APACHE), heck 0.5.0 (LICENSE-APACHE), html5ever 0.39.0 (LICENSE-APACHE), httparse 1.10.1 (LICENSE-APACHE), hyper-rustls 0.27.10 (LICENSE-APACHE), idna 1.1.0 (LICENSE-APACHE), idna_adapter 1.2.2 (LICENSE-APACHE), indexmap 1.9.3 (LICENSE-APACHE), indexmap 2.14.2 (LICENSE-APACHE), itertools 0.15.0 (LICENSE-APACHE), keyboard-types 0.8.3 (LICENSE-APACHE), lazy_static 1.5.1 (LICENSE-APACHE), lock_api 0.4.14 (LICENSE-APACHE), lock_api 0.5.0 (LICENSE-APACHE), log 0.4.35 (LICENSE-APACHE), markup5ever 0.39.0 (LICENSE-APACHE), mime 0.3.18 (LICENSE-APACHE), muda 0.20.0 (LICENSE-APACHE), num-traits 0.2.19 (LICENSE-APACHE), once_cell 1.21.4 (LICENSE-APACHE), parking_lot 0.12.5 (LICENSE-APACHE), parking_lot 0.13.0 (LICENSE-APACHE), parking_lot_core 0.10.0 (LICENSE-APACHE), parking_lot_core 0.9.12 (LICENSE-APACHE), percent-encoding 2.3.2 (LICENSE-APACHE), png 0.18.1 (LICENSE-APACHE), regex 1.13.1 (LICENSE-APACHE), regex-automata 0.4.18 (LICENSE-APACHE), regex-syntax 0.8.11 (LICENSE-APACHE), rustls 0.23.46 (LICENSE-APACHE), scopeguard 1.2.0 (LICENSE-APACHE), serde_with 3.24.0 (LICENSE-APACHE), serde_with_macros 3.24.0 (LICENSE-APACHE), servo_arc 0.4.3 (LICENSE-APACHE), smallvec 1.16.5 (LICENSE-APACHE), socket2 0.6.5 (LICENSE-APACHE), stable_deref_trait 1.2.1 (LICENSE-APACHE), string_cache 0.9.0 (LICENSE-APACHE), tendril 0.5.1 (LICENSE-APACHE), thread_local 1.1.10 (LICENSE-APACHE), tray-icon 0.25.1 (LICENSE-APACHE), unicode-segmentation 1.13.3 (LICENSE-APACHE), url 2.5.8 (LICENSE-APACHE), uuid 1.29.1 (LICENSE-APACHE), web_atoms 0.2.6 (LICENSE-APACHE), window-vibrancy 0.8.1 (LICENSE-APACHE), wry 0.57.1 (LICENSE-APACHE).
 
 ```text
 Apache License
@@ -9644,7 +9651,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 ### Texte 8d1f81ea4e87
 <a id="texte-8d1f81ea4e87"></a>
 
-Utilisé par : lock_api 0.4.14 (LICENSE-MIT), lock_api 0.5.0 (LICENSE-MIT), parking_lot 0.12.5 (LICENSE-MIT), parking_lot 0.13.0 (LICENSE-MIT), parking_lot_core 0.10.0 (LICENSE-MIT), parking_lot_core 0.9.12 (LICENSE-MIT).
+Utilisé par : lock_api 0.4.14 (LICENSE-MIT), lock_api 0.5.0 (LICENSE-MIT), parking_lot 0.12.5 (LICENSE-MIT), parking_lot 0.13.0 (LICENSE-MIT), parking_lot_core 0.10.0 (LICENSE-MIT), parking_lot_core 0.9.12 (LICENSE-MIT), thread_local 1.1.10 (LICENSE-MIT).
 
 ```text
 Copyright (c) 2016 The Rust Project Developers
@@ -9795,6 +9802,33 @@ HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
+```
+
+### Texte 2aca90f05dbb
+<a id="texte-2aca90f05dbb"></a>
+
+Utilisé par : matchers 0.2.0 (LICENSE).
+
+```text
+Copyright (c) 2019 Eliza Weisman
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
 ### Texte a094e8da1839
@@ -10201,6 +10235,36 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
 THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Texte b03a9c03f816
+<a id="texte-b03a9c03f816"></a>
+
+Utilisé par : nu-ansi-term 0.50.3 (LICENSE).
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2014 Benjamin Sago
+Copyright (c) 2021-2022 The Nushell Project Developers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
@@ -13051,6 +13115,33 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
+### Texte 23c3dce12b90
+<a id="texte-23c3dce12b90"></a>
+
+Utilisé par : sharded-slab 0.1.7 (LICENSE).
+
+```text
+Copyright (c) 2019 Eliza Weisman
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
 ### Texte 1c07d19ccbe2
 <a id="texte-1c07d19ccbe2"></a>
 
@@ -14581,7 +14672,7 @@ DEALINGS IN THE SOFTWARE.
 ### Texte c1e08ee9a728
 <a id="texte-c1e08ee9a728"></a>
 
-Utilisé par : tracing 0.1.44 (LICENSE), tracing-attributes 0.1.31 (LICENSE), tracing-core 0.1.36 (LICENSE).
+Utilisé par : tracing 0.1.44 (LICENSE), tracing-attributes 0.1.31 (LICENSE), tracing-core 0.1.36 (LICENSE), tracing-log 0.2.0 (LICENSE), tracing-serde 0.2.0 (LICENSE), tracing-subscriber 0.3.23 (LICENSE).
 
 ```text
 Copyright (c) 2019 Tokio Contributors

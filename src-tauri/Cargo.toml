@@ -44,6 +44,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 tracing = "0.1.44"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 log = "0.4"
 portable-pty = "0.9.0"
 process-wrap = { version = "10.0.1", features = ["tokio1", "job-object", "creation-flags", "process-group", "kill-on-drop"] }

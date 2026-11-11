@@ -24,4 +24,13 @@ unused-allowed-license = "allow"
 multiple-versions = "allow"
 
 [advisories]
-yanked = "warn"
+yanked = "deny"
+# Politique (Palier 0, P0.2) : les VULNERABILITES font echouer la CI (defaut « deny »),
+# conformement a l'exigence de distinguer les failles exploitables des simples
+# avertissements. Les crates NON MAINTENUES ne bloquent que si Cartouche en depend
+# directement : « workspace » neutralise les avis unmaintained purement transitifs
+# (proc-macro-error, et la chaine zbus/zvariant Linux via tauri-plugin-opener et
+# tauri-plugin-single-instance, absente de la cible Windows distribuee), que nous ne
+# pouvons pas corriger nous-memes. A re-examiner a chaque montee de Tauri.
+# Voir docs/audit/phase1_diagnostic.md, section 4.
+unmaintained = "workspace"

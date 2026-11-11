@@ -47,10 +47,14 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: cargo test (y compris les tests TeX réels)
         run: cargo test --workspace -- --include-ignored --skip perf_
-      - name: Licences des crates (cargo deny)
+      - name: Securite et licences des crates (cargo deny, bloquant)
+        # check = advisories + bans + licenses + sources (P0.2). La verification
+        # « advisories » interroge la base RustSec, comme cargo audit : elle sert de
+        # passerelle unique anti-vulnerabilites. Politique dans deny.toml : les failles
+        # bloquent, les crates non maintenues en transitif n'avertissent que.
         uses: EmbarkStudios/cargo-deny-action@v2
         with:
-          command: check licenses
+          command: check
       - name: Avis de tiers à jour
         run: node scripts/gen-notices.mjs --check
       - name: TypeScript

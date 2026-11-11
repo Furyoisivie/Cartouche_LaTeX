@@ -46,7 +46,29 @@ fn prevent_default_plugin<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> 
     b.build()
 }
 
+/// Collecteur `tracing` structure (observabilite, Palier 0). Additif : n'affecte
+/// pas `tauri-plugin-log`, qui conserve la capture de `log` et la rotation de
+/// fichiers. Filtrage par module via `CARTOUCHE_LOG` (defaut « info »), sortie
+/// JSON si `CARTOUCHE_LOG_JSON` est defini. `try_init` reste sans effet si un
+/// collecteur global existe deja (tests, deuxieme appel), donc jamais de panique.
+fn init_tracing() {
+    use tracing_subscriber::{fmt, prelude::*, EnvFilter};
+    let filter =
+        EnvFilter::try_from_env("CARTOUCHE_LOG").unwrap_or_else(|_| EnvFilter::new("info"));
+    let registry = tracing_subscriber::registry().with(filter);
+    if std::env::var_os("CARTOUCHE_LOG_JSON").is_some() {
+        let _ = registry
+            .with(fmt::layer().json().with_writer(std::io::stderr))
+            .try_init();
+    } else {
+        let _ = registry
+            .with(fmt::layer().with_writer(std::io::stderr))
+            .try_init();
+    }
+}
+
 pub fn run(process_start_ms: i64) {
+    init_tracing();
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|a| a == "mcp-stdio") {
         eprintln!("cartouche mcp-stdio : réservé à la v1.");
