@@ -403,6 +403,62 @@ impl OllamaClient {
             .collect())
     }
 
+    /// Calcule un embedding pour `input` via le modèle `model`. Palier 2
+    /// tranche E : utilise `/api/embed` (format JSON moderne, Ollama 0.1.26+).
+    /// Retourne le vecteur brut. L'appelant vérifie la dimension attendue.
+    pub async fn embed(
+        &self,
+        model: &str,
+        input: &str,
+        cancel: &tokio_util::sync::CancellationToken,
+    ) -> Result<Vec<f32>, IpcError> {
+        #[derive(serde::Deserialize)]
+        struct Resp {
+            #[serde(default)]
+            embeddings: Vec<Vec<f32>>,
+            // Fallback pour Ollama ancien `/api/embeddings` qui renvoie un seul
+            // vecteur sous la clé `embedding`. On accepte les deux au cas où un
+            // reverse-proxy ou un fork renvoie ce format.
+            #[serde(default)]
+            embedding: Vec<f32>,
+        }
+        let body = serde_json::json!({ "model": model, "input": input });
+        let send = self
+            .http
+            .post(self.url("/api/embed"))
+            .timeout(Duration::from_secs(60))
+            .json(&body)
+            .send();
+        let r = tokio::select! {
+            _ = cancel.cancelled() => return Err(IpcError::cancelled()),
+            r = send => r.map_err(|e| net_err(&self.host, e))?,
+        };
+        let status = r.status();
+        if !status.is_success() {
+            let body = r.text().await.unwrap_or_default();
+            return Err(IpcError::new(
+                match status.as_u16() {
+                    401 | 403 => ErrorCode::Restricted,
+                    404 => ErrorCode::ModelNotFound,
+                    408 | 504 => ErrorCode::Timeout,
+                    _ => ErrorCode::Network,
+                },
+                format!("Ollama embed {}: {}", status.as_u16(), body.chars().take(240).collect::<String>()),
+            ));
+        }
+        let parsed: Resp = r.json().await.map_err(|e| net_err(&self.host, e))?;
+        if !parsed.embeddings.is_empty() {
+            return Ok(parsed.embeddings.into_iter().next().unwrap_or_default());
+        }
+        if !parsed.embedding.is_empty() {
+            return Ok(parsed.embedding);
+        }
+        Err(IpcError::new(
+            ErrorCode::Network,
+            "Ollama embed : réponse vide (ni `embeddings` ni `embedding`).".to_string(),
+        ))
+    }
+
     /// Flux `/api/chat`. `on_delta(content, thinking)` reçoit chaque morceau
     /// (la coalescence de 16 ms est faite par l'appelant).
     pub async fn chat_stream(

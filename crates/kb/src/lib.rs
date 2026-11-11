@@ -340,6 +340,26 @@ impl Kb {
         Ok(())
     }
 
+    /// Liste les documents dépourvus d'embedding (pour alimentation
+    /// différée via Ollama en tranche E). Retourne `(doc_id, content)`,
+    /// limitée à `limit` lignes pour l'appel par lot.
+    pub fn docs_without_embedding(&self, limit: usize) -> Result<Vec<(i64, String)>> {
+        let limit = limit.clamp(1, 1_000) as i64;
+        let mut stmt = self.conn.prepare(
+            "SELECT d.id, d.content
+             FROM doc d
+             LEFT JOIN doc_vec v ON v.doc_id = d.id
+             WHERE v.doc_id IS NULL
+             ORDER BY d.id
+             LIMIT ?1",
+        )?;
+        let rows = stmt.query_map(params![limit], |r| {
+            Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))
+        })?;
+        rows.collect::<std::result::Result<Vec<_>, _>>()
+            .map_err(KbError::from)
+    }
+
     /// Retire l'embedding d'un document. Idempotent.
     pub fn detach_embedding(&self, doc_id: i64) -> Result<()> {
         self.conn

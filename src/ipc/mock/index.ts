@@ -954,6 +954,10 @@ export function createMockBackend(scn: Scenario = readScenario()): Backend {
         bySourceKind: Object.entries(byKind).map(([kind, count]) => ({ kind, count })),
       };
     },
+    kb_embed_pending: ({ req }: { req: T.KbEmbedPendingReq }): T.KbEmbedPendingRes => {
+      // Simulation : traite jusqu'à `batch` documents, borné par la taille du corpus mocké.
+      return { processed: Math.min(req.batch, kbDocs.length) };
+    },
   };
 
   // Conversation d'exemple pour l'historique

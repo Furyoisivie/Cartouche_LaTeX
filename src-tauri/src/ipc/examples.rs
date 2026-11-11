@@ -384,6 +384,7 @@ pub fn examples() -> Vec<(&'static str, Value)> {
             meta: vec![("package".into(), "tikz".into())],
         })),
         ("KbIngestionSummary", v(KbIngestionSummary { added: 3, updated: 0, skipped_same: 2, errors: 0 })),
+        ("KbEmbedPendingRes", v(KbEmbedPendingRes { processed: 42 })),
         ("KbStatsInfo", v(KbStatsInfo {
             documents: 12,
             bytes_total: 24_576,

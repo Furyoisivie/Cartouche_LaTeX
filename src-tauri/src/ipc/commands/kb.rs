@@ -12,7 +12,7 @@ use crate::ipc::types::*;
 
 #[tauri::command]
 pub async fn kb_search(st: St<'_>, req: KbSearchReq) -> R<Vec<KbSearchHit>> {
-    st.kb.search(req.mode, &req.query, req.limit)
+    st.kb.search(req.mode, &req.query, req.limit).await
 }
 
 #[tauri::command]
@@ -23,4 +23,10 @@ pub async fn kb_ingest_folder(st: St<'_>, req: KbIngestFolderReq) -> R<KbIngesti
 #[tauri::command]
 pub async fn kb_stats(st: St<'_>) -> R<KbStatsInfo> {
     st.kb.stats()
+}
+
+#[tauri::command]
+pub async fn kb_embed_pending(st: St<'_>, req: KbEmbedPendingReq) -> R<KbEmbedPendingRes> {
+    let processed = st.kb.embed_pending(req.batch).await?;
+    Ok(KbEmbedPendingRes { processed })
 }

@@ -1588,6 +1588,13 @@ req!(KbIngestFolderReq {
     root: AbsPath,
     source_kind: KbSourceKind
 });
+req!(KbEmbedPendingReq { batch: u32 });
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KbEmbedPendingRes {
+    pub processed: u32,
+}
 
 /// Horodatage courant en millisecondes Unix.
 pub fn now_ms() -> i64 {

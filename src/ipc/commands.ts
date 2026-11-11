@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Un wrapper typé par commande du contrat IPC (3.4.3, 73 commandes). Seul point d'appel à invoke.
+// Un wrapper typé par commande du contrat IPC (3.4.3, 74 commandes). Seul point d'appel à invoke.
 import { backend, type ChannelLike } from './transport';
 import type * as T from './types';
 
@@ -21,7 +21,7 @@ export const COMMAND_NAMES = [
   'chat_list', 'chat_create', 'chat_load', 'chat_append',
   'pdf_open_external',
   'provider_list', 'provider_upsert', 'provider_remove', 'provider_set_key', 'provider_models',
-  'kb_search', 'kb_ingest_folder', 'kb_stats',
+  'kb_search', 'kb_ingest_folder', 'kb_stats', 'kb_embed_pending',
 ] as const;
 export type CommandName = (typeof COMMAND_NAMES)[number];
 
@@ -150,3 +150,4 @@ export const providerModels = (r: { id: string }) => req<T.ModelInfo[]>('provide
 export const kbSearch = (r: T.KbSearchReq) => req<T.KbSearchHit[]>('kb_search', r);
 export const kbIngestFolder = (r: T.KbIngestFolderReq) => req<T.KbIngestionSummary>('kb_ingest_folder', r);
 export const kbStats = () => call<T.KbStatsInfo>('kb_stats');
+export const kbEmbedPending = (r: T.KbEmbedPendingReq) => req<T.KbEmbedPendingRes>('kb_embed_pending', r);

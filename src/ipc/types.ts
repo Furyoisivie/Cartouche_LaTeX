@@ -400,3 +400,5 @@ export interface KbIngestFolderReq { root: AbsPath; sourceKind: KbSourceKind; }
 export interface KbIngestionSummary { added: number; updated: number; skippedSame: number; errors: number; }
 export interface KbSourceCount { kind: string; count: number; }
 export interface KbStatsInfo { documents: number; bytesTotal: number; bySourceKind: KbSourceCount[]; }
+export interface KbEmbedPendingReq { batch: number; }
+export interface KbEmbedPendingRes { processed: number; }

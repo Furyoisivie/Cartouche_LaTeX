@@ -112,18 +112,19 @@ impl Core {
         let providers = ProviderManager::new(rt.clone(), http.clone(), opts.secrets.clone());
         // Base de connaissances : échec d'ouverture non bloquant (service
         // marqué absent via une base en mémoire pour ne pas planter l'app).
-        let kb = match KbService::open(&opts.dirs.knowledge_db()) {
+        // Palier 2 tranche E : on injecte Ollama pour les embeddings. Si le
+        // service n'est pas prêt à la construction (pas d'host configuré, pas
+        // de modèle d'embedding), KbService dégrade proprement (search hybrid
+        // retombe sur FTS5).
+        let kb = match KbService::open(&opts.dirs.knowledge_db(), Some(ollama.clone())) {
             Ok(k) => k,
             Err(e) => {
                 tracing::warn!(
-                    "Base de connaissances inaccessible, fallback mémoire : {}",
+                    "Base de connaissances inaccessible, nouvelle tentative : {}",
                     e.message
                 );
-                // open_in_memory est cfg(test) only : en production on retente une
-                // seconde fois ouvertement, puis on laisse l'erreur remonter si ça
-                // échoue toujours. En pratique l'échec initial vient souvent d'un
-                // dossier parent manquant, que Kb::open crée lui-même.
-                KbService::open(&opts.dirs.knowledge_db()).expect("ouverture base de connaissances")
+                KbService::open(&opts.dirs.knowledge_db(), Some(ollama.clone()))
+                    .expect("ouverture base de connaissances")
             }
         };
         let core = Arc::new(Self {
