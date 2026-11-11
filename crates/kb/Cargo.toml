@@ -21,6 +21,8 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = "0.10"
 thiserror = { workspace = true }
+# walkdir : scan recursif des dossiers d'ingestion (tranche C).
+walkdir = "2"
 # tracing optionnel : purement observabilite, aucune sortie bloquante.
 tracing = "0.1"
 

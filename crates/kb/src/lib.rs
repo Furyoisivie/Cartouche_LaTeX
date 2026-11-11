@@ -22,6 +22,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
+pub mod ingest;
 mod schema;
 
 #[cfg(test)]
@@ -146,6 +147,18 @@ impl Kb {
         conn.pragma_update(None, "foreign_keys", "ON")?;
         schema::apply(&conn)?;
         Ok(Self { conn })
+    }
+
+    /// Indique si un document identique (même source + même hash) est déjà
+    /// présent. Permet aux scanners d'ingestion de distinguer « ajouté »
+    /// (nouveau contenu) de « déjà là » (idempotence silencieuse).
+    pub fn is_present(&self, source_kind: &str, source_path: &str, hash: &str) -> Result<bool> {
+        let n: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM doc WHERE source_kind=?1 AND source_path=?2 AND content_hash=?3",
+            params![source_kind, source_path, hash],
+            |r| r.get(0),
+        )?;
+        Ok(n > 0)
     }
 
     /// Hash canonique SHA-256 du contenu après normalisation (LF, trim final).
@@ -446,6 +459,12 @@ impl Kb {
             by_source_kind,
         })
     }
+}
+
+/// Accès publique à la normalisation + hash, utilisé par les scanners pour
+/// éviter d'ingérer un fichier inchangé.
+pub(crate) fn canonical_hash_public(text: &str) -> (String, String) {
+    Kb::canonical_hash(text)
 }
 
 /// Vue `&[u8]` d'un slice de `f32` en little-endian. `sqlite-vec` attend ce
