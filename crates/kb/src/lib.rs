@@ -13,6 +13,7 @@
 
 use std::borrow::Cow;
 use std::path::Path;
+use std::sync::Once;
 use std::time::SystemTime;
 
 use rusqlite::params;
@@ -25,6 +26,34 @@ mod schema;
 
 #[cfg(test)]
 mod tests;
+
+/// Dimension des vecteurs stockés (nomic-embed-text). Changer de modèle
+/// demandera une migration qui recrée `doc_vec` sous un autre nom.
+pub const EMBEDDING_DIM: usize = 768;
+
+/// Enregistre `sqlite-vec` comme extension auto-chargée pour toutes les
+/// connexions SQLite ouvertes dans ce processus. Idempotent.
+fn ensure_vec_registered() {
+    static INIT: Once = Once::new();
+    INIT.call_once(|| {
+        // SAFETY : la crate `sqlite-vec` expose `sqlite3_vec_init` avec une
+        // signature `extern "C" fn(...) -> i32` identique à l'« entry point »
+        // attendu par SQLite (xEntryPoint). `transmute` recadre juste l'ABI
+        // pour matcher la signature de `sqlite3_auto_extension`, qui est
+        // stable et documentée.
+        type EntryFn = unsafe extern "C" fn(
+            *mut rusqlite::ffi::sqlite3,
+            *mut *mut std::os::raw::c_char,
+            *const rusqlite::ffi::sqlite3_api_routines,
+        ) -> std::os::raw::c_int;
+        unsafe {
+            let entry: EntryFn = std::mem::transmute(
+                sqlite_vec::sqlite3_vec_init as *const (),
+            );
+            rusqlite::ffi::sqlite3_auto_extension(Some(entry));
+        }
+    });
+}
 
 #[derive(Debug, Error)]
 pub enum KbError {
@@ -83,6 +112,10 @@ pub struct Kb {
 impl Kb {
     /// Ouvre ou crée la base de connaissances au chemin indiqué.
     pub fn open(path: &Path) -> Result<Self> {
+        // sqlite-vec est enregistré AVANT l'ouverture : sqlite3_auto_extension
+        // s'applique aux connexions ouvertes par la suite, pas à celles déjà
+        // en cours.
+        ensure_vec_registered();
         if let Some(parent) = path.parent()
             && !parent.as_os_str().is_empty()
         {
@@ -99,6 +132,7 @@ impl Kb {
 
     /// Ouvre une base entièrement en mémoire. Utile pour les tests.
     pub fn open_in_memory() -> Result<Self> {
+        ensure_vec_registered();
         let conn = Connection::open_in_memory()?;
         Self::init(conn)
     }
@@ -262,6 +296,136 @@ impl Kb {
             .map_err(KbError::from)
     }
 
+    /// Associe (ou remplace) l'embedding d'un document. La longueur doit être
+    /// exactement `EMBEDDING_DIM`. Les floats sont stockés en blob
+    /// little-endian par `sqlite-vec` (format vec0).
+    pub fn attach_embedding(&self, doc_id: i64, embedding: &[f32]) -> Result<()> {
+        if embedding.len() != EMBEDDING_DIM {
+            return Err(KbError::Invalid(format!(
+                "embedding de dimension {} attendue, reçu {}",
+                EMBEDDING_DIM,
+                embedding.len()
+            )));
+        }
+        // Vérifie que le document existe avant de poser l'embedding ; évite
+        // des lignes vec orphelines si l'appelant se trompe d'id.
+        let exists: Option<i64> = self
+            .conn
+            .query_row("SELECT id FROM doc WHERE id=?1", params![doc_id], |r| {
+                r.get(0)
+            })
+            .optional()?;
+        if exists.is_none() {
+            return Err(KbError::Invalid(format!("doc_id {doc_id} inconnu")));
+        }
+        let blob = f32_slice_as_bytes(embedding);
+        // INSERT OR REPLACE : un seul embedding par document.
+        self.conn.execute(
+            "INSERT OR REPLACE INTO doc_vec(doc_id, embedding) VALUES (?1, ?2)",
+            params![doc_id, blob],
+        )?;
+        Ok(())
+    }
+
+    /// Retire l'embedding d'un document. Idempotent.
+    pub fn detach_embedding(&self, doc_id: i64) -> Result<()> {
+        self.conn
+            .execute("DELETE FROM doc_vec WHERE doc_id=?1", params![doc_id])?;
+        Ok(())
+    }
+
+    /// Recherche vectorielle (plus proches voisins par distance cosine).
+    /// Score renvoyé = `1.0 - distance`, donc borné entre `-1` et `1`.
+    pub fn search_vec(&self, embedding: &[f32], limit: usize) -> Result<Vec<SearchHit>> {
+        if embedding.len() != EMBEDDING_DIM {
+            return Err(KbError::Invalid(format!(
+                "embedding de dimension {} attendue, reçu {}",
+                EMBEDDING_DIM,
+                embedding.len()
+            )));
+        }
+        let limit = limit.clamp(1, 500) as i64;
+        let blob = f32_slice_as_bytes(embedding);
+        let mut stmt = self.conn.prepare(
+            "SELECT d.id, d.source_kind, d.source_path, d.title,
+                    substr(d.content, 1, 240) AS snip,
+                    v.distance
+             FROM doc_vec v
+             JOIN doc d ON d.id = v.doc_id
+             WHERE v.embedding MATCH ?1 AND k = ?2
+             ORDER BY v.distance",
+        )?;
+        let mut hits = Vec::new();
+        let mut rows = stmt.query(params![blob, limit])?;
+        while let Some(row) = rows.next()? {
+            let doc_id: i64 = row.get(0)?;
+            let source_kind: String = row.get(1)?;
+            let source_path: String = row.get(2)?;
+            let title: Option<String> = row.get(3)?;
+            let snippet: String = row.get(4)?;
+            let distance: f64 = row.get(5)?;
+            hits.push(SearchHit {
+                doc_id,
+                source_kind,
+                source_path,
+                title,
+                snippet,
+                score: (1.0 - distance) as f32,
+                meta: self.read_meta(doc_id)?,
+            });
+        }
+        Ok(hits)
+    }
+
+    /// Recherche hybride : exécute FTS5 et (si `embedding` est fourni) la
+    /// recherche vectorielle, puis fusionne les deux rangs par Reciprocal
+    /// Rank Fusion (`k=60`). Retourne les `limit` meilleurs documents, score
+    /// = somme des `1/(k+rank)` de chaque composante où le document apparaît.
+    pub fn search_hybrid(
+        &self,
+        query: &str,
+        embedding: Option<&[f32]>,
+        limit: usize,
+    ) -> Result<Vec<SearchHit>> {
+        let limit = limit.clamp(1, 500);
+        let per_side = (limit * 3).clamp(limit, 300);
+        let fts_hits = self.search_fts(query, per_side).unwrap_or_default();
+        let vec_hits = match embedding {
+            Some(v) => self.search_vec(v, per_side).unwrap_or_default(),
+            None => Vec::new(),
+        };
+        const RRF_K: f32 = 60.0;
+        let mut acc: std::collections::HashMap<i64, (SearchHit, f32)> =
+            std::collections::HashMap::new();
+        let mut fuse = |rank: usize, hit: SearchHit| {
+            let r = rank as f32;
+            let contrib = 1.0 / (RRF_K + r);
+            match acc.get_mut(&hit.doc_id) {
+                Some((_h, s)) => *s += contrib,
+                None => {
+                    let doc_id = hit.doc_id;
+                    acc.insert(doc_id, (hit, contrib));
+                }
+            }
+        };
+        for (i, h) in fts_hits.into_iter().enumerate() {
+            fuse(i + 1, h);
+        }
+        for (i, h) in vec_hits.into_iter().enumerate() {
+            fuse(i + 1, h);
+        }
+        let mut ranked: Vec<(SearchHit, f32)> = acc.into_values().collect();
+        ranked.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+        Ok(ranked
+            .into_iter()
+            .take(limit)
+            .map(|(mut h, s)| {
+                h.score = s;
+                h
+            })
+            .collect())
+    }
+
     pub fn stats(&self) -> Result<KbStats> {
         let documents: i64 = self
             .conn
@@ -282,6 +446,15 @@ impl Kb {
             by_source_kind,
         })
     }
+}
+
+/// Vue `&[u8]` d'un slice de `f32` en little-endian. `sqlite-vec` attend ce
+/// format pour sa vtable vec0. `zerocopy` fournit la conversion sans unsafe
+/// et sans copie (le slice source doit déjà être aligné, ce que `Vec<f32>` et
+/// `&[f32]` garantissent).
+fn f32_slice_as_bytes(v: &[f32]) -> &[u8] {
+    use zerocopy::IntoBytes;
+    v.as_bytes()
 }
 
 /// Normalise un texte pour l'ingestion : CRLF → LF, retire le BOM UTF-8

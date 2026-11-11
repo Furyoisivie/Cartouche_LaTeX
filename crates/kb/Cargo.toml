@@ -8,10 +8,15 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-# SQLite complet avec FTS5 inclus (feature `bundled`). sqlite-vec sera charge
-# plus tard comme extension dynamique (tranche B) : la feature `load_extension`
-# active CFlag `SQLITE_ENABLE_LOAD_EXTENSION` et `sqlite3_load_extension`.
+# SQLite complet avec FTS5 inclus (feature `bundled`). sqlite-vec est charge
+# comme extension auto-registered par sqlite3_auto_extension, aucun fichier
+# natif a distribuer : la crate sqlite-vec apporte le code source compile
+# avec cc (voir sqlite-vec `src`). `load_extension` reste activee pour un
+# futur load manuel d'extensions tierces.
 rusqlite = { version = "0.37", features = ["bundled", "load_extension"] }
+sqlite-vec = "0.1"
+# `zerocopy` : transmute sans unsafe des &[f32] vers &[u8] pour les blobs vec0.
+zerocopy = { version = "0.8", features = ["derive"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = "0.10"

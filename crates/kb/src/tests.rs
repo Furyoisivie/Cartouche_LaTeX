@@ -196,6 +196,104 @@ fn normalize_text_handles_crlf_and_bom() {
     assert_eq!(normalized, "Hello\nWorld\n!\n");
 }
 
+// ---------------------------------------------------------------- tranche B
+
+/// Vecteur déterministe : un `1.0` à la position `one_hot` modulo la dimension,
+/// zéro partout ailleurs. Deux vecteurs avec la même position sont identiques
+/// donc parfaitement proches (cosine distance 0) ; deux positions différentes
+/// donnent des vecteurs orthogonaux (cosine distance 1).
+fn one_hot(one_hot: usize) -> Vec<f32> {
+    let mut v = vec![0.0f32; EMBEDDING_DIM];
+    v[one_hot % EMBEDDING_DIM] = 1.0;
+    v
+}
+
+#[test]
+fn attach_embedding_rejects_wrong_dim() {
+    let kb = Kb::open_in_memory().unwrap();
+    let id = kb.ingest(doc("ref", "a", "A", "x", &[])).unwrap();
+    let err = kb.attach_embedding(id, &[0.0; 12]).unwrap_err();
+    assert!(matches!(err, KbError::Invalid(_)));
+}
+
+#[test]
+fn attach_embedding_rejects_unknown_doc() {
+    let kb = Kb::open_in_memory().unwrap();
+    let err = kb.attach_embedding(999, &one_hot(0)).unwrap_err();
+    assert!(matches!(err, KbError::Invalid(_)));
+}
+
+#[test]
+fn search_vec_returns_nearest_first() {
+    let kb = Kb::open_in_memory().unwrap();
+    let a = kb.ingest(doc("ref", "a", "A", "alpha", &[])).unwrap();
+    let b = kb.ingest(doc("ref", "b", "B", "beta", &[])).unwrap();
+    let c = kb.ingest(doc("ref", "c", "C", "gamma", &[])).unwrap();
+    kb.attach_embedding(a, &one_hot(0)).unwrap();
+    kb.attach_embedding(b, &one_hot(100)).unwrap();
+    kb.attach_embedding(c, &one_hot(200)).unwrap();
+
+    // Requête identique à l'embedding de B.
+    let hits = kb.search_vec(&one_hot(100), 3).unwrap();
+    assert_eq!(hits.len(), 3);
+    assert_eq!(hits[0].doc_id, b, "B doit remonter en premier (cosine=0)");
+    // Les deux autres sont orthogonaux, donc score ≈ 0.
+    assert!(hits[0].score > hits[1].score);
+}
+
+#[test]
+fn detach_embedding_removes_from_vec_only() {
+    let kb = Kb::open_in_memory().unwrap();
+    let a = kb.ingest(doc("ref", "a", "A", "contenu", &[])).unwrap();
+    kb.attach_embedding(a, &one_hot(0)).unwrap();
+    assert_eq!(kb.search_vec(&one_hot(0), 5).unwrap().len(), 1);
+    kb.detach_embedding(a).unwrap();
+    assert_eq!(kb.search_vec(&one_hot(0), 5).unwrap().len(), 0);
+    // Idempotent.
+    kb.detach_embedding(a).unwrap();
+    // Le document reste cherchable en plein texte.
+    assert_eq!(kb.search_fts("contenu", 5).unwrap().len(), 1);
+}
+
+#[test]
+fn forget_also_removes_embedding() {
+    let kb = Kb::open_in_memory().unwrap();
+    let a = kb.ingest(doc("ref", "a", "A", "unique", &[])).unwrap();
+    kb.attach_embedding(a, &one_hot(42)).unwrap();
+    let n = kb.forget("ref", "a").unwrap();
+    assert_eq!(n, 1);
+    // doc_vec est purgé en même temps (ON DELETE CASCADE fourni par vec0 via
+    // doc_id PRIMARY KEY, et par notre trigger logique dans la table doc).
+    assert!(kb.search_vec(&one_hot(42), 5).unwrap().is_empty());
+}
+
+#[test]
+fn hybrid_merges_fts_and_vec_ranks() {
+    let kb = Kb::open_in_memory().unwrap();
+    // Trois docs : seul `a` a « tikz » dans son texte ET un embedding proche.
+    // `b` n'a que l'embedding proche, `c` n'a que le texte proche.
+    let a = kb.ingest(doc("cwl", "tikz.cwl", "tikz", "\\tikz draw", &[])).unwrap();
+    let b = kb.ingest(doc("sty", "x.sty", "x", "contenu sans mot-clé", &[])).unwrap();
+    let _c = kb.ingest(doc("ref", "r.md", "R", "tikz ailleurs", &[])).unwrap();
+    kb.attach_embedding(a, &one_hot(1)).unwrap();
+    kb.attach_embedding(b, &one_hot(1)).unwrap();
+    // Pas d'embedding sur c.
+
+    let hits = kb.search_hybrid("tikz", Some(&one_hot(1)), 3).unwrap();
+    assert_eq!(hits.len(), 3);
+    assert_eq!(hits[0].doc_id, a, "a (match des deux rangs) doit arriver premier");
+}
+
+#[test]
+fn hybrid_without_embedding_falls_back_to_fts() {
+    let kb = Kb::open_in_memory().unwrap();
+    kb.ingest(doc("ref", "a", "A", "tikz dessine un noeud", &[])).unwrap();
+    kb.ingest(doc("ref", "b", "B", "autre chose", &[])).unwrap();
+    let hits = kb.search_hybrid("tikz", None, 2).unwrap();
+    assert_eq!(hits.len(), 1);
+    assert_eq!(hits[0].title.as_deref(), Some("A"));
+}
+
 #[test]
 fn fts_query_sanitization_escapes_operators() {
     let kb = Kb::open_in_memory().unwrap();

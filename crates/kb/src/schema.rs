@@ -6,7 +6,7 @@ use rusqlite::{Connection, params};
 
 use crate::Result;
 
-const CURRENT_VERSION: i64 = 1;
+const CURRENT_VERSION: i64 = 2;
 
 pub fn apply(conn: &Connection) -> Result<()> {
     conn.execute(
@@ -25,15 +25,25 @@ pub fn apply(conn: &Connection) -> Result<()> {
         .unwrap_or(None);
     let current = current.unwrap_or(0);
 
-    if current < 1 {
-        conn.execute_batch(include_str!("migrations/0001_init.sql"))?;
-        let now = std::time::SystemTime::now()
+    let now = || {
+        std::time::SystemTime::now()
             .duration_since(std::time::SystemTime::UNIX_EPOCH)
             .map(|d| d.as_millis() as i64)
-            .unwrap_or(0);
+            .unwrap_or(0)
+    };
+
+    if current < 1 {
+        conn.execute_batch(include_str!("migrations/0001_init.sql"))?;
         conn.execute(
             "INSERT INTO schema_version (version, applied_at) VALUES (?1, ?2)",
-            params![1, now],
+            params![1, now()],
+        )?;
+    }
+    if current < 2 {
+        conn.execute_batch(include_str!("migrations/0002_vec.sql"))?;
+        conn.execute(
+            "INSERT INTO schema_version (version, applied_at) VALUES (?1, ?2)",
+            params![2, now()],
         )?;
     }
 
