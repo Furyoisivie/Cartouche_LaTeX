@@ -7,3 +7,5 @@ coverage/
 # Track A (Rust)
 target/
 scripts/.dbg/
+# Palier 3 : rapports d'audit locaux
+.audit/
