@@ -1,0 +1,311 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Base de connaissances locale pour Cartouche (Palier 2, tranche A).
+//!
+//! Un fichier SQLite par base. FTS5 inclus (bundled). La recherche
+//! vectorielle (`sqlite-vec`) arrive en tranche B : les colonnes et
+//! l'API sont déjà pensées pour la recevoir, mais aucune extension
+//! n'est chargée ici.
+//!
+//! Garanties :
+//! - l'ingestion est idempotente sur `(source_kind, source_path, content_hash)`,
+//! - le texte stocké est normalisé en UTF-8, fins de ligne LF,
+//! - aucune donnée ne quitte le fichier SQLite ouvert.
+
+use std::borrow::Cow;
+use std::path::Path;
+use std::time::SystemTime;
+
+use rusqlite::params;
+use rusqlite::{Connection, OptionalExtension};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use thiserror::Error;
+
+mod schema;
+
+#[cfg(test)]
+mod tests;
+
+#[derive(Debug, Error)]
+pub enum KbError {
+    #[error("SQLite : {0}")]
+    Sql(#[from] rusqlite::Error),
+    #[error("entrée invalide : {0}")]
+    Invalid(String),
+}
+
+pub type Result<T> = std::result::Result<T, KbError>;
+
+/// Document à ingérer.
+#[derive(Debug, Clone)]
+pub struct Document<'a> {
+    pub source_kind: &'a str,
+    pub source_path: &'a str,
+    pub title: Option<&'a str>,
+    pub content: Cow<'a, str>,
+    pub meta: Cow<'a, [(&'a str, &'a str)]>,
+}
+
+/// Résultat d'une recherche. Le score est le BM25 inversé (plus élevé = plus
+/// pertinent) pour `search_fts`, et un score cosine (1 - distance) pour
+/// `search_vec` à venir.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SearchHit {
+    pub doc_id: i64,
+    pub source_kind: String,
+    pub source_path: String,
+    pub title: Option<String>,
+    pub snippet: String,
+    pub score: f32,
+    pub meta: Vec<(String, String)>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct KbStats {
+    pub documents: u64,
+    pub by_source_kind: Vec<(String, u64)>,
+    pub bytes_total: u64,
+}
+
+/// Résultat agrégé d'une campagne d'ingestion (tranche C utilisera ceci).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct IngestionSummary {
+    pub added: u64,
+    pub updated: u64,
+    pub skipped_same: u64,
+    pub errors: u64,
+}
+
+pub struct Kb {
+    conn: Connection,
+}
+
+impl Kb {
+    /// Ouvre ou crée la base de connaissances au chemin indiqué.
+    pub fn open(path: &Path) -> Result<Self> {
+        if let Some(parent) = path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            std::fs::create_dir_all(parent).map_err(|e| {
+                KbError::Invalid(format!(
+                    "création du dossier parent {} impossible : {e}",
+                    parent.display()
+                ))
+            })?;
+        }
+        let conn = Connection::open(path)?;
+        Self::init(conn)
+    }
+
+    /// Ouvre une base entièrement en mémoire. Utile pour les tests.
+    pub fn open_in_memory() -> Result<Self> {
+        let conn = Connection::open_in_memory()?;
+        Self::init(conn)
+    }
+
+    fn init(conn: Connection) -> Result<Self> {
+        // Pragmas sécuritaires et rapides : WAL + synchronous NORMAL donne un
+        // bon compromis durabilité/perf pour une base locale. `foreign_keys`
+        // pour que ON DELETE CASCADE sur doc_meta fonctionne.
+        conn.pragma_update(None, "journal_mode", "WAL")?;
+        conn.pragma_update(None, "synchronous", "NORMAL")?;
+        conn.pragma_update(None, "foreign_keys", "ON")?;
+        schema::apply(&conn)?;
+        Ok(Self { conn })
+    }
+
+    /// Hash canonique SHA-256 du contenu après normalisation (LF, trim final).
+    fn canonical_hash(text: &str) -> (String, String) {
+        let normalized = normalize_text(text);
+        let mut h = Sha256::new();
+        h.update(normalized.as_bytes());
+        let digest = h.finalize();
+        let hex = digest.iter().fold(String::with_capacity(64), |mut a, b| {
+            use std::fmt::Write;
+            let _ = write!(a, "{b:02x}");
+            a
+        });
+        (normalized, hex)
+    }
+
+    fn now_ms() -> i64 {
+        SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .map(|d| d.as_millis() as i64)
+            .unwrap_or(0)
+    }
+
+    /// Ingère un document. Retourne l'id. Idempotent sur
+    /// `(source_kind, source_path, content_hash)`.
+    pub fn ingest(&self, doc: Document<'_>) -> Result<i64> {
+        if doc.source_kind.trim().is_empty() {
+            return Err(KbError::Invalid("source_kind vide".into()));
+        }
+        if doc.source_path.trim().is_empty() {
+            return Err(KbError::Invalid("source_path vide".into()));
+        }
+        let (content, hash) = Self::canonical_hash(&doc.content);
+        let bytes = content.len() as i64;
+        let now = Self::now_ms();
+
+        let tx = self.conn.unchecked_transaction()?;
+
+        // Déjà présent à l'identique ? Rien à faire.
+        let same: Option<i64> = tx
+            .query_row(
+                "SELECT id FROM doc WHERE source_kind=?1 AND source_path=?2 AND content_hash=?3",
+                params![doc.source_kind, doc.source_path, hash],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if let Some(id) = same {
+            tx.commit()?;
+            return Ok(id);
+        }
+
+        // Même source, contenu différent : mise à jour en place.
+        let existing: Option<i64> = tx
+            .query_row(
+                "SELECT id FROM doc WHERE source_kind=?1 AND source_path=?2",
+                params![doc.source_kind, doc.source_path],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let id = match existing {
+            Some(id) => {
+                tx.execute(
+                    "UPDATE doc SET content_hash=?1, title=?2, content=?3, bytes=?4, updated_at_ms=?5 WHERE id=?6",
+                    params![hash, doc.title, content, bytes, now, id],
+                )?;
+                tx.execute("DELETE FROM doc_meta WHERE doc_id=?1", params![id])?;
+                id
+            }
+            None => {
+                tx.execute(
+                    "INSERT INTO doc (source_kind, source_path, content_hash, title, content, bytes, created_at_ms, updated_at_ms)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)",
+                    params![doc.source_kind, doc.source_path, hash, doc.title, content, bytes, now],
+                )?;
+                tx.last_insert_rowid()
+            }
+        };
+
+        for (k, v) in doc.meta.iter() {
+            tx.execute(
+                "INSERT INTO doc_meta (doc_id, key, value) VALUES (?1, ?2, ?3)",
+                params![id, k, v],
+            )?;
+        }
+        tx.commit()?;
+        Ok(id)
+    }
+
+    /// Supprime tous les documents correspondant à cette source. Retourne le
+    /// nombre de lignes supprimées.
+    pub fn forget(&self, source_kind: &str, source_path: &str) -> Result<usize> {
+        let n = self.conn.execute(
+            "DELETE FROM doc WHERE source_kind=?1 AND source_path=?2",
+            params![source_kind, source_path],
+        )?;
+        Ok(n)
+    }
+
+    /// Recherche plein texte (FTS5, BM25 inversé en score). L'extrait est le
+    /// contenu autour du premier match (24 mots de contexte, ellipsis `...`).
+    pub fn search_fts(&self, query: &str, limit: usize) -> Result<Vec<SearchHit>> {
+        if query.trim().is_empty() {
+            return Ok(Vec::new());
+        }
+        let limit = limit.clamp(1, 500) as i64;
+        // bm25() renvoie un score où plus bas = plus pertinent. On inverse par
+        // 1/(1+bm25) pour exposer un score croissant naturel.
+        let mut stmt = self.conn.prepare(
+            "SELECT d.id, d.source_kind, d.source_path, d.title,
+                    snippet(doc_fts, 1, '', '', '...', 24) AS snip,
+                    bm25(doc_fts) AS bm
+             FROM doc_fts
+             JOIN doc d ON d.id = doc_fts.rowid
+             WHERE doc_fts MATCH ?1
+             ORDER BY bm
+             LIMIT ?2",
+        )?;
+        let mut hits = Vec::new();
+        let mut rows = stmt.query(params![sanitize_fts_query(query), limit])?;
+        while let Some(row) = rows.next()? {
+            let doc_id: i64 = row.get(0)?;
+            let source_kind: String = row.get(1)?;
+            let source_path: String = row.get(2)?;
+            let title: Option<String> = row.get(3)?;
+            let snippet: String = row.get(4)?;
+            let bm: f64 = row.get(5)?;
+            hits.push(SearchHit {
+                doc_id,
+                source_kind,
+                source_path,
+                title,
+                snippet,
+                score: (1.0 / (1.0 + bm.max(0.0))) as f32,
+                meta: self.read_meta(doc_id)?,
+            });
+        }
+        Ok(hits)
+    }
+
+    fn read_meta(&self, doc_id: i64) -> Result<Vec<(String, String)>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT key, value FROM doc_meta WHERE doc_id=?1 ORDER BY key")?;
+        let rows = stmt.query_map(params![doc_id], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+        })?;
+        rows.collect::<std::result::Result<Vec<_>, _>>()
+            .map_err(KbError::from)
+    }
+
+    pub fn stats(&self) -> Result<KbStats> {
+        let documents: i64 = self
+            .conn
+            .query_row("SELECT COUNT(*) FROM doc", [], |r| r.get(0))?;
+        let bytes_total: i64 = self
+            .conn
+            .query_row("SELECT COALESCE(SUM(bytes),0) FROM doc", [], |r| r.get(0))?;
+        let mut stmt = self.conn.prepare(
+            "SELECT source_kind, COUNT(*) FROM doc GROUP BY source_kind ORDER BY source_kind",
+        )?;
+        let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))?;
+        let by_source_kind = rows
+            .map(|r| r.map(|(k, n)| (k, n as u64)))
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        Ok(KbStats {
+            documents: documents as u64,
+            bytes_total: bytes_total as u64,
+            by_source_kind,
+        })
+    }
+}
+
+/// Normalise un texte pour l'ingestion : CRLF → LF, retire le BOM UTF-8
+/// éventuel, pas de trim global (on garde la structure interne).
+fn normalize_text(text: &str) -> String {
+    let stripped = text.strip_prefix('\u{feff}').unwrap_or(text);
+    stripped.replace("\r\n", "\n").replace('\r', "\n")
+}
+
+/// Échappe les caractères qui ont une signification spéciale en FTS5 (`"` et
+/// les opérateurs). Stratégie minimale : si la requête contient un guillemet,
+/// on la laisse telle quelle (l'utilisateur sait ce qu'il fait) ; sinon on la
+/// place entre guillemets pour forcer un match phrase sécurisé. Les tokens
+/// réservés restent utilisables entre guillemets.
+fn sanitize_fts_query(q: &str) -> String {
+    let q = q.trim();
+    if q.contains('"') {
+        q.to_string()
+    } else {
+        // Encapsule chaque terme pour éviter l'interprétation des `-`, `*`, `:`.
+        let terms: Vec<String> = q
+            .split_whitespace()
+            .map(|t| format!("\"{}\"", t.replace('"', "")))
+            .collect();
+        terms.join(" ")
+    }
+}

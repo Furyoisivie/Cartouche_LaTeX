@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[package]
+name = "kb"
+description = "Base de connaissances locale (SQLite FTS5, sqlite-vec optionnel) de Cartouche"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# SQLite complet avec FTS5 inclus (feature `bundled`). sqlite-vec sera charge
+# plus tard comme extension dynamique (tranche B) : la feature `load_extension`
+# active CFlag `SQLITE_ENABLE_LOAD_EXTENSION` et `sqlite3_load_extension`.
+rusqlite = { version = "0.37", features = ["bundled", "load_extension"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = "0.10"
+thiserror = { workspace = true }
+# tracing optionnel : purement observabilite, aucune sortie bloquante.
+tracing = "0.1"
+
+[dev-dependencies]
+tempfile = "3"
+pretty_assertions = { workspace = true }
