@@ -13,7 +13,7 @@ rust-version.workspace = true
 # natif a distribuer : la crate sqlite-vec apporte le code source compile
 # avec cc (voir sqlite-vec `src`). `load_extension` reste activee pour un
 # futur load manuel d'extensions tierces.
-rusqlite = { version = "0.37", features = ["bundled", "load_extension"] }
+rusqlite = { version = "0.42", features = ["bundled", "load_extension"] }
 sqlite-vec = "0.1"
 # `zerocopy` : transmute sans unsafe des &[f32] vers &[u8] pour les blobs vec0.
 zerocopy = { version = "0.8", features = ["derive"] }

@@ -4,7 +4,7 @@ Cartouche est distribué sous licence GPL-3.0-or-later (fichier `LICENSE`). Il i
 
 Fichier généré par `node scripts/gen-notices.mjs` à partir de `cargo metadata` (cible `x86_64-pc-windows-msvc`, dépendances normales de l'application) et des dépendances de production de `package-lock.json` (hors dépendances optionnelles natives de Node, non embarquées). Ne pas modifier à la main.
 
-Composants : 358 crates Rust, 44 paquets npm.
+Composants : 356 crates Rust, 44 paquets npm.
 
 ## Polices IBM Plex (SIL Open Font License 1.1)
 
@@ -112,7 +112,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 | Licence (expression SPDX) | Composants |
 |---|---|
-| MIT OR Apache-2.0 | 169 |
+| MIT OR Apache-2.0 | 168 |
 | MIT | 107 |
 | Apache-2.0 OR MIT | 37 |
 | Unicode-3.0 | 18 |
@@ -123,13 +123,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | BSD-3-Clause | 3 |
 | ISC | 3 |
 | OFL-1.1 | 3 |
-| Zlib | 3 |
 | Apache-2.0 OR ISC OR MIT | 2 |
 | BSD-2-Clause OR Apache-2.0 OR MIT | 2 |
 | CC0-1.0 OR MIT-0 OR Apache-2.0 | 2 |
 | MIT OR Apache-2.0 OR Zlib | 2 |
 | MIT OR Zlib OR Apache-2.0 | 2 |
 | Unlicense/MIT | 2 |
+| Zlib | 2 |
 | (Apache-2.0 OR MIT) AND BSD-3-Clause | 1 |
 | (MIT OR Apache-2.0) AND Unicode-3.0 | 1 |
 | 0BSD OR MIT OR Apache-2.0 | 1 |
@@ -229,7 +229,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | filedescriptor | 0.8.3 | MIT | https://github.com/wezterm/wezterm | [0f5e2ba844a4](#texte-0f5e2ba844a4) |
 | crate | flate2 | 1.1.11 | MIT OR Apache-2.0 | https://github.com/rust-lang/flate2-rs | [954f335b8baf](#texte-954f335b8baf) [1b7402ea003f](#texte-1b7402ea003f) |
 | crate | fnv | 1.0.7 | Apache-2.0 / MIT | https://github.com/servo/rust-fnv | [954f335b8baf](#texte-954f335b8baf) [c48b7333c00b](#texte-c48b7333c00b) |
-| crate | foldhash | 0.1.5 | Zlib | https://github.com/orlp/foldhash | [b1181a40b2a7](#texte-b1181a40b2a7) |
 | crate | foldhash | 0.2.0 | Zlib | https://github.com/orlp/foldhash | [b1181a40b2a7](#texte-b1181a40b2a7) |
 | crate | form_urlencoded | 1.2.2 | MIT OR Apache-2.0 | https://github.com/servo/rust-url | [954f335b8baf](#texte-954f335b8baf) [33ed9a8ecf55](#texte-33ed9a8ecf55) |
 | crate | futures | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs | [27480f391bd9](#texte-27480f391bd9) [b420d8add23b](#texte-b420d8add23b) |
@@ -249,9 +248,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | globset | 0.4.21 | Unlicense OR MIT | https://github.com/BurntSushi/ripgrep/tree/master/crates/globset | [65314a6c9668](#texte-65314a6c9668) [154c1af2b38e](#texte-154c1af2b38e) [ca2abdf69588](#texte-ca2abdf69588) |
 | crate | h2 | 0.4.20 | MIT | https://github.com/hyperium/h2 | [f5352eaa5597](#texte-f5352eaa5597) |
 | crate | hashbrown | 0.12.3 | MIT OR Apache-2.0 | https://github.com/rust-lang/hashbrown | [954f335b8baf](#texte-954f335b8baf) [ae9791f02f2b](#texte-ae9791f02f2b) |
-| crate | hashbrown | 0.15.5 | MIT OR Apache-2.0 | https://github.com/rust-lang/hashbrown | [954f335b8baf](#texte-954f335b8baf) [ae9791f02f2b](#texte-ae9791f02f2b) |
 | crate | hashbrown | 0.17.1 | MIT OR Apache-2.0 | https://github.com/rust-lang/hashbrown | [954f335b8baf](#texte-954f335b8baf) [ae9791f02f2b](#texte-ae9791f02f2b) |
-| crate | hashlink | 0.10.0 | MIT OR Apache-2.0 | https://github.com/kyren/hashlink | [7e1b38c60796](#texte-7e1b38c60796) [e915669a595b](#texte-e915669a595b) |
+| crate | hashlink | 0.12.2 | MIT OR Apache-2.0 | https://github.com/djc/hashlink | [7e1b38c60796](#texte-7e1b38c60796) [e915669a595b](#texte-e915669a595b) |
 | crate | heck | 0.5.0 | MIT OR Apache-2.0 | https://github.com/withoutboats/heck | [954f335b8baf](#texte-954f335b8baf) [033a9383ff21](#texte-033a9383ff21) |
 | crate | hex | 0.4.3 | MIT OR Apache-2.0 | https://github.com/KokaKiwi/rust-hex | [6dc0e068dcf3](#texte-6dc0e068dcf3) [9dde4a6ad496](#texte-9dde4a6ad496) |
 | crate | html5ever | 0.39.0 | MIT OR Apache-2.0 | https://github.com/servo/html5ever | [954f335b8baf](#texte-954f335b8baf) [35af0fd88338](#texte-35af0fd88338) |
@@ -292,7 +290,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | keyring | 3.6.3 | MIT OR Apache-2.0 | https://github.com/hwchen/keyring-rs.git | [6205fe4502da](#texte-6205fe4502da) [b5e6923cd7c0](#texte-b5e6923cd7c0) |
 | crate | lazy_static | 1.5.1 | MIT OR Apache-2.0 | https://github.com/rust-lang-nursery/lazy-static.rs | [954f335b8baf](#texte-954f335b8baf) [30fefc3a7d6a](#texte-30fefc3a7d6a) |
 | crate | libc | 0.2.191 | MIT OR Apache-2.0 | https://github.com/rust-lang/libc | [85ad950cce87](#texte-85ad950cce87) [c96302294382](#texte-c96302294382) |
-| crate | libsqlite3-sys | 0.35.0 | MIT | https://github.com/rusqlite/rusqlite | [6061b8ea5b16](#texte-6061b8ea5b16) |
+| crate | libsqlite3-sys | 0.40.0 | MIT | https://github.com/rusqlite/rusqlite | [6061b8ea5b16](#texte-6061b8ea5b16) |
 | crate | litemap | 0.8.3 | Unicode-3.0 | https://github.com/unicode-org/icu4x | [cde87abe221f](#texte-cde87abe221f) |
 | crate | lock_api | 0.4.14 | MIT OR Apache-2.0 | https://github.com/Amanieu/parking_lot | [954f335b8baf](#texte-954f335b8baf) [8d1f81ea4e87](#texte-8d1f81ea4e87) |
 | crate | lock_api | 0.5.0 | MIT OR Apache-2.0 | https://github.com/Amanieu/parking_lot | [954f335b8baf](#texte-954f335b8baf) [8d1f81ea4e87](#texte-8d1f81ea4e87) |
@@ -354,7 +352,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | reqwest | 0.13.5 | MIT OR Apache-2.0 | https://github.com/seanmonstar/reqwest | [5c3866f31ed2](#texte-5c3866f31ed2) [bde59a7e336f](#texte-bde59a7e336f) |
 | crate | rfd | 0.16.1 | MIT | https://github.com/PolyMeilex/rfd | [1a6dd9555214](#texte-1a6dd9555214) |
 | crate | ring | 0.17.14 | Apache-2.0 AND ISC | https://github.com/briansmith/ring | [edb9c6dbff46](#texte-edb9c6dbff46) [473867fcf89f](#texte-473867fcf89f) [07414b6c33f3](#texte-07414b6c33f3) |
-| crate | rusqlite | 0.37.0 | MIT | https://github.com/rusqlite/rusqlite | [6061b8ea5b16](#texte-6061b8ea5b16) |
+| crate | rusqlite | 0.42.0 | MIT | https://github.com/rusqlite/rusqlite | [6061b8ea5b16](#texte-6061b8ea5b16) |
 | crate | rustc-hash | 2.1.3 | Apache-2.0 OR MIT | https://github.com/rust-lang/rustc-hash | [85ad950cce87](#texte-85ad950cce87) [30fefc3a7d6a](#texte-30fefc3a7d6a) |
 | crate | rustls | 0.23.46 | Apache-2.0 OR ISC OR MIT | https://github.com/rustls/rustls | [954f335b8baf](#texte-954f335b8baf) [af6da3f3f6b4](#texte-af6da3f3f6b4) [a3320aa8d192](#texte-a3320aa8d192) |
 | crate | rustls-pki-types | 1.15.1 | MIT OR Apache-2.0 | https://github.com/rustls/pki-types | [430e912c26ce](#texte-430e912c26ce) [c5e7f780f961](#texte-c5e7f780f961) |
@@ -1925,7 +1923,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ### Texte 954f335b8baf
 <a id="texte-954f335b8baf"></a>
 
-Utilisé par : atomic-waker 1.1.2 (LICENSE-APACHE), base64 0.23.1 (LICENSE-APACHE), bitflags 1.3.2 (LICENSE-APACHE), bitflags 2.13.2 (LICENSE-APACHE), bs58 0.5.1 (LICENSE-APACHE), bstr 1.13.1 (LICENSE-APACHE), bumpalo 3.20.3 (LICENSE-APACHE), camino 1.2.6 (LICENSE-APACHE), cfg-if 1.0.5 (LICENSE-APACHE), core_detect 1.0.0 (LICENSE-APACHE), crossbeam-channel 0.5.17 (LICENSE-APACHE), crossbeam-deque 0.8.8 (LICENSE-APACHE), crossbeam-epoch 0.9.21 (LICENSE-APACHE), crossbeam-utils 0.8.23 (LICENSE-APACHE), displaydoc 0.2.7 (LICENSE-APACHE), either 1.19.0 (LICENSE-APACHE), equivalent 1.0.3 (LICENSE-APACHE), fastrand 2.5.0 (LICENSE-APACHE), flate2 1.1.11 (LICENSE-APACHE), fnv 1.0.7 (LICENSE-APACHE), form_urlencoded 1.2.2 (LICENSE-APACHE), glob 0.3.4 (LICENSE-APACHE), hashbrown 0.12.3 (LICENSE-APACHE), hashbrown 0.15.5 (LICENSE-APACHE), hashbrown 0.17.1 (LICENSE-APACHE), heck 0.5.0 (LICENSE-APACHE), html5ever 0.39.0 (LICENSE-APACHE), httparse 1.10.1 (LICENSE-APACHE), hyper-rustls 0.27.10 (LICENSE-APACHE), idna 1.1.0 (LICENSE-APACHE), idna_adapter 1.2.2 (LICENSE-APACHE), indexmap 1.9.3 (LICENSE-APACHE), indexmap 2.14.2 (LICENSE-APACHE), itertools 0.15.0 (LICENSE-APACHE), keyboard-types 0.8.3 (LICENSE-APACHE), lazy_static 1.5.1 (LICENSE-APACHE), lock_api 0.4.14 (LICENSE-APACHE), lock_api 0.5.0 (LICENSE-APACHE), log 0.4.35 (LICENSE-APACHE), markup5ever 0.39.0 (LICENSE-APACHE), mime 0.3.18 (LICENSE-APACHE), muda 0.20.0 (LICENSE-APACHE), num-traits 0.2.19 (LICENSE-APACHE), once_cell 1.21.4 (LICENSE-APACHE), parking_lot 0.12.5 (LICENSE-APACHE), parking_lot 0.13.0 (LICENSE-APACHE), parking_lot_core 0.10.0 (LICENSE-APACHE), parking_lot_core 0.9.12 (LICENSE-APACHE), percent-encoding 2.3.2 (LICENSE-APACHE), png 0.18.1 (LICENSE-APACHE), regex 1.13.1 (LICENSE-APACHE), regex-automata 0.4.18 (LICENSE-APACHE), regex-syntax 0.8.11 (LICENSE-APACHE), rustls 0.23.46 (LICENSE-APACHE), scopeguard 1.2.0 (LICENSE-APACHE), serde_with 3.24.0 (LICENSE-APACHE), serde_with_macros 3.24.0 (LICENSE-APACHE), servo_arc 0.4.3 (LICENSE-APACHE), smallvec 1.16.5 (LICENSE-APACHE), socket2 0.6.5 (LICENSE-APACHE), stable_deref_trait 1.2.1 (LICENSE-APACHE), string_cache 0.9.0 (LICENSE-APACHE), tendril 0.5.1 (LICENSE-APACHE), thread_local 1.1.10 (LICENSE-APACHE), tray-icon 0.25.1 (LICENSE-APACHE), unicode-segmentation 1.13.3 (LICENSE-APACHE), url 2.5.8 (LICENSE-APACHE), uuid 1.29.1 (LICENSE-APACHE), web_atoms 0.2.6 (LICENSE-APACHE), window-vibrancy 0.8.1 (LICENSE-APACHE), wry 0.57.1 (LICENSE-APACHE).
+Utilisé par : atomic-waker 1.1.2 (LICENSE-APACHE), base64 0.23.1 (LICENSE-APACHE), bitflags 1.3.2 (LICENSE-APACHE), bitflags 2.13.2 (LICENSE-APACHE), bs58 0.5.1 (LICENSE-APACHE), bstr 1.13.1 (LICENSE-APACHE), bumpalo 3.20.3 (LICENSE-APACHE), camino 1.2.6 (LICENSE-APACHE), cfg-if 1.0.5 (LICENSE-APACHE), core_detect 1.0.0 (LICENSE-APACHE), crossbeam-channel 0.5.17 (LICENSE-APACHE), crossbeam-deque 0.8.8 (LICENSE-APACHE), crossbeam-epoch 0.9.21 (LICENSE-APACHE), crossbeam-utils 0.8.23 (LICENSE-APACHE), displaydoc 0.2.7 (LICENSE-APACHE), either 1.19.0 (LICENSE-APACHE), equivalent 1.0.3 (LICENSE-APACHE), fastrand 2.5.0 (LICENSE-APACHE), flate2 1.1.11 (LICENSE-APACHE), fnv 1.0.7 (LICENSE-APACHE), form_urlencoded 1.2.2 (LICENSE-APACHE), glob 0.3.4 (LICENSE-APACHE), hashbrown 0.12.3 (LICENSE-APACHE), hashbrown 0.17.1 (LICENSE-APACHE), heck 0.5.0 (LICENSE-APACHE), html5ever 0.39.0 (LICENSE-APACHE), httparse 1.10.1 (LICENSE-APACHE), hyper-rustls 0.27.10 (LICENSE-APACHE), idna 1.1.0 (LICENSE-APACHE), idna_adapter 1.2.2 (LICENSE-APACHE), indexmap 1.9.3 (LICENSE-APACHE), indexmap 2.14.2 (LICENSE-APACHE), itertools 0.15.0 (LICENSE-APACHE), keyboard-types 0.8.3 (LICENSE-APACHE), lazy_static 1.5.1 (LICENSE-APACHE), lock_api 0.4.14 (LICENSE-APACHE), lock_api 0.5.0 (LICENSE-APACHE), log 0.4.35 (LICENSE-APACHE), markup5ever 0.39.0 (LICENSE-APACHE), mime 0.3.18 (LICENSE-APACHE), muda 0.20.0 (LICENSE-APACHE), num-traits 0.2.19 (LICENSE-APACHE), once_cell 1.21.4 (LICENSE-APACHE), parking_lot 0.12.5 (LICENSE-APACHE), parking_lot 0.13.0 (LICENSE-APACHE), parking_lot_core 0.10.0 (LICENSE-APACHE), parking_lot_core 0.9.12 (LICENSE-APACHE), percent-encoding 2.3.2 (LICENSE-APACHE), png 0.18.1 (LICENSE-APACHE), regex 1.13.1 (LICENSE-APACHE), regex-automata 0.4.18 (LICENSE-APACHE), regex-syntax 0.8.11 (LICENSE-APACHE), rustls 0.23.46 (LICENSE-APACHE), scopeguard 1.2.0 (LICENSE-APACHE), serde_with 3.24.0 (LICENSE-APACHE), serde_with_macros 3.24.0 (LICENSE-APACHE), servo_arc 0.4.3 (LICENSE-APACHE), smallvec 1.16.5 (LICENSE-APACHE), socket2 0.6.5 (LICENSE-APACHE), stable_deref_trait 1.2.1 (LICENSE-APACHE), string_cache 0.9.0 (LICENSE-APACHE), tendril 0.5.1 (LICENSE-APACHE), thread_local 1.1.10 (LICENSE-APACHE), tray-icon 0.25.1 (LICENSE-APACHE), unicode-segmentation 1.13.3 (LICENSE-APACHE), url 2.5.8 (LICENSE-APACHE), uuid 1.29.1 (LICENSE-APACHE), web_atoms 0.2.6 (LICENSE-APACHE), window-vibrancy 0.8.1 (LICENSE-APACHE), wry 0.57.1 (LICENSE-APACHE).
 
 ```text
 Apache License
@@ -2750,7 +2748,7 @@ THE SOFTWARE.
 ### Texte 7e1b38c60796
 <a id="texte-7e1b38c60796"></a>
 
-Utilisé par : bit-set 0.8.0 (LICENSE-APACHE), bit-vec 0.8.0 (LICENSE-APACHE), downcast-rs 1.2.1 (LICENSE-APACHE), hashlink 0.10.0 (LICENSE-APACHE), shared_library 0.1.9 (LICENSE-APACHE).
+Utilisé par : bit-set 0.8.0 (LICENSE-APACHE), bit-vec 0.8.0 (LICENSE-APACHE), downcast-rs 1.2.1 (LICENSE-APACHE), hashlink 0.12.2 (LICENSE-APACHE), shared_library 0.1.9 (LICENSE-APACHE).
 
 ```text
 Apache License
@@ -7413,7 +7411,7 @@ DEALINGS IN THE SOFTWARE.
 ### Texte b1181a40b2a7
 <a id="texte-b1181a40b2a7"></a>
 
-Utilisé par : foldhash 0.1.5 (LICENSE), foldhash 0.2.0 (LICENSE).
+Utilisé par : foldhash 0.2.0 (LICENSE).
 
 ```text
 Copyright (c) 2024 Orson Peters
@@ -8090,7 +8088,7 @@ DEALINGS IN THE SOFTWARE.
 ### Texte ae9791f02f2b
 <a id="texte-ae9791f02f2b"></a>
 
-Utilisé par : hashbrown 0.12.3 (LICENSE-MIT), hashbrown 0.15.5 (LICENSE-MIT), hashbrown 0.17.1 (LICENSE-MIT).
+Utilisé par : hashbrown 0.12.3 (LICENSE-MIT), hashbrown 0.17.1 (LICENSE-MIT).
 
 ```text
 Copyright (c) 2016 Amanieu d'Antras
@@ -8123,7 +8121,7 @@ DEALINGS IN THE SOFTWARE.
 ### Texte e915669a595b
 <a id="texte-e915669a595b"></a>
 
-Utilisé par : hashlink 0.10.0 (LICENSE-MIT).
+Utilisé par : hashlink 0.12.2 (LICENSE-MIT).
 
 ```text
 This work is derived in part from the `linked-hash-map` crate, Copyright (c)
@@ -9963,7 +9961,7 @@ DEALINGS IN THE SOFTWARE.
 ### Texte 6061b8ea5b16
 <a id="texte-6061b8ea5b16"></a>
 
-Utilisé par : libsqlite3-sys 0.35.0 (LICENSE), rusqlite 0.37.0 (LICENSE).
+Utilisé par : libsqlite3-sys 0.40.0 (LICENSE), rusqlite 0.42.0 (LICENSE).
 
 ```text
 Copyright (c) 2014 The rusqlite developers
