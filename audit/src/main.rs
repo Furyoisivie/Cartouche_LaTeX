@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use cartouche_audit::agents::echo::EchoAgent;
+use cartouche_audit::agents::quality::QualityAgent;
 use cartouche_audit::agents::security::SecurityAgent;
 use cartouche_audit::orchestrator::Orchestrator;
 use cartouche_audit::{Agent, AuditContext, Level, LlmConfig, report, trace};
@@ -35,7 +36,7 @@ struct Cli {
     #[arg(long)]
     kb: Option<PathBuf>,
 
-    /// Liste des agents à activer. Vide = tous. Tranche A : seul `echo` existe.
+    /// Liste des agents à activer. Vide = tous (echo, security, quality).
     #[arg(long, value_delimiter = ',')]
     only: Vec<String>,
 
@@ -103,7 +104,7 @@ fn main() -> std::process::ExitCode {
 
     let agents: Vec<Arc<dyn Agent>> = build_agents(&cli.only);
     if agents.is_empty() {
-        eprintln!("Aucun agent activé. Agents disponibles : echo, security.");
+        eprintln!("Aucun agent activé. Agents disponibles : echo, security, quality.");
         return std::process::ExitCode::from(2);
     }
 
@@ -145,6 +146,7 @@ fn build_agents(only: &[String]) -> Vec<Arc<dyn Agent>> {
     let all: Vec<(String, Arc<dyn Agent>)> = vec![
         ("echo".to_string(), Arc::new(EchoAgent)),
         ("security".to_string(), Arc::new(SecurityAgent)),
+        ("quality".to_string(), Arc::new(QualityAgent)),
     ];
     if only.is_empty() {
         all.into_iter().map(|(_, a)| a).collect()
@@ -159,8 +161,8 @@ fn build_agents(only: &[String]) -> Vec<Arc<dyn Agent>> {
 
 fn init_tracing() {
     use tracing_subscriber::{EnvFilter, fmt, prelude::*};
-    let filter = EnvFilter::try_from_env("CARTOUCHE_AUDIT_LOG")
-        .unwrap_or_else(|_| EnvFilter::new("info"));
+    let filter =
+        EnvFilter::try_from_env("CARTOUCHE_AUDIT_LOG").unwrap_or_else(|_| EnvFilter::new("info"));
     let _ = tracing_subscriber::registry()
         .with(filter)
         .with(fmt::layer().with_writer(std::io::stderr))

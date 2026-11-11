@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Agents concrets. La tranche A ne livre qu'un agent de démonstration
-//! (`echo`). Les tranches B à E ajoutent les agents sécurité, qualité,
-//! performance et dépendances.
+//! Agents concrets : `echo` (démonstration, tranche A), `security`
+//! (cargo deny, tranche B), `quality` (clippy + tests, tranche C). Les
+//! tranches D et E ajoutent les agents dépendances et performance.
 
 pub mod echo;
+pub mod quality;
 pub mod security;

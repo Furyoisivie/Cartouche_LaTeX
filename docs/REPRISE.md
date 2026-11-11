@@ -111,12 +111,20 @@ Ce qui est fait :
   `cargo deny check`, parse les `error[CODE]:`/`warning[CODE]:` en
   `Finding`, dégrade proprement si cargo-deny est absent (comme sur
   la machine courante). 1 test déterministe + 1 test `#[ignore]`.
+  Parseur revu en tranche C pour cargo-deny 0.20 (`error[vulnerability]`
+  + bloc `ID:`/`Solution:`) : l'id du finding est l'ID RUSTSEC.
+- **Tranche C** : agent `quality` (`audit/src/agents/quality.rs`).
+  Reproduit les trois premières étapes bloquantes de la CI :
+  `cargo fmt --all --check` (un finding par fichier), `cargo clippy
+  --workspace --all-targets --keep-going --message-format=json` (un
+  finding localisé par diagnostic, dédupliqué, + un finding `Error` de
+  synthèse s'il reste des avertissements, la CI étant en `-D warnings`),
+  `cargo test --workspace --exclude cartouche-audit --no-fail-fast`
+  (échecs consolidés par cible). `cartouche-audit` est exclu des tests
+  car Windows verrouille `cartouche-audit.exe` pendant l'audit.
 
-Ce qui reste (sept tranches) :
+Ce qui reste (six tranches) :
 
-- **C — agent qualité** : wrappe `cargo clippy --workspace --all-targets
-  -- -D warnings` et `cargo test --workspace`. Un finding par warning
-  clippy. Échecs de test consolidés par fichier.
 - **D — agent dépendances** : `cargo tree --workspace --prefix none
   --format {p}` pour la liste, interrogation de la base de connaissances
   (fiches 14 champs sous `dependencies/`), signalement des crates
@@ -182,6 +190,14 @@ En particulier, l'étape « Fumée release » ajoutée en `eea0736` est
 récente : elle lance `cartouche.exe` 15 s et échoue si le processus
 meurt. Si elle rouge, c'est probablement une régression de panic au boot
 (regarder le log, chercher « panicked at »).
+
+**Constaté le 2026-11-11 (session de reprise)** : la CI était rouge
+depuis le Palier 2 à l'étape `cargo fmt` (corrigé par `cargo fmt --all`).
+L'étape suivante, cargo-deny, signale RUSTSEC-2026-0459 (SQLite embarqué
+par `libsqlite3-sys` 0.35, via `rusqlite` 0.37 dans `crates/kb`) :
+correctif = `rusqlite` 0.41 / `libsqlite3-sys` ≥ 0.39. Lancer
+`cargo run -p cartouche-audit -- --only quality,security` avant chaque
+push reproduit ces trois contrôles localement.
 
 ### Configuration tracing fragile
 
@@ -259,23 +275,6 @@ powershell -File scripts/smoke-release.ps1 -Seconds 15
 
 ## Pour continuer tout de suite
 
-**Tranche C du Palier 3** (agent qualité) est le choix logique. Elle
-suivra exactement le pattern de la tranche B :
-
-1. Créer `audit/src/agents/quality.rs` avec un `QualityAgent`.
-2. Détecter `cargo clippy --version` via `runner::is_tool_available`
-   (toujours vrai sur toute machine Rust).
-3. Lancer `cargo clippy --workspace --all-targets -- -D warnings`,
-   parser les lignes `warning:` / `error:` qui portent un `-->` fichier
-   (donner une `location`).
-4. Lancer `cargo test --workspace --no-fail-fast`, parser les lignes
-   `test X ... FAILED` et les blocs `failures:`.
-5. Enregistrer dans `main.rs::build_agents` et dans `mod.rs`.
-6. Tests sur un petit dépôt fixture ou en `#[ignore]` sur le dépôt courant.
-
-La difficulté : parser proprement la sortie clippy. On peut utiliser
-`--message-format=json` pour éviter les regex. Décision à prendre au
-démarrage.
-
-**Alternative** : **valider la CI GitHub d'abord** avant d'empiler
-davantage. Les derniers runs n'ont pas été constatés.
+1. Corriger RUSTSEC-2026-0459 (montée `rusqlite` 0.41) et constater une
+   CI entièrement verte.
+2. **Tranche D du Palier 3** (agent dépendances), même pattern que B et C.

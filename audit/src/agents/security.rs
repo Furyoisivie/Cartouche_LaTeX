@@ -79,37 +79,34 @@ automatiquement via l'action EmbarkStudios/cargo-deny-action."
     }
 }
 
-/// Parse la sortie texte de cargo-deny : les lignes commençant par
-/// `error[`, `warning[`, `note[` portent un code et un message. Tolérant au
-/// bruit : les lignes non reconnues sont ignorées.
+/// Parse la sortie texte de cargo-deny. Chaque diagnostic commence par une
+/// ligne `error[CODE]: message`, `warning[CODE]: message` ou
+/// `note[CODE]: message`, suivie d'un bloc indenté (cadre ariadne) jusqu'au
+/// diagnostic suivant ou à une ligne vide hors cadre. Tolérant au bruit.
 ///
-/// Exemple attendu :
+/// Deux formes de `CODE` existent selon la version de cargo-deny :
 ///
 /// ```text
-/// error[RUSTSEC-2024-0370]: proc-macro-error is unmaintained
-///   = labels: proc-macro-error 1.0.4
-///     ...
+/// error[RUSTSEC-2024-0370]: proc-macro-error is unmaintained      (anciennes)
+/// error[vulnerability]: `libsqlite3-sys` via C SQLite CVE-...     (0.20+)
+///     ├ ID: RUSTSEC-2026-0459
+///     ├ Solution: Upgrade to >=0.39.0 (try `cargo update -p libsqlite3-sys`)
 /// ```
+///
+/// Quand le bloc porte une ligne `ID:`, elle sert d'identifiant stable
+/// (sinon deux vulnérabilités distinctes partageraient l'id
+/// `security/cargo-deny/vulnerability`). Le bloc complet va dans `detail`,
+/// la ligne `Solution:` est ajoutée au résumé.
 fn parse_deny(result: &RunResult) -> Vec<Finding> {
-    let mut out = Vec::new();
     // cargo-deny écrit ses diagnostics sur stderr (ariadne). Au cas où une
     // version plus récente les émette sur stdout, on scanne les deux.
-    for line in result.stderr.lines().chain(result.stdout.lines()) {
-        let line = line.trim_end();
-        if let Some(rest) = line.strip_prefix("error[") {
-            out.push(make_finding(Severity::Error, rest));
-        } else if let Some(rest) = line.strip_prefix("warning[") {
-            out.push(make_finding(Severity::Warning, rest));
-        } else if let Some(rest) = line.strip_prefix("note[") {
-            out.push(make_finding(Severity::Info, rest));
-        }
-    }
+    let mut out = parse_deny_text(&result.stderr);
+    out.extend(parse_deny_text(&result.stdout));
+
     // Si cargo-deny a quitté non-zéro mais que la sortie n'a produit aucun
     // finding reconnu, on crée un finding générique pour ne pas perdre le
     // signal.
-    if out.is_empty()
-        && result.status.is_some_and(|c| c != 0)
-    {
+    if out.is_empty() && result.status.is_some_and(|c| c != 0) {
         out.push(Finding {
             id: "security/cargo-deny/nonzero".into(),
             severity: Severity::Error,
@@ -126,23 +123,141 @@ fn parse_deny(result: &RunResult) -> Vec<Finding> {
     out
 }
 
-fn make_finding(severity: Severity, line_after_prefix: &str) -> Finding {
-    // Forme attendue : `CODE]: message`.
-    let (code, message) = match line_after_prefix.split_once("]:") {
-        Some((c, m)) => (c.trim().to_string(), m.trim().to_string()),
-        None => (
-            "UNKNOWN".into(),
-            line_after_prefix.trim().trim_end_matches(']').to_string(),
-        ),
+struct Pending {
+    severity: Severity,
+    code: String,
+    message: String,
+    block: Vec<String>,
+}
+
+pub(crate) fn parse_deny_text(text: &str) -> Vec<Finding> {
+    let mut out = Vec::new();
+    let mut cur: Option<Pending> = None;
+
+    for line in text.lines() {
+        let line = line.trim_end();
+        let head = [
+            ("error[", Severity::Error),
+            ("warning[", Severity::Warning),
+            ("note[", Severity::Info),
+        ]
+        .into_iter()
+        .find_map(|(prefix, sev)| line.strip_prefix(prefix).map(|rest| (sev, rest)));
+        if let Some((severity, rest)) = head {
+            if let Some(p) = cur.take() {
+                out.push(finish(p));
+            }
+            let (code, message) = match rest.split_once("]:") {
+                Some((c, m)) => (c.trim().to_string(), m.trim().to_string()),
+                None => (
+                    "UNKNOWN".into(),
+                    rest.trim().trim_end_matches(']').to_string(),
+                ),
+            };
+            cur = Some(Pending {
+                severity,
+                code,
+                message,
+                block: Vec::new(),
+            });
+        } else if let Some(p) = cur.as_mut() {
+            // Le bloc d'un diagnostic est indenté, sauf les lignes de
+            // gouttière ariadne (`216 │ ...`) qui commencent par un numéro.
+            // Toute autre ligne non vide (ex. `advisories FAILED, ...`) le clôt.
+            let gutter = line
+                .trim_start_matches(|c: char| c.is_ascii_digit())
+                .starts_with(" │");
+            if line.is_empty() || line.starts_with(' ') || gutter {
+                p.block.push(line.to_string());
+            } else {
+                out.push(finish(cur.take().unwrap()));
+            }
+        }
+    }
+    if let Some(p) = cur.take() {
+        out.push(finish(p));
+    }
+    out
+}
+
+fn finish(p: Pending) -> Finding {
+    let field = |name: &str| -> Option<String> {
+        p.block.iter().find_map(|l| {
+            let t = l
+                .trim_start()
+                .trim_start_matches(['├', '└', '│', '='])
+                .trim_start();
+            t.strip_prefix(name)
+                .map(|v| v.trim_start_matches(':').trim().to_string())
+        })
     };
-    let id = format!("security/cargo-deny/{code}");
+    let key = field("ID").unwrap_or_else(|| p.code.clone());
+    let summary = match field("Solution") {
+        Some(sol) => format!("{} — {sol}", p.message),
+        None => p.message.clone(),
+    };
+    let block = p.block.join("\n").trim_matches('\n').to_string();
+    let detail = if block.is_empty() {
+        p.message.clone()
+    } else {
+        format!("{}\n{block}", p.message)
+    };
     Finding {
-        id,
-        severity,
+        id: format!("security/cargo-deny/{key}"),
+        severity: p.severity,
         category: "security".into(),
-        summary: message.clone(),
-        detail: message,
+        summary,
+        detail,
         source_tool: "cargo-deny".into(),
         location: None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pretty_assertions::assert_eq;
+
+    // Extrait réel de cargo-deny 0.20.2 (2026-11-11), abrégé.
+    const DENY_020: &str = "error[vulnerability]: `libsqlite3-sys` via C SQLite CVE-2026-119375
+    ┌─ D:/Document/Cartouche_LaTeX/Cargo.lock:216:1
+    │
+216 │ libsqlite3-sys 0.35.0 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0459
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0459
+    ├ Solution: Upgrade to >=0.39.0 (try `cargo update -p libsqlite3-sys`)
+    ├ libsqlite3-sys v0.35.0
+      └── rusqlite v0.37.0
+
+warning[unmaintained]: `foo` is unmaintained
+    ├ ID: RUSTSEC-2025-0001
+
+advisories FAILED, bans ok, licenses ok, sources ok
+";
+
+    #[test]
+    fn deny_020_uses_advisory_id_and_keeps_block() {
+        let f = parse_deny_text(DENY_020);
+        assert_eq!(f.len(), 2);
+        assert_eq!(f[0].id, "security/cargo-deny/RUSTSEC-2026-0459");
+        assert_eq!(f[0].severity, Severity::Error);
+        assert_eq!(
+            f[0].summary,
+            "`libsqlite3-sys` via C SQLite CVE-2026-119375 — Upgrade to >=0.39.0 (try `cargo update -p libsqlite3-sys`)"
+        );
+        assert!(f[0].detail.contains("rusqlite v0.37.0"));
+        assert_eq!(f[1].id, "security/cargo-deny/RUSTSEC-2025-0001");
+        assert_eq!(f[1].severity, Severity::Warning);
+        assert!(!f[1].detail.contains("advisories FAILED"));
+    }
+
+    #[test]
+    fn legacy_code_in_brackets_is_still_the_id() {
+        let f = parse_deny_text("error[RUSTSEC-2024-0370]: proc-macro-error is unmaintained\n");
+        assert_eq!(f.len(), 1);
+        assert_eq!(f[0].id, "security/cargo-deny/RUSTSEC-2024-0370");
+        assert_eq!(f[0].summary, "proc-macro-error is unmaintained");
     }
 }
