@@ -1,17 +1,43 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Reprise de la session Cartouche (mémoire)
 
-Document écrit le 2026-11-11 pour reprendre le projet sur une autre machine.
+Document écrit le 2026-11-11 pour reprendre le projet sur une autre machine,
+**mis à jour le 2026-11-11 au soir** (session de reprise sur le nouveau PC).
 Il résume **ce qui est fait**, **ce qui reste à faire**, **ce qu'il ne faut
 pas oublier** et **les commandes utiles** pour continuer.
 
-Dernier commit poussé : `aee87f5` (Palier 3 tranche B).
+Dernier commit de code : `e3f90b2` (Palier 3 tranche D).
+
+> ⚠️ **RAPPEL PRIORITAIRE — avant toute autre chose, et avant tout push :
+> lire le rapport de la CI.** Le dernier push (cette mise à jour de la
+> mémoire) a été fait sans attendre le verdict du run précédent.
+>
+> ```
+> gh run list --limit 2
+> gh run view <id>                     # étapes vertes / rouges
+> gh run view --job=<job-id> --log     # détail d'une étape rouge
+> ```
+>
+> Si c'est rouge : corriger **d'abord**, pousser, **attendre la fin du
+> run**, et seulement ensuite reprendre le Palier 3.
 
 Dépôt : <https://github.com/Furyoisivie/Cartouche_LaTeX>. Branches `main` et
-`master` alignées (même SHA). Toutes les validations déterministes sont
-vertes localement sur ce commit (238 tests Rust `src-tauri` + crates,
-5 tests `audit`, 83 tests Vitest, clippy -D warnings strict, build frontend
-238,1 Ko gzip, binaire release NSIS 8,4 Mo).
+`master` alignées (on pousse `main` puis `git push origin main:master`).
+
+### Journal de la session du 2026-11-11 (soir, nouveau PC)
+
+| Commit | Contenu |
+|---|---|
+| `d8d3c8f` | CI : `cargo fmt --all` (19 fichiers jamais formatés, CI rouge depuis le Palier 2) |
+| `4b9bb52` | Palier 3 tranche C : agent qualité + parseur cargo-deny 0.20 |
+| `773cd16` | Sécurité : `rusqlite` 0.37 → 0.42 (RUSTSEC-2026-0459, SQLite embarqué) |
+| `f681f97` | CI : import `Command` inutilisé hors Windows (`provider_real.rs`) |
+| `3da93d4` | CI : `texlive-xetex` + `texlive-latex-extra` pour les tests TeX réels Linux |
+| `e3f90b2` | Palier 3 tranche D : agent dépendances (`cargo metadata` + fiches kb) |
+
+Machine actuelle : `cargo-deny` 0.20.2 installé, `npm ci` fait, MiKTeX
+présent (les tests TeX `--include-ignored` passent en local). Clé
+Anthropic **pas encore** recollée, `nomic-embed-text` **pas encore** pullé.
 
 ---
 
@@ -87,7 +113,7 @@ Spec : `docs/audit/palier2_spec.md`. Six tranches livrées (A à F) :
 2. Ingérer un vrai dossier TeX (ex: `C:\texlive\2026\texmf-dist\doc\latex\tikz\cwl`)
    via le bouton « Ingérer un dossier ».
 
-### Palier 3 : harnais multi-agents externe — en cours (A+B livrés)
+### Palier 3 : harnais multi-agents externe — en cours (A à D livrés)
 
 Spec : `docs/audit/palier3_spec.md`. Règles d'or rappelées :
 
@@ -113,7 +139,7 @@ Ce qui est fait :
   la machine courante). 1 test déterministe + 1 test `#[ignore]`.
   Parseur revu en tranche C pour cargo-deny 0.20 (`error[vulnerability]`
   + bloc `ID:`/`Solution:`) : l'id du finding est l'ID RUSTSEC.
-- **Tranche C** : agent `quality` (`audit/src/agents/quality.rs`).
+- **Tranche C** (`4b9bb52`) : agent `quality` (`audit/src/agents/quality.rs`).
   Reproduit les trois premières étapes bloquantes de la CI :
   `cargo fmt --all --check` (un finding par fichier), `cargo clippy
   --workspace --all-targets --keep-going --message-format=json` (un
@@ -122,8 +148,7 @@ Ce qui est fait :
   `cargo test --workspace --exclude cartouche-audit --no-fail-fast`
   (échecs consolidés par cible). `cartouche-audit` est exclu des tests
   car Windows verrouille `cartouche-audit.exe` pendant l'audit.
-
-- **Tranche D** : agent `dependencies` (`audit/src/agents/dependencies.rs`).
+- **Tranche D** (`e3f90b2`) : agent `dependencies` (`audit/src/agents/dependencies.rs`).
   Source `cargo metadata --format-version 1` (JSON, graphe résolu) plutôt
   que `cargo tree`. Périmètre : dépendances directes (normales + build)
   des membres du workspace. Toujours : contraintes divergentes entre
@@ -133,7 +158,15 @@ Ce qui est fait :
   champs obligatoires manquants, fiches orphelines. Une base absente n'est
   jamais créée. Nouvelle API `kb::Kb::meta_by_source_kind`.
   **Il n'existe encore aucune fiche** `knowledge_base/dependencies/*.md` :
-  à rédiger pour que les contrôles de fiches servent vraiment.
+  à rédiger pour que les contrôles de fiches servent vraiment (idée :
+  générer un premier jet depuis `cargo metadata`, puis compléter à la main).
+  Findings réels sur le dépôt au 2026-11-11 : `sha2` et `tracing`
+  déclarées avec des contraintes différentes selon le membre (Warning) ;
+  `sha2` (0.10/0.11), `parking_lot` (0.12/0.13), `thiserror` (1/2) en
+  double dans le graphe (Info).
+
+Agents disponibles : `echo`, `security`, `quality`, `dependencies`. Tests
+du crate : `cargo test -p cartouche-audit` (13 unitaires + 8 intégration).
 
 Ce qui reste (cinq tranches) :
 
@@ -187,25 +220,50 @@ S'il y a des `??` sur des fichiers mojibake, les supprimer (ils ne sont
 pas dans Git, ce sont des créations locales OneDrive). Les vrais
 fichiers restent intacts.
 
-### CI GitHub non revérifiée
+### CI GitHub : jamais vue verte avant le 2026-11-11
 
-Les commits récents (`972e721`, `cfa88e4`, `bf07795`, `7032ec7`,
-`97a391d`, `7a977e7`, `65f7353`, `fdf2975`, `382a128`, `aee87f5`) ont été
-poussés en rafale sans vérification visuelle du job `windows-latest`.
-Tout est vert localement, mais au premier redémarrage sur l'autre PC,
-**vérifier** <https://github.com/Furyoisivie/Cartouche_LaTeX/actions>.
-En particulier, l'étape « Fumée release » ajoutée en `eea0736` est
-récente : elle lance `cartouche.exe` 15 s et échoue si le processus
-meurt. Si elle rouge, c'est probablement une régression de panic au boot
-(regarder le log, chercher « panicked at »).
+Aucun run vert dans l'historique visible (34 runs : échecs ou annulés).
+Cause du trou : les pushs en rafale **annulent** le run précédent
+(concurrence du workflow), chaque échec masquait l'étape suivante, et
+personne ne regardait la fin des runs. Corrigé étape par étape ce soir :
 
-**Constaté le 2026-11-11 (session de reprise)** : la CI était rouge
-depuis le Palier 2 à l'étape `cargo fmt` (corrigé par `cargo fmt --all`).
-L'étape suivante, cargo-deny, signale RUSTSEC-2026-0459 (SQLite embarqué
-par `libsqlite3-sys` 0.35, via `rusqlite` 0.37 dans `crates/kb`) :
-correctif = `rusqlite` 0.41 / `libsqlite3-sys` ≥ 0.39. Lancer
-`cargo run -p cartouche-audit -- --only quality,security,dependencies` avant chaque
-push reproduit ces trois contrôles localement.
+| Étape | Problème | Correctif |
+|---|---|---|
+| `cargo fmt` | 19 fichiers non formatés | `d8d3c8f` |
+| `cargo clippy` (Linux) | import utilisé seulement sous `cfg(windows)` | `f681f97` |
+| `cargo deny` | RUSTSEC-2026-0459 (SQLite via `rusqlite` 0.37) | `773cd16` |
+| `cargo test` (Linux) | `subfiles.sty` et `xelatex` absents | `3da93d4` |
+
+**État au moment d'écrire** : **inconnu**. Le run de `e3f90b2` tournait
+encore quand ce document a été poussé (le push l'a annulé, le run de ce
+commit le remplace et porte le même code). Windows était vert sur
+`f681f97` ; Linux n'avait encore jamais dépassé `cargo test`.
+
+À savoir :
+- C'est le job **Linux** qui exécute les tests TeX réels
+  (`cargo test --workspace -- --include-ignored --skip perf_`). Le job
+  Windows n'a pas de TeX ; il fait clippy, tests, build NSIS et la fumée
+  release (vert le 2026-11-11).
+- `ubuntu-latest` est désormais **ubuntu-26.04**. Les actions
+  `checkout@v4` / `setup-node@v4` tournent sur Node 20 déprécié (forcé
+  en Node 24) : avertissement, pas bloquant, à mettre à jour un jour.
+- **Règle** : pousser, puis **attendre la fin du run** (`gh run watch
+  <id> --exit-status`) avant de pousser autre chose.
+- Avant chaque push, `cargo run -p cartouche-audit -- --only
+  quality,security,dependencies` reproduit fmt, clippy, tests du
+  workspace et cargo-deny en local (≈ 1 à 3 min une fois compilé).
+
+### Pièges rencontrés le 2026-11-11
+
+- **`cargo fmt` reformate tout le workspace**, pas seulement les fichiers
+  touchés. Depuis `d8d3c8f` le dépôt est propre : tout diff de formatage
+  en dehors de ses fichiers signale un oubli, pas du bruit.
+- **Verrou Windows sur `cartouche-audit.exe`** : pendant qu'un audit
+  tourne, `cargo run -p cartouche-audit` / `cargo test` ne peuvent pas
+  réécrire le binaire (« Accès refusé, os error 5 »). Attendre la fin de
+  l'audit, ou lancer `target/debug/cartouche-audit.exe` directement.
+- **npm** : `npm ci` signale des vulnérabilités npm, pas encore examinées
+  (`npm audit`).
 
 ### Configuration tracing fragile
 
@@ -256,8 +314,17 @@ npm run lint
 npx vitest run
 $env:CHECK_FROZEN_REQUIRED="1"; npm run build
 
-# Harnais d'audit
-cargo run -p cartouche-audit -- --level 1 --only security
+# Harnais d'audit (rapport dans .audit/<horodatage>/report.md)
+cargo run -p cartouche-audit -- --level 1 --only quality,security,dependencies
+# avec les fiches de la base de connaissances :
+cargo run -p cartouche-audit -- --level 1 --only dependencies --kb <chemin\kb.sqlite>
+
+# Tests TeX réels (MiKTeX ou TeX Live requis)
+cargo test -p cartouche --test compile_integration -- --include-ignored
+
+# CI : suivre le dernier run jusqu'au bout
+gh run list --limit 2
+gh run watch <id> --exit-status
 
 # Avis de tiers
 node scripts/gen-notices.mjs --check
@@ -277,14 +344,28 @@ powershell -File scripts/smoke-release.ps1 -Seconds 15
   CI utilise Node 22).
 - Windows 10/11 avec WebView2.
 - Ollama installé (optionnel pour le Palier 2).
-- `cargo install cargo-deny --locked` (optionnel, pour l'agent sécurité).
+- `cargo install cargo-deny --locked` (≈ 4 min ; requis pour l'agent
+  sécurité, installé sur la machine actuelle).
+- Une distribution TeX (MiKTeX sur la machine actuelle) pour les tests
+  `compile_integration` en local.
+- `gh` authentifié pour suivre la CI.
 
 ---
 
 ## Pour continuer tout de suite
 
-1. Constater une CI entièrement verte (aucun run vert dans l'historique au
-   2026-11-11 ; fmt, clippy Linux, rusqlite et paquets TeX Linux corrigés).
-2. Traiter les findings réels de l'agent dépendances : `sha2` et `tracing`
-   déclarées avec des contraintes différentes selon le membre.
-3. **Tranche E** (performance, optionnelle) ou **F** (niveau 2, Ollama).
+1. **Vérifier la CI EN PRIORITÉ** (`gh run list --limit 2`), voir le
+   rappel en tête de document et l'état ci-dessus
+   dans « CI GitHub ». Si une étape Linux est encore rouge, c'est
+   probablement une étape jamais atteinte jusqu'ici (avis de tiers,
+   TypeScript, ESLint, Vitest, build, fumée simulée) : lire le log
+   (`gh run view --job=<id> --log`) et corriger.
+2. Traiter les findings réels de l'agent dépendances : aligner `sha2` et
+   `tracing` (idéalement via `[workspace.dependencies]`).
+3. Rédiger les premières fiches `knowledge_base/dependencies/*.md`
+   (au moins les dépendances directes critiques : rusqlite, tauri, tokio,
+   reqwest, keyring...) pour que l'agent dépendances serve avec `--kb`.
+4. **Tranche F** (niveau 2, Ollama) — plus utile que E (performance,
+   optionnelle) : c'est un prérequis du Palier 4.
+5. Validations manuelles en suspens : P1-3 OpenAI, clé Anthropic,
+   `ollama pull nomic-embed-text`, ingestion d'un vrai dossier TeX.
