@@ -92,6 +92,11 @@ npm run dev:mock        # interface seule, sans Rust (mode simulé)
 npm run tauri build     # installeur NSIS dans target\release\bundle\nsis\
 ```
 
+Un script `scripts/build.sh` (Git Bash sous Windows, Linux, macOS) automatise la chaîne complète :
+vérification des prérequis, `npm ci` si nécessaire, puis build. Options utiles : `--test`, `--notices`,
+`--debug`, `--dev`, `--mock` (interface seule, sans Rust), `--check` (vérifications seules).
+Liste complète via `scripts/build.sh --help`.
+
 ## Tests et qualité
 
 | Pile | Commande | Portée |
