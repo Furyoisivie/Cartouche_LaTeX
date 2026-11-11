@@ -60,6 +60,9 @@ encoding_rs = "0.8.42"
 chardetng = "1.0.0"
 which = "8.0.6"
 dirs = "7.0.0"
+# Stockage des cles API des fournisseurs distants dans le trousseau de l'OS
+# (Credential Manager sous Windows). Backends natifs : pas de dbus requis sous Linux.
+keyring = { version = "3", default-features = false, features = ["apple-native", "windows-native", "linux-native"] }
 dunce = "1.0.5"
 uuid = { version = "1.29.0", features = ["v4"] }
 parking_lot = "0.13.0"
