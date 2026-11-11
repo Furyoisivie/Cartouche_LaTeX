@@ -9,7 +9,6 @@
 //! restent dans `std::env` du processus de test et dans le trousseau de l'OS
 //! pour les scénarios qui testent explicitement `KeyringStore`.
 
-use std::process::Command;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -116,7 +115,7 @@ fn credential_manager_roundtrip() {
     // `fr.cartouche.app` dans la sortie. Le format du Target peut varier selon
     // le backend keyring (wincred concatène souvent service + account sous un
     // préfixe « LegacyGeneric »), donc on cherche juste la mention du service.
-    let out = Command::new("cmdkey")
+    let out = std::process::Command::new("cmdkey")
         .arg("/list")
         .output()
         .expect("cmdkey disponible");
