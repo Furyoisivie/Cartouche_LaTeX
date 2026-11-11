@@ -10,7 +10,10 @@
 #![allow(dead_code)]
 
 pub mod anthropic;
+pub mod manager;
 pub mod openai;
+
+pub use manager::ProviderManager;
 
 #[cfg(test)]
 mod tests;

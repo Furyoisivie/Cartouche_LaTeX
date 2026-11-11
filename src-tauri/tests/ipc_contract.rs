@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Test de contrat (7.4) : exemples sérialisés dans `target/ipc-examples/`,
-//! 65 commandes et 21 événements, cohérence avec `src/ipc/*.ts` quand Track B
+//! 70 commandes et 21 événements, cohérence avec `src/ipc/*.ts` quand Track B
 //! les a publiés (lecture seule).
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -71,7 +71,7 @@ fn null_fields_are_present() {
 
 #[test]
 fn commands_and_events_count() {
-    assert_eq!(ipc::COMMANDS.len(), 65);
+    assert_eq!(ipc::COMMANDS.len(), 70);
     assert_eq!(ipc::events::ALL.len(), 21);
 }
 

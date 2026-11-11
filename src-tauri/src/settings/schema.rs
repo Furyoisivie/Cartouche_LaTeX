@@ -24,6 +24,9 @@ pub enum Kind {
     StringArray,
     /// Liste de `TerminalProfileConfig`.
     Profiles,
+    /// Liste de `provider::ProviderConfig` (fournisseurs d'IA distants). Les clés
+    /// API ne figurent jamais ici : elles vivent dans le trousseau de l'OS.
+    Providers,
     /// Dossier de sortie relatif, sans `..`.
     OutDir,
     /// Durée au format Ollama (`10m`, `1h`, `-1`, `300`).
@@ -196,6 +199,11 @@ pub fn keys() -> &'static [Key] {
             k!("ai.errorContextLines", Int(0, 50), 10),
             k!("ai.fim.enabled", Bool, false),
             k!("ai.fim.model", OptModel, Value::Null),
+            k!(
+                "ai.providers",
+                Providers,
+                Vec::<crate::provider::ProviderConfig>::new()
+            ),
             k!(
                 "layout.preset",
                 Enum(&["writing", "debug", "agent", "review"]),
@@ -407,6 +415,11 @@ pub fn validate(name: &str, v: &Value) -> Result<(), String> {
                 return bad("liste de profils de terminal attendue");
             }
         }
+        Kind::Providers => {
+            if serde_json::from_value::<Vec<crate::provider::ProviderConfig>>(v.clone()).is_err() {
+                return bad("liste de fournisseurs d'IA attendue");
+            }
+        }
         Kind::OutDir => match v.as_str() {
             Some(s)
                 if !s.is_empty()
@@ -440,7 +453,7 @@ mod tests {
                 validate(&k, &v).unwrap_or_else(|e| panic!("{k} : {e}"));
             }
         }
-        assert_eq!(keys().len(), 68);
+        assert_eq!(keys().len(), 69);
     }
 
     #[test]

@@ -20,7 +20,9 @@ use crate::notify_center::NotifyCenter;
 use crate::ollama::OllamaService;
 use crate::project::Project;
 use crate::project::recent::Recents;
+use crate::provider::ProviderManager;
 use crate::pty::PtyService;
+use crate::secrets::{KeyringStore, SecretStore};
 use crate::settings::AppDirs;
 use crate::settings::store::SettingsStore;
 use crate::synctex_svc::SynctexService;
@@ -42,6 +44,7 @@ pub struct Core {
     pub synctex: Arc<SynctexService>,
     pub pty: Arc<PtyService>,
     pub ollama: Arc<OllamaService>,
+    pub providers: Arc<ProviderManager>,
     pub chats: ChatStore,
     pub metrics: Metrics,
     pub notify: NotifyCenter,
@@ -62,6 +65,9 @@ pub struct CoreOptions {
     pub open_request: Vec<String>,
     /// Détection du matériel (désactivable en test pour la vitesse).
     pub hardware: Option<HardwareInfo>,
+    /// Magasin des clés API (KeyringStore en production, MemoryStore dans les
+    /// tests pour ne jamais toucher le trousseau de l'OS).
+    pub secrets: Arc<dyn SecretStore>,
 }
 
 impl CoreOptions {
@@ -73,6 +79,7 @@ impl CoreOptions {
             process_start_ms: now_ms(),
             open_request: vec![],
             hardware: None,
+            secrets: Arc::new(KeyringStore),
         }
     }
 }
@@ -100,6 +107,7 @@ impl Core {
             http.clone(),
             opts.dirs.model_cache(),
         );
+        let providers = ProviderManager::new(rt.clone(), http.clone(), opts.secrets.clone());
         let core = Arc::new(Self {
             rt: rt.clone(),
             chats: ChatStore::new(opts.dirs.global_chats()),
@@ -119,6 +127,7 @@ impl Core {
             compile,
             synctex: SynctexService::new(),
             ollama,
+            providers,
             metrics: Metrics::default(),
             tectonic_cancel: Mutex::new(None),
             open_request: Mutex::new(opts.open_request),
@@ -131,6 +140,8 @@ impl Core {
             .set_after_build(Some(Arc::new(crate::project::AfterBuildHook(
                 Arc::downgrade(&core),
             ))));
+        // Câble le cœur au gestionnaire de fournisseurs et charge `ai.providers`.
+        core.providers.attach(&core);
         if let Some(p) = invalid {
             core.notify.warning(
                 NotificationSource::App,
@@ -194,6 +205,7 @@ impl Core {
             t.cancel();
         }
         self.ollama.shutdown();
+        self.providers.shutdown();
     }
 }
 

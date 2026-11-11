@@ -61,6 +61,8 @@ pub fn env_with(project: &str) -> Env {
     let rec = RecordingSink::new();
     let mut opts = CoreOptions::new(dirs, rec.clone());
     opts.hardware = Some(hardware());
+    // Jamais le trousseau de l'OS dans les tests.
+    opts.secrets = Arc::new(cartouche_lib::secrets::MemoryStore::default());
     let core = Core::new(tokio::runtime::Handle::current(), opts);
     let dst = tmp.path().join("projets").join(project);
     copy_dir(&fixture(project), &dst);

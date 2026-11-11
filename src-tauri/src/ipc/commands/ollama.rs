@@ -74,15 +74,24 @@ pub async fn ai_chat_start(
     let keep = st
         .setting_str("ai.keepAlive")
         .unwrap_or_else(|| "10m".into());
-    let id = st
-        .ollama
-        .chat_start(req, keep, Arc::new(ChannelSink(on_event)))
-        .await?;
+    let sink = Arc::new(ChannelSink(on_event));
+    // Absent ou « ollama » (Ollama intégré) => chemin local inchangé ; sinon routage distant.
+    let remote = req
+        .provider_id
+        .as_deref()
+        .filter(|p| !p.is_empty() && *p != "ollama")
+        .map(str::to_string);
+    let id = match remote {
+        Some(pid) => st.providers.chat(&pid, req, keep, sink).await?,
+        None => st.ollama.chat_start(req, keep, sink).await?,
+    };
     Ok(RequestIdRes { request_id: id })
 }
 
 #[tauri::command]
 pub async fn ai_chat_cancel(st: St<'_>, req: RequestIdReq) -> R<()> {
+    // L'identifiant n'existe que dans une seule table ; annuler des deux côtés est sûr.
     st.ollama.chat_cancel(&req.request_id);
+    st.providers.chat_cancel(&req.request_id);
     Ok(())
 }

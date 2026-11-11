@@ -73,6 +73,7 @@ async fn chat_via_settings_host_and_history() {
         keep_alive: None,
         format: None,
         think: None,
+        provider_id: None,
     };
     e.core
         .ollama

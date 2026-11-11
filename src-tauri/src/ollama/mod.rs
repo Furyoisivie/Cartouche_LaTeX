@@ -33,6 +33,88 @@ pub trait ChatSink: Send + Sync + 'static {
     fn send(&self, ev: ChatStreamEvent);
 }
 
+/// Tampon partagé de coalescence : (contenu, raisonnement, horodatage du premier
+/// delta non vidé). Mutualisé entre le chat Ollama local et les fournisseurs distants.
+type Pending = Arc<Mutex<(String, String, Option<Instant>)>>;
+
+fn flush_pending(p: &Pending, sink: &Arc<dyn ChatSink>) {
+    let (c, t) = {
+        let mut g = p.lock();
+        g.2 = None;
+        (std::mem::take(&mut g.0), std::mem::take(&mut g.1))
+    };
+    if !c.is_empty() || !t.is_empty() {
+        sink.send(ChatStreamEvent::Delta {
+            content: c,
+            thinking: if t.is_empty() { None } else { Some(t) },
+        });
+    }
+}
+
+/// Coalescence à 16 ms des deltas d'un flux de chat vers un `ChatSink`. Partagée
+/// par le chat Ollama local et les fournisseurs distants : même tampon, même
+/// cadence, même séquence d'événements (`Delta`*, puis `Done` ou `Error`). Le
+/// `Loading` éventuel est émis par l'appelant avant le flux.
+pub struct ChatCoalescer {
+    pending: Pending,
+    sink: Arc<dyn ChatSink>,
+    ticker_stop: CancellationToken,
+}
+
+impl ChatCoalescer {
+    /// Démarre la cadence de vidage périodique (flux lent). À appeler depuis une
+    /// tâche de la boucle d'exécution.
+    pub fn start(sink: Arc<dyn ChatSink>) -> Self {
+        let pending: Pending = Arc::new(Mutex::new((String::new(), String::new(), None)));
+        let ticker_stop = CancellationToken::new();
+        let p = pending.clone();
+        let s = sink.clone();
+        let stop = ticker_stop.clone();
+        tokio::spawn(async move {
+            let mut iv = tokio::time::interval(COALESCE);
+            loop {
+                tokio::select! {
+                    _ = iv.tick() => {
+                        let due = p.lock().2.is_some_and(|t| t.elapsed() >= COALESCE);
+                        if due { flush_pending(&p, &s); }
+                    }
+                    _ = stop.cancelled() => break,
+                }
+            }
+        });
+        Self {
+            pending,
+            sink,
+            ticker_stop,
+        }
+    }
+
+    /// Accumule un delta (appelé depuis le callback du client, `content` et
+    /// `thinking` selon la convention Ollama).
+    pub fn push(&self, content: &str, thinking: Option<&str>) {
+        let mut g = self.pending.lock();
+        g.0.push_str(content);
+        if let Some(t) = thinking {
+            g.1.push_str(t);
+        }
+        if g.2.is_none() {
+            g.2 = Some(Instant::now());
+        }
+    }
+
+    /// Fin du flux : arrête la cadence, vide un dernier delta, émet `Done` ou `Error`.
+    pub fn finish(self, end: ChatEnd) {
+        self.ticker_stop.cancel();
+        flush_pending(&self.pending, &self.sink);
+        match end {
+            ChatEnd::Done { stats, done_reason } => {
+                self.sink.send(ChatStreamEvent::Done { stats, done_reason });
+            }
+            ChatEnd::Error(e) => self.sink.send(ChatStreamEvent::Error { error: e }),
+        }
+    }
+}
+
 pub struct OllamaService {
     me: Weak<OllamaService>,
     rt: Handle,
@@ -424,64 +506,20 @@ impl OllamaService {
                     size_bytes: size,
                 });
             }
-            let pending: Arc<Mutex<(String, String, Option<Instant>)>> =
-                Arc::new(Mutex::new((String::new(), String::new(), None)));
-            let flush = |p: &Mutex<(String, String, Option<Instant>)>, sink: &Arc<dyn ChatSink>| {
-                let (c, t) = {
-                    let mut g = p.lock();
-                    g.2 = None;
-                    (std::mem::take(&mut g.0), std::mem::take(&mut g.1))
-                };
-                if !c.is_empty() || !t.is_empty() {
-                    sink.send(ChatStreamEvent::Delta {
-                        content: c,
-                        thinking: if t.is_empty() { None } else { Some(t) },
-                    });
-                }
-            };
-            // Vidage périodique pour un flux lent.
-            let ticker_stop = CancellationToken::new();
-            {
-                let p = pending.clone();
-                let s = sink.clone();
-                let stop = ticker_stop.clone();
-                tokio::spawn(async move {
-                    let mut iv = tokio::time::interval(COALESCE);
-                    loop {
-                        tokio::select! {
-                            _ = iv.tick() => {
-                                let due = p.lock().2.is_some_and(|t| t.elapsed() >= COALESCE);
-                                if due { flush(&p, &s); }
-                            }
-                            _ = stop.cancelled() => break,
-                        }
-                    }
-                });
-            }
+            // Coalescence partagée (identique au chemin des fournisseurs distants).
+            let coalescer = ChatCoalescer::start(sink);
             let end = svc
                 .client()
                 .chat_stream(&req, &keep_alive, &cancel, |content, thinking| {
-                    let mut g = pending.lock();
-                    g.0.push_str(content);
-                    if let Some(t) = thinking {
-                        g.1.push_str(t);
-                    }
-                    if g.2.is_none() {
-                        g.2 = Some(Instant::now());
-                    }
+                    coalescer.push(content, thinking);
                 })
                 .await;
-            ticker_stop.cancel();
-            flush(&pending, &sink);
-            svc.chats.lock().remove(&rid);
-            match end {
-                ChatEnd::Done { stats, done_reason } => {
-                    *svc.last_first_token_ms.lock() = stats.first_token_ms;
-                    *svc.last_tps.lock() = stats.tokens_per_second;
-                    sink.send(ChatStreamEvent::Done { stats, done_reason });
-                }
-                ChatEnd::Error(e) => sink.send(ChatStreamEvent::Error { error: e }),
+            if let ChatEnd::Done { stats, .. } = &end {
+                *svc.last_first_token_ms.lock() = stats.first_token_ms;
+                *svc.last_tps.lock() = stats.tokens_per_second;
             }
+            svc.chats.lock().remove(&rid);
+            coalescer.finish(end);
         });
         Ok(id)
     }

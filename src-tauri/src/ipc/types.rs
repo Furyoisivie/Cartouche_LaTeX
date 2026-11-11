@@ -1262,6 +1262,23 @@ pub struct ModelInfo {
     pub modified_at_ms: i64,
 }
 
+/// Fournisseur d'IA tel que présenté à l'interface (Palier 1b). La clé API n'y
+/// figure jamais : `hasKey` indique seulement sa présence dans le trousseau.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProviderInfo {
+    pub id: String,
+    pub kind: crate::provider::ProviderKind,
+    pub label: String,
+    pub base_url: String,
+    pub enabled: bool,
+    pub default_model: Option<String>,
+    /// Envoi de données hors de la machine (sert au garde-fou d'egress).
+    pub is_remote: bool,
+    /// Une clé API est enregistrée dans le trousseau pour ce fournisseur.
+    pub has_key: bool,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PullProgressEvent {
@@ -1323,6 +1340,10 @@ pub struct ChatStartReq {
     pub format: Option<Value>,
     #[serde(default)]
     pub think: Option<bool>,
+    /// Fournisseur cible (Palier 1b). Absent ou `"ollama"` => chemin Ollama local ;
+    /// sinon routage vers le fournisseur distant d'`id` correspondant.
+    #[serde(default)]
+    pub provider_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -1436,6 +1457,19 @@ req!(PullIdReq { pull_id: String });
 req!(PullIdRes { pull_id: String });
 req!(RequestIdReq { request_id: String });
 req!(RequestIdRes { request_id: String });
+req!(ProviderUpsertReq {
+    id: String,
+    kind: crate::provider::ProviderKind,
+    label: String,
+    base_url: String,
+    enabled: bool,
+    #[serde(default)]
+    default_model: Option<String>
+});
+req!(ProviderSetKeyReq {
+    id: String,
+    key: String
+});
 req!(EnvDetectReq {
     #[serde(default)]
     force: bool

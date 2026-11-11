@@ -35,6 +35,7 @@ fn req(model: &str) -> ChatStartReq {
         keep_alive: None,
         format: None,
         think: None,
+        provider_id: None,
     }
 }
 
