@@ -16,6 +16,7 @@
 pub mod agents;
 pub mod orchestrator;
 pub mod report;
+pub mod runner;
 pub mod trace;
 
 use std::path::PathBuf;

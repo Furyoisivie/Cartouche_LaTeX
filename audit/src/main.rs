@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use cartouche_audit::agents::echo::EchoAgent;
+use cartouche_audit::agents::security::SecurityAgent;
 use cartouche_audit::orchestrator::Orchestrator;
 use cartouche_audit::{Agent, AuditContext, Level, LlmConfig, report, trace};
 use clap::Parser;
@@ -102,7 +103,7 @@ fn main() -> std::process::ExitCode {
 
     let agents: Vec<Arc<dyn Agent>> = build_agents(&cli.only);
     if agents.is_empty() {
-        eprintln!("Aucun agent activé. Agents disponibles en tranche A : echo.");
+        eprintln!("Aucun agent activé. Agents disponibles : echo, security.");
         return std::process::ExitCode::from(2);
     }
 
@@ -143,6 +144,7 @@ fn main() -> std::process::ExitCode {
 fn build_agents(only: &[String]) -> Vec<Arc<dyn Agent>> {
     let all: Vec<(String, Arc<dyn Agent>)> = vec![
         ("echo".to_string(), Arc::new(EchoAgent)),
+        ("security".to_string(), Arc::new(SecurityAgent)),
     ];
     if only.is_empty() {
         all.into_iter().map(|(_, a)| a).collect()
