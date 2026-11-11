@@ -143,6 +143,7 @@ export interface Settings {                     // objet plat, clés pointées (
   'ai.errorContextLines': number;
   'ai.fim.enabled': boolean;          // réservé v1, ignoré au MVP
   'ai.fim.model': string | null;      // réservé v1
+  'ai.providers': ProviderConfig[];   // Palier 1b : fournisseurs distants (sans clé API)
   'layout.preset': 'writing' | 'debug' | 'agent' | 'review';
   'layout.assistantMode': 'auto' | 'column' | 'tab' | 'hidden';
   'keyboard.profile': 'texstudio' | 'vscode';
@@ -372,5 +373,10 @@ export interface ProviderInfo {
   defaultModel: string | null; isRemote: boolean; hasKey: boolean;
 }
 export interface ProviderUpsertReq {
+  id: string; kind: ProviderKind; label: string; baseUrl: string; enabled: boolean; defaultModel: string | null;
+}
+// Miroir de `crate::provider::ProviderConfig`, persisté dans le réglage `ai.providers`
+// (jamais la clé API, qui vit dans le trousseau de l'OS).
+export interface ProviderConfig {
   id: string; kind: ProviderKind; label: string; baseUrl: string; enabled: boolean; defaultModel: string | null;
 }

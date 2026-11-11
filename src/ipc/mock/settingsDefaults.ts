@@ -62,6 +62,7 @@ export const DEFAULT_SETTINGS: Settings = {
   'ai.errorContextLines': 10,
   'ai.fim.enabled': false,
   'ai.fim.model': null,
+  'ai.providers': [],
   'layout.preset': 'writing',
   'layout.assistantMode': 'auto',
   'keyboard.profile': 'texstudio',
