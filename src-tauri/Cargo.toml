@@ -44,7 +44,10 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 tracing = "0.1.44"
-tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+# default-features = false : on retire la feature `tracing-log`, qui installe un pont
+# log->tracing via `LogTracer::init()` et provoque un conflit `log::set_logger` au moment
+# où `tauri-plugin-log` tente à son tour d'installer un logger global (panic au démarrage).
+tracing-subscriber = { version = "0.3", default-features = false, features = ["env-filter", "json", "fmt", "ansi", "std", "smallvec"] }
 log = "0.4"
 portable-pty = "0.9.0"
 process-wrap = { version = "10.0.1", features = ["tokio1", "job-object", "creation-flags", "process-group", "kill-on-drop"] }

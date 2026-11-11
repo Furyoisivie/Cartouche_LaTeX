@@ -4,7 +4,7 @@ Cartouche est distribué sous licence GPL-3.0-or-later (fichier `LICENSE`). Il i
 
 Fichier généré par `node scripts/gen-notices.mjs` à partir de `cargo metadata` (cible `x86_64-pc-windows-msvc`, dépendances normales de l'application) et des dépendances de production de `package-lock.json` (hors dépendances optionnelles natives de Node, non embarquées). Ne pas modifier à la main.
 
-Composants : 349 crates Rust, 44 paquets npm.
+Composants : 348 crates Rust, 44 paquets npm.
 
 ## Polices IBM Plex (SIL Open Font License 1.1)
 
@@ -113,7 +113,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | Licence (expression SPDX) | Composants |
 |---|---|
 | MIT OR Apache-2.0 | 167 |
-| MIT | 106 |
+| MIT | 105 |
 | Apache-2.0 OR MIT | 37 |
 | Unicode-3.0 | 18 |
 | Unlicense OR MIT | 10 |
@@ -438,7 +438,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | tracing | 0.1.44 | MIT | https://github.com/tokio-rs/tracing | [c1e08ee9a728](#texte-c1e08ee9a728) |
 | crate | tracing-attributes | 0.1.31 | MIT | https://github.com/tokio-rs/tracing | [c1e08ee9a728](#texte-c1e08ee9a728) |
 | crate | tracing-core | 0.1.36 | MIT | https://github.com/tokio-rs/tracing | [c1e08ee9a728](#texte-c1e08ee9a728) |
-| crate | tracing-log | 0.2.0 | MIT | https://github.com/tokio-rs/tracing | [c1e08ee9a728](#texte-c1e08ee9a728) |
 | crate | tracing-serde | 0.2.0 | MIT | https://github.com/tokio-rs/tracing | [c1e08ee9a728](#texte-c1e08ee9a728) |
 | crate | tracing-subscriber | 0.3.23 | MIT | https://github.com/tokio-rs/tracing | [c1e08ee9a728](#texte-c1e08ee9a728) |
 | crate | trash | 5.3.0 | MIT | https://github.com/ArturKovacs/trash | [2e5096718c28](#texte-2e5096718c28) |
@@ -14915,7 +14914,7 @@ DEALINGS IN THE SOFTWARE.
 ### Texte c1e08ee9a728
 <a id="texte-c1e08ee9a728"></a>
 
-Utilisé par : tracing 0.1.44 (LICENSE), tracing-attributes 0.1.31 (LICENSE), tracing-core 0.1.36 (LICENSE), tracing-log 0.2.0 (LICENSE), tracing-serde 0.2.0 (LICENSE), tracing-subscriber 0.3.23 (LICENSE).
+Utilisé par : tracing 0.1.44 (LICENSE), tracing-attributes 0.1.31 (LICENSE), tracing-core 0.1.36 (LICENSE), tracing-serde 0.2.0 (LICENSE), tracing-subscriber 0.3.23 (LICENSE).
 
 ```text
 Copyright (c) 2019 Tokio Contributors
