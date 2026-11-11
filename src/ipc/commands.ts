@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Un wrapper typé par commande du contrat IPC (3.4.3, 65 commandes). Seul point d'appel à invoke.
+// Un wrapper typé par commande du contrat IPC (3.4.3, 70 commandes). Seul point d'appel à invoke.
 import { backend, type ChannelLike } from './transport';
 import type * as T from './types';
 
@@ -20,6 +20,7 @@ export const COMMAND_NAMES = [
   'ai_chat_start', 'ai_chat_cancel',
   'chat_list', 'chat_create', 'chat_load', 'chat_append',
   'pdf_open_external',
+  'provider_list', 'provider_upsert', 'provider_remove', 'provider_set_key', 'provider_models',
 ] as const;
 export type CommandName = (typeof COMMAND_NAMES)[number];
 
@@ -136,3 +137,10 @@ export const chatList = () => call<T.ConversationMeta[]>('chat_list');
 export const chatCreate = (r: { title: string; model: string | null }) => req<T.ConversationMeta>('chat_create', r);
 export const chatLoad = (r: { id: string }) => req<T.Conversation>('chat_load', r);
 export const chatAppend = (r: { id: string; turns: T.ChatTurnRecord[] }) => req<T.ConversationMeta>('chat_append', r);
+// ---- Fournisseurs d'IA (Palier 1b)
+export const providerList = () => call<T.ProviderInfo[]>('provider_list');
+export const providerUpsert = (r: T.ProviderUpsertReq) => req<T.ProviderInfo>('provider_upsert', r);
+export const providerRemove = (r: { id: string }) => req<void>('provider_remove', r);
+/** Enregistre ou efface (clé vide) la clé API. La clé n'est jamais relue par la suite. */
+export const providerSetKey = (r: { id: string; key: string }) => req<void>('provider_set_key', r);
+export const providerModels = (r: { id: string }) => req<T.ModelInfo[]>('provider_models', r);

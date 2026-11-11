@@ -2,10 +2,13 @@
 // Scénarios nommés du backend simulé, sélectionnés par `?scenario=` (plusieurs séparés par des virgules).
 //   compileSuccess (défaut), compileFailure, noTex, ollamaOffline, agentWrites, miktexInstall,
 //   firstRun (onboarding), welcome (aucun projet), untrusted (bandeau de confiance), noModel, compileStalled.
+//   providerUnreachable : provider_models distant échoue (hôte injoignable).
+//   providerNoModels : provider_models distant répond sans aucun modèle.
 
 export type ScenarioName =
   | 'compileSuccess' | 'compileFailure' | 'noTex' | 'ollamaOffline' | 'agentWrites' | 'miktexInstall'
-  | 'firstRun' | 'welcome' | 'untrusted' | 'noModel' | 'compileStalled' | 'ollamaNotInstalled';
+  | 'firstRun' | 'welcome' | 'untrusted' | 'noModel' | 'compileStalled' | 'ollamaNotInstalled'
+  | 'providerUnreachable' | 'providerNoModels';
 
 export interface Scenario {
   names: Set<ScenarioName>;

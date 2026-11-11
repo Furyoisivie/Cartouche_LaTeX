@@ -2,7 +2,7 @@
 // Description des réglages pour l'écran Réglages (SET-03) : catégorie, libellé, description, contrôle.
 import type { Settings } from '../ipc/types';
 
-export type CategoryId = 'appearance' | 'editor' | 'compile' | 'pdf' | 'terminal' | 'ai' | 'agents' | 'keys' | 'kb' | 'advanced';
+export type CategoryId = 'appearance' | 'editor' | 'compile' | 'pdf' | 'terminal' | 'ai' | 'providers' | 'agents' | 'keys' | 'kb' | 'advanced';
 export const CATEGORIES: { id: CategoryId; label: string; v1?: boolean }[] = [
   { id: 'appearance', label: 'Apparence' },
   { id: 'editor', label: 'Éditeur' },
@@ -10,6 +10,7 @@ export const CATEGORIES: { id: CategoryId; label: string; v1?: boolean }[] = [
   { id: 'pdf', label: 'Visionneuse PDF' },
   { id: 'terminal', label: 'Terminal' },
   { id: 'ai', label: 'IA locale' },
+  { id: 'providers', label: "Fournisseurs d'IA" },
   { id: 'agents', label: 'Agents', v1: true },
   { id: 'keys', label: 'Raccourcis' },
   { id: 'kb', label: 'Base de connaissances', v1: true },

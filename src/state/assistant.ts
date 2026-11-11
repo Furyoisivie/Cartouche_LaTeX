@@ -8,6 +8,7 @@ import type {
   ChatMessage, ChatStats, ChatStreamEvent, ContextChip, ConversationMeta, IpcError, ModelInfo, OllamaStatus, PullProgressEvent,
 } from '../ipc/types';
 import { S } from './settings';
+import { activeProvider, activeRemoteModel } from './providers';
 import { mark } from '../util/perf';
 import { buildMessages } from '../assistant/prompts';
 import type { ContextPart } from '../assistant/context';
@@ -131,7 +132,10 @@ function errorText(err: IpcError): string {
 }
 
 export async function send(o: SendOptions): Promise<{ text: string; ok: boolean }> {
-  const model = currentModel();
+  // Palier 1b : le fournisseur actif décide du modèle et du routage (local Ollama ou distant).
+  const prov = activeProvider();
+  const remote = !!prov?.isRemote;
+  const model = remote ? activeRemoteModel() : currentModel();
   if (!model) return { text: '', ok: false };
   if (ai.requestId) await stop();
   const history: ChatMessage[] = ai.turns
@@ -216,6 +220,7 @@ export async function send(o: SendOptions): Promise<{ text: string; ok: boolean 
             model, messages,
             options: { numCtx: S('ai.numCtx'), temperature: S('ai.temperature') },
             keepAlive: S('ai.keepAlive'), format: o.format ?? null, think: false,
+            providerId: prov?.id ?? null,
           },
           ch,
         );

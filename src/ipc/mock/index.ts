@@ -6,8 +6,9 @@ import type { Backend, ChannelLike, Unlisten, WindowApi } from '../transport';
 import type * as T from '../types';
 import { COMMAND_NAMES } from '../commands';
 import {
-  BINARY_FILES, CHAT_REPLY, FIX_REPLY, INITIAL_FILES, MODELS, PROJECT_DIR, PROJECT_NAME, RECIPES, SYNCTEX,
-  TERMINAL_BANNER, demoLog, demoPdfUrl, roleOf,
+  BINARY_FILES, CHAT_REPLY, FIX_REPLY, INITIAL_FILES, INITIAL_PROVIDERS, MODELS, OLLAMA_PROVIDER_ID,
+  PROJECT_DIR, PROJECT_NAME, RECIPES, SYNCTEX, TERMINAL_BANNER, demoLog, demoPdfUrl, remoteModelsFor, roleOf,
+  type ProviderConfig,
 } from './fixtures';
 import { readScenario, type Scenario } from './scenarios';
 import { DEFAULT_SETTINGS, PROJECT_KEYS, validateSetting } from './settingsDefaults';
@@ -442,6 +443,51 @@ export function createMockBackend(scn: Scenario = readScenario()): Backend {
   const pulls = new Map<string, { cancelled: boolean }>();
   const conversations = new Map<string, T.Conversation>();
 
+  // ------------------------------------------------------------------ fournisseurs d'IA (Palier 1b)
+  // Configuration persistée (jamais de clé API) ; les clés sont réduites à un booléen hasKey tenu
+  // en mémoire pour la session, comme le cœur n'expose jamais la clé en clair.
+  const providerConfigs: ProviderConfig[] = load<ProviderConfig[]>('providers', INITIAL_PROVIDERS).map((p) => ({ ...p }));
+  const providerKeys = new Set<string>(); // ids ayant une clé enregistrée
+  const isRemoteKind = (k: T.ProviderKind) => k !== 'ollama';
+  const saveProviders = () => save('providers', providerConfigs);
+  const providerInfo = (p: ProviderConfig): T.ProviderInfo => ({
+    id: p.id, kind: p.kind, label: p.label, baseUrl: p.baseUrl, enabled: p.enabled,
+    defaultModel: p.defaultModel, isRemote: isRemoteKind(p.kind), hasKey: providerKeys.has(p.id),
+  });
+  const findProvider = (id: string) => providerConfigs.find((p) => p.id === id);
+
+  /** Flux de chat simulé pour un fournisseur distant (ai_chat_start avec providerId distant). */
+  function remoteChat(prov: ProviderConfig, req: T.ChatStartReq, onEvent: ChannelLike<T.ChatStreamEvent>): { requestId: string } {
+    if (!prov.enabled) throw err('unavailable', `Fournisseur « ${prov.label} » désactivé.`);
+    if (!providerKeys.has(prov.id)) throw err('restricted', 'Clé API requise pour envoyer une requête à ce fournisseur.');
+    if (scn.has('providerUnreachable')) throw err('network', `Hôte injoignable : ${prov.baseUrl.replace(/^https?:\/\//, '')} ne répond pas.`);
+    const known = remoteModelsFor(prov.kind);
+    if (req.model && !known.some((m) => m.name === req.model)) throw err('modelNotFound', `Modèle introuvable chez ce fournisseur : ${req.model}`);
+    const requestId = uuid();
+    const st: { cancelled: boolean; timer?: ReturnType<typeof setTimeout> } = { cancelled: false };
+    chatReqs.set(requestId, st);
+    const t0 = performance.now();
+    const promptChars = req.messages.reduce((n, m) => n + m.content.length, 0);
+    const ctxTokens = Math.ceil(promptChars / 3.5);
+    const reply = `Réponse simulée du fournisseur distant « ${prov.label} » (${req.model}). En production, cette requête part vers ${prov.baseUrl} ; ici elle reste locale.\n\n${CHAT_REPLY}`;
+    const chunks = reply.match(/[\s\S]{1,14}/g) ?? [];
+    let i = 0;
+    const step = () => {
+      if (st.cancelled) return;
+      if (i < chunks.length) {
+        onEvent.onmessage({ type: 'delta', content: chunks[i++], thinking: null });
+        st.timer = setTimeout(step, 24 / scn.speed);
+      } else {
+        const total = performance.now() - t0;
+        onEvent.onmessage({ type: 'done', stats: { promptTokens: ctxTokens, evalTokens: Math.ceil(reply.length / 3.5), loadMs: 0, promptEvalMs: 180, evalMs: total - 200, totalMs: total, firstTokenMs: 420, tokensPerSecond: 44.1 }, doneReason: 'stop' });
+        chatReqs.delete(requestId);
+      }
+    };
+    st.timer = setTimeout(step, 320 / scn.speed);
+    (st as unknown as { channel: ChannelLike<T.ChatStreamEvent> }).channel = onEvent;
+    return { requestId };
+  }
+
   // ------------------------------------------------------------------ commandes
   const requireProject = () => { if (!projectOpen) throw err('noProject', 'Aucun projet ouvert.'); };
 
@@ -769,6 +815,9 @@ export function createMockBackend(scn: Scenario = readScenario()): Backend {
     },
     ollama_pull_cancel: ({ req }: { req: { pullId: string } }) => { const p = pulls.get(req.pullId); if (!p) throw err('notFound', 'Téléchargement inconnu.'); p.cancelled = true; },
     ai_chat_start({ req, onEvent }: { req: T.ChatStartReq; onEvent: ChannelLike<T.ChatStreamEvent> }) {
+      // Palier 1b : providerId distant => routage vers le fournisseur distant simulé.
+      const prov = req.providerId && req.providerId !== OLLAMA_PROVIDER_ID ? findProvider(req.providerId) : null;
+      if (prov && isRemoteKind(prov.kind)) return remoteChat(prov, req, onEvent);
       if (ollamaState !== 'online') throw err('ollamaOffline', `Ollama ne répond pas sur ${effective()['ai.ollamaHost'].replace(/^https?:\/\//, '')}.`);
       const model = models().find((m) => m.name === req.model);
       if (!model) throw err('modelNotFound', `Modèle introuvable : ${req.model}`);
@@ -824,6 +873,51 @@ export function createMockBackend(scn: Scenario = readScenario()): Backend {
     chat_append: ({ req }: { req: { id: string; turns: T.ChatTurnRecord[] } }) => {
       const c = conversations.get(req.id); if (!c) throw err('notFound', 'Conversation introuvable.');
       c.turns.push(...req.turns); c.meta = { ...c.meta, updatedAtMs: Date.now(), turnCount: c.turns.length }; return c.meta;
+    },
+    // ---- fournisseurs d'IA (Palier 1b)
+    provider_list: (): T.ProviderInfo[] => providerConfigs.map(providerInfo),
+    provider_upsert: ({ req }: { req: T.ProviderUpsertReq }): T.ProviderInfo => {
+      if (!req.id) throw err('invalidArgument', 'Identifiant de fournisseur manquant.');
+      if (!req.label.trim()) throw err('invalidArgument', 'Le libellé du fournisseur est obligatoire.');
+      if (isRemoteKind(req.kind) && !/^https?:\/\//.test(req.baseUrl)) {
+        throw err('invalidArgument', "L'URL de base doit commencer par http:// ou https://.");
+      }
+      // Le fournisseur Ollama intégré reste de type ollama.
+      const kind = req.id === OLLAMA_PROVIDER_ID ? 'ollama' : req.kind;
+      const next: ProviderConfig = { id: req.id, kind, label: req.label.trim(), baseUrl: req.baseUrl.trim(), enabled: req.enabled, defaultModel: req.defaultModel };
+      const i = providerConfigs.findIndex((p) => p.id === req.id);
+      if (i >= 0) providerConfigs[i] = next; else providerConfigs.push(next);
+      saveProviders();
+      return providerInfo(next);
+    },
+    provider_remove: ({ req }: { req: { id: string } }) => {
+      if (req.id === OLLAMA_PROVIDER_ID) throw err('invalidArgument', 'Le fournisseur Ollama intégré ne peut pas être supprimé.');
+      const i = providerConfigs.findIndex((p) => p.id === req.id);
+      if (i < 0) throw err('notFound', `Fournisseur introuvable : ${req.id}`);
+      providerConfigs.splice(i, 1);
+      providerKeys.delete(req.id); // la suppression du fournisseur efface sa clé
+      saveProviders();
+    },
+    provider_set_key: ({ req }: { req: { id: string; key: string } }) => {
+      const p = findProvider(req.id);
+      if (!p) throw err('notFound', `Fournisseur introuvable : ${req.id}`);
+      // La vraie clé n'est jamais stockée : seul un booléen hasKey est mémorisé.
+      if (req.key && req.key.trim()) providerKeys.add(req.id); else providerKeys.delete(req.id);
+    },
+    async provider_models({ req }: { req: { id: string } }): Promise<T.ModelInfo[]> {
+      const p = findProvider(req.id);
+      if (!p) throw err('notFound', `Fournisseur introuvable : ${req.id}`);
+      await delay(260);
+      if (!isRemoteKind(p.kind)) {
+        // Ollama intégré : même comportement que ollama_list_models.
+        if (ollamaState !== 'online') throw err('ollamaOffline', `Ollama ne répond pas sur ${effective()['ai.ollamaHost'].replace(/^https?:\/\//, '')}.`);
+        return models();
+      }
+      const host = p.baseUrl.replace(/^https?:\/\//, '');
+      if (!providerKeys.has(p.id)) throw err('restricted', 'Clé API requise pour interroger ce fournisseur.');
+      if (scn.has('providerUnreachable')) throw err('network', `Hôte injoignable : ${host} ne répond pas.`);
+      if (scn.has('providerNoModels')) return [];
+      return remoteModelsFor(p.kind);
     },
   };
 

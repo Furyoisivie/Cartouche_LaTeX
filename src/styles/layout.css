@@ -199,6 +199,12 @@ kbd{
 }
 .model .g-live{width:6px;height:6px}
 .model svg.i{width:11px;height:11px;color:var(--fg-3)}
+.prov-pick.remote{border-color:var(--warn)}
+.prov-pick .prov-badge{font:500 9.5px/1 var(--f-cond);text-transform:uppercase;letter-spacing:.04em;color:var(--warn);border:1px solid var(--warn);border-radius:2px;padding:1px 3px}
+.egress{display:flex;align-items:center;gap:6px;margin-bottom:6px;padding:4px 7px;border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);color:var(--warn);font:500 11px/15px var(--f-cond)}
+.egress svg.i{flex:none;color:var(--warn)}
+.egress b{font-weight:600}
+.egress .egress-host{font-family:var(--f-mono);font-weight:400;color:var(--fg-2)}
 .transcript{flex:1;overflow:hidden;padding:10px 12px 0;font:400 13px/20px var(--f-ui)}
 .transcript > *{flex:none}
 .turn{padding-left:10px;border-left:2px solid var(--line-strong);margin-bottom:16px}

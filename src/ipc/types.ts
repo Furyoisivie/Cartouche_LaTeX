@@ -337,6 +337,9 @@ export interface ChatStartReq {
   model: string; messages: ChatMessage[]; options: ChatOptions; keepAlive?: string | null;
   format?: unknown | null;            // 'json' ou schéma JSON (sortie structurée), null sinon
   think?: boolean | null;
+  // Palier 1b : fournisseur cible. Absent ou id du Ollama intégré => chemin Ollama local inchangé ;
+  // sinon routage vers le fournisseur distant correspondant.
+  providerId?: string | null;
 }
 export interface ChatStats {
   promptTokens: number; evalTokens: number; loadMs: number; promptEvalMs: number; evalMs: number;
@@ -359,3 +362,15 @@ export interface ConversationMeta {
   id: string; title: string; model: string | null; createdAtMs: number; updatedAtMs: number; turnCount: number;
 }
 export interface Conversation { meta: ConversationMeta; turns: ChatTurnRecord[]; }
+
+// ============ Fournisseurs d'IA (Palier 1b) ============
+// camelCase, miroir de `crate::provider::ProviderKind` (serde camelCase). Les clés API ne
+// transitent jamais dans ces types sauf `key` de provider_set_key ; elles ne sont jamais relues.
+export type ProviderKind = 'ollama' | 'openaiCompat' | 'anthropic';
+export interface ProviderInfo {
+  id: string; kind: ProviderKind; label: string; baseUrl: string; enabled: boolean;
+  defaultModel: string | null; isRemote: boolean; hasKey: boolean;
+}
+export interface ProviderUpsertReq {
+  id: string; kind: ProviderKind; label: string; baseUrl: string; enabled: boolean; defaultModel: string | null;
+}

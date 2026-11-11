@@ -7,6 +7,7 @@ import { Icon } from '../components/Icon';
 import { Checkbox, NumberInput, Select } from '../components/controls';
 import { CATEGORIES, SETTINGS, projectAllowed, type CategoryId, type SettingDef } from './schema';
 import { KeybindingsEditor } from './KeybindingsEditor';
+import { ProvidersSection } from './ProvidersSection';
 import { settings, setSetting } from '../state/settings';
 import { project } from '../state/project';
 import { notify } from '../state/notifications';
@@ -76,6 +77,9 @@ export default function SettingsTab() {
     if (location.hash === '#keybindings') {
       setCat('keys');
       history.replaceState(null, '', location.pathname + location.search);
+    } else if (location.hash === '#providers') {
+      setCat('providers');
+      history.replaceState(null, '', location.pathname + location.search);
     }
   });
   const list = createMemo(() => {
@@ -109,13 +113,16 @@ export default function SettingsTab() {
             <For each={list()}>{(d) => <Row def={d} scope={scope()} />}</For>
             <KeybindingsEditor />
           </Show>
+          <Show when={!q() && cat() === 'providers'}>
+            <ProvidersSection />
+          </Show>
           <Show when={!q() && (cat() === 'agents' || cat() === 'kb')}>
             <h4>{catLabel()} (v1)</h4>
             <p class="set-v1">{cat() === 'agents'
               ? 'Serveur MCP embarqué, pont IDE Claude Code et configuration de Codex arrivent en v1. Les profils Claude Code et Codex du terminal fonctionnent déjà : ils utilisent la connexion propre de chaque outil.'
               : 'Base de connaissances (fichiers .cwl, iker.sty, projets passés, snippets) : prévue en v1.'}</p>
           </Show>
-          <Show when={q() || (cat() !== 'keys' && cat() !== 'agents' && cat() !== 'kb')}>
+          <Show when={q() || (cat() !== 'keys' && cat() !== 'agents' && cat() !== 'kb' && cat() !== 'providers')}>
             <h4>{q() ? `Résultats pour « ${q()} »` : catLabel()}</h4>
             <For each={list()} fallback={<p class="set-v1">Aucun réglage{scope() === 'project' ? ' de ce type au niveau projet' : ''}.</p>}>
               {(d) => <Row def={d} scope={scope()} />}

@@ -9,6 +9,8 @@ import { ChipView } from './ContextChips';
 import { buildContext, parseMentions, type ChipToggles } from './context';
 import { contextInput, currentSelection } from '../commands/ai';
 import { ai, currentModel, isGenerating, send, setAi, stop } from '../state/assistant';
+import { activeProvider, activeRemoteModel, grantEgressConsent, hasEgressConsent, isRemoteActive } from '../state/providers';
+import { confirmDialog } from '../components/Dialog';
 import { S } from '../state/settings';
 import { problems } from '../state/diagnostics';
 import { activeRel, bufferText, cursor } from '../state/editors';
@@ -24,6 +26,8 @@ const [extra, setExtra] = createSignal<{ rel: string; text: string }[]>([]);
 export function Composer() {
   let ta!: HTMLTextAreaElement;
   const [mention, setMention] = createSignal<{ q: string; at: number } | null>(null);
+  // Modèle actif : distant (fournisseur) ou local (Ollama).
+  const activeModel = () => (isRemoteActive() ? activeRemoteModel() : currentModel());
   const hasSel = () => !!currentSelection();
   const hasErrors = () => problems.list.some((d) => d.severity === 'error');
   // Activation automatique (AI-08) : sélection présente, dernière compilation en erreur
@@ -45,7 +49,18 @@ export function Composer() {
 
   const submit = async () => {
     const text = ai.draft.trim();
-    if (!text || !currentModel()) return;
+    if (!text || !activeModel()) return;
+    // Garde-fou d'envoi distant : avertissement une seule fois par fournisseur (AI, Palier 1b).
+    const prov = activeProvider();
+    if (prov?.isRemote && !hasEgressConsent(prov.id)) {
+      const ok = await confirmDialog(
+        'Envoi vers un fournisseur distant',
+        `Le contexte sélectionné (fichier, sélection, erreurs, préambule) sera envoyé à « ${prov.label} » (${prov.baseUrl}). Un fournisseur distant n'est pas local : ces données quittent votre poste.`,
+        'Envoyer',
+      );
+      if (!ok) return;
+      grantEgressConsent(prov.id);
+    }
     const c = ctx();
     const sel = currentSelection();
     const v = activeRel();
@@ -117,6 +132,12 @@ export function Composer() {
   };
   return (
     <div class="composer">
+      <Show when={isRemoteActive()}>
+        <div class="egress" role="note" title="Les requêtes et le contexte partent vers un serveur distant">
+          <Icon name="alert" size={12} />
+          <span>Envoi distant vers <b>{activeProvider()?.label}</b> <span class="egress-host">{activeProvider()?.baseUrl.replace(/^https?:\/\//, '')}</span></span>
+        </div>
+      </Show>
       <div class="chips">
         <ChipView chip={{ kind: 'file', label: 'Fichier courant', rel: null, fromLine: null, toLine: null, chars: 0 }} on={toggles.file} off={!toggles.file}
           note={fileChip()?.truncatedNote ?? null} preview={fileChip()?.text} onToggle={() => setToggles('file', !toggles.file)} />
@@ -139,7 +160,7 @@ export function Composer() {
           ref={ta}
           class="input"
           rows={3}
-          placeholder={`Demander à ${currentModel() ?? 'Ollama'}, @ pour ajouter du contexte`}
+          placeholder={`Demander à ${activeModel() ?? (isRemoteActive() ? activeProvider()?.label ?? 'un fournisseur' : 'Ollama')}, @ pour ajouter du contexte`}
           value={ai.draft}
           onInput={onInput}
           onKeyDown={onKey}
@@ -160,7 +181,7 @@ export function Composer() {
         <Show when={isGenerating()} fallback={
           <>
             <kbd>Entrée</kbd>
-            <button class="btn primary" disabled={!ai.draft.trim() || !currentModel()} onClick={() => void submit()}><Icon name="send" size={13} />Envoyer</button>
+            <button class="btn primary" disabled={!ai.draft.trim() || !activeModel()} onClick={() => void submit()}><Icon name="send" size={13} />Envoyer</button>
           </>
         }>
           <kbd>Échap</kbd>

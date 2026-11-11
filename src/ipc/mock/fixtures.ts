@@ -81,6 +81,41 @@ export const MODELS: T.ModelInfo[] = [
     modifiedAtMs: Date.now() - 86_400_000 * 30 },
 ];
 
+// ---------------------------------------------------------------- fournisseurs d'IA (Palier 1b)
+/** Identifiant fixe du fournisseur Ollama intégré (chemin local). */
+export const OLLAMA_PROVIDER_ID = 'ollama';
+
+export interface ProviderConfig {
+  id: string; kind: T.ProviderKind; label: string; baseUrl: string; enabled: boolean; defaultModel: string | null;
+}
+
+/** Liste initiale : Ollama local + un exemple distant sans clé (illustre l'état « sans clé »). */
+export const INITIAL_PROVIDERS: ProviderConfig[] = [
+  { id: OLLAMA_PROVIDER_ID, kind: 'ollama', label: 'Ollama (local)', baseUrl: 'http://127.0.0.1:11434', enabled: true, defaultModel: null },
+  { id: 'openai-compat-demo', kind: 'openaiCompat', label: 'Passerelle compatible OpenAI', baseUrl: 'https://api.exemple.test/v1', enabled: true, defaultModel: 'gpt-4o-mini' },
+];
+
+/** Petites listes de modèles simulées par type de fournisseur distant. */
+export function remoteModelsFor(kind: T.ProviderKind): T.ModelInfo[] {
+  const base = (name: string, param: string, ctx: number): T.ModelInfo => ({
+    name, digest: name.slice(0, 6), sizeBytes: 0, family: kind, parameterSize: param, quantization: null,
+    capabilities: ['completion', 'tools'], roles: ['chat'], contextLength: ctx, loaded: false, modifiedAtMs: Date.now(),
+  });
+  if (kind === 'anthropic') {
+    return [
+      base('claude-sonnet-4-5', '—', 200000),
+      base('claude-opus-4-1', '—', 200000),
+      base('claude-haiku-4-5', '—', 200000),
+    ];
+  }
+  // openaiCompat
+  return [
+    base('gpt-4o-mini', '—', 128000),
+    base('gpt-4o', '—', 128000),
+    base('o4-mini', '—', 200000),
+  ];
+}
+
 /** Réponse simulée de l'assistant : un paragraphe, un bloc latex, un paragraphe. */
 export const CHAT_REPLY = `Voici le tableau avec une quatrième colonne de type \`S\`. Les valeurs à 1000 tr/min sont des estimations tirées de courbes typiques : vérifiez-les sur les fiches techniques.
 

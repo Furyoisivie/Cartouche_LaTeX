@@ -333,6 +333,43 @@ kbd { white-space: nowrap; }
 .kb-acts .lnk { margin-left: 10px; font-size: 11.5px; }
 .recording { color: var(--accent); font-style: italic; }
 
+/* ---------------------------------------------------------------- fournisseurs d'IA (Palier 1b) */
+.prov h4 { margin: 0 0 6px; }
+.prov .set-v1 { margin-bottom: 14px; }
+.prov-table { margin-bottom: 14px; }
+.prov-table td { height: 30px; vertical-align: middle; }
+.prov-table .prov-acts-h { width: 1%; }
+.prov-name { display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--fg); }
+.prov-host { color: var(--fg-2); font-size: 11.5px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prov-key-on { color: var(--ok); font-weight: 500; }
+.prov-key-off { color: var(--warn); font-weight: 500; }
+.prov-na { color: var(--fg-3); }
+.prov-acts { white-space: nowrap; text-align: right; }
+.prov-acts .lnk { margin-left: 10px; font-size: 11.5px; }
+.lnk.danger { color: var(--err); }
+.prov-test-row td { background: var(--bg-raised); padding: 6px 0 6px 0; height: auto; }
+.prov-test-msg { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--fg-2); }
+.prov-test-msg.ok { color: var(--ok); }
+.prov-test-msg.err { color: var(--err); }
+.prov-test-msg.warn { color: var(--warn); }
+.prov-test-msg svg.i { flex: none; }
+.prov-models { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.prov-model-chip { border: 1px solid var(--line-input); border-radius: 2px; padding: 1px 5px; font-size: 11px; color: var(--fg); background: var(--bg-panel); }
+.prov-add { height: 26px; }
+.prov-form { margin-top: 14px; border: 1px solid var(--line-strong); background: var(--bg-raised); }
+.prov-form-h { font: 500 12px/1 var(--f-cond); color: var(--fg-2); padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.prov-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 14px; padding: 12px; }
+.prov-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.prov-f > span { font: 500 11px/1 var(--f-cond); color: var(--fg-3); }
+.prov-f .field-in { width: 100%; }
+.prov-f-wide { grid-column: 1 / -1; }
+.prov-f-chk { flex-direction: row; align-items: center; }
+.prov-key-note { font-weight: 400; color: var(--fg-3); }
+.prov-key-row { display: flex; gap: 6px; }
+.prov-key-row .field-in { flex: 1; min-width: 0; }
+.prov-form-f { display: flex; gap: 8px; padding: 0 12px 12px; }
+@container editor (max-width: 640px) { .prov-grid { grid-template-columns: minmax(0, 1fr); } }
+
 /* ---------------------------------------------------------------- mesures */
 .metrics { position: fixed; right: 12px; top: calc(var(--h-title) + 8px); width: 460px; background: var(--bg-raised); border: 1px solid var(--line-strong); box-shadow: var(--shadow); z-index: 930; padding-bottom: 8px; }
 .metrics .det { margin: 6px 10px; width: calc(100% - 20px); }
