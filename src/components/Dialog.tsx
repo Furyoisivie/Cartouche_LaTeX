@@ -8,7 +8,7 @@ interface DialogReq {
   message: string;
   detail?: string;
   buttons: DialogButton[];
-  input?: { value: string; placeholder?: string };
+  input?: { value: string; placeholder?: string; password?: boolean };
   resolve: (r: { id: string; value?: string }) => void;
 }
 const [current, setCurrent] = createSignal<DialogReq | null>(null);
@@ -18,7 +18,7 @@ export function ask(
   title: string,
   message: string,
   buttons: DialogButton[],
-  opts: { detail?: string; input?: { value: string; placeholder?: string } } = {},
+  opts: { detail?: string; input?: { value: string; placeholder?: string; password?: boolean } } = {},
 ): Promise<{ id: string; value?: string }> {
   return new Promise((resolve) => {
     const req: DialogReq = { title, message, buttons, resolve, ...opts };
@@ -32,6 +32,11 @@ export async function confirmDialog(title: string, message: string, ok = 'Confir
 }
 export async function promptDialog(title: string, message: string, value = '', placeholder = ''): Promise<string | null> {
   const r = await ask(title, message, [{ id: 'cancel', label: 'Annuler' }, { id: 'ok', label: 'Valider', primary: true }], { input: { value, placeholder } });
+  return r.id === 'ok' ? (r.value ?? '') : null;
+}
+/** Comme promptDialog mais masque la saisie (clés API, mots de passe). */
+export async function secretDialog(title: string, message: string, ok = 'Valider', placeholder = ''): Promise<string | null> {
+  const r = await ask(title, message, [{ id: 'cancel', label: 'Annuler' }, { id: 'ok', label: ok, primary: true }], { input: { value: '', placeholder, password: true } });
   return r.id === 'ok' ? (r.value ?? '') : null;
 }
 export const dialogOpen = () => !!current();
@@ -75,7 +80,7 @@ export function DialogHost() {
                 <p>{c().message}</p>
                 <Show when={c().detail}><p class="modal-detail">{c().detail}</p></Show>
                 <Show when={c().input}>
-                  <input ref={input} class="field-in" value={c().input!.value} placeholder={c().input!.placeholder ?? ''} />
+                  <input ref={input} class="field-in" type={c().input!.password ? 'password' : 'text'} autocomplete={c().input!.password ? 'off' : undefined} value={c().input!.value} placeholder={c().input!.placeholder ?? ''} />
                 </Show>
               </div>
               <div class="modal-f">

@@ -10,6 +10,7 @@ import { notify } from '../state/notifications';
 import {
   fetchProviderModels, loadProviders, providers, removeProvider, setProviderKey, upsertProvider,
 } from '../state/providers';
+import { QuickConnect } from './QuickConnect';
 import type { IpcError, ModelInfo, ProviderInfo, ProviderKind } from '../ipc/types';
 
 const KIND_LABEL: Record<ProviderKind, string> = {
@@ -109,7 +110,9 @@ export function ProvidersSection() {
   return (
     <div class="prov">
       <h4>Fournisseurs d'IA</h4>
-      <p class="set-v1">Le chat utilise Ollama en local par défaut. Ajoutez un fournisseur distant (compatible OpenAI ou Anthropic) pour router le chat vers une API. Les clés API sont stockées dans le gestionnaire d'identifiants du système, jamais en clair ni réaffichées.</p>
+      <p class="set-v1">Le chat utilise Ollama en local par défaut. Associez OpenAI ou Anthropic en un clic ci-dessous, ou ajoutez un fournisseur personnalisé dans la liste. Les clés API sont stockées dans le gestionnaire d'identifiants du système, jamais en clair ni réaffichées.</p>
+
+      <QuickConnect />
 
       <table class="kb-table prov-table">
         <thead>
