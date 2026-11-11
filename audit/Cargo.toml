@@ -16,6 +16,8 @@ name = "cartouche-audit"
 path = "src/main.rs"
 
 [dependencies]
+# Lecture des fiches `dependency` (Palier 2) par l'agent dépendances.
+kb = { path = "../crates/kb" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

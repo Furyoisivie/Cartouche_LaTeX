@@ -6,6 +6,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use cartouche_audit::agents::dependencies::DependenciesAgent;
 use cartouche_audit::agents::echo::EchoAgent;
 use cartouche_audit::agents::quality::QualityAgent;
 use cartouche_audit::agents::security::SecurityAgent;
@@ -36,7 +37,7 @@ struct Cli {
     #[arg(long)]
     kb: Option<PathBuf>,
 
-    /// Liste des agents à activer. Vide = tous (echo, security, quality).
+    /// Liste des agents à activer. Vide = tous (echo, security, quality, dependencies).
     #[arg(long, value_delimiter = ',')]
     only: Vec<String>,
 
@@ -104,7 +105,9 @@ fn main() -> std::process::ExitCode {
 
     let agents: Vec<Arc<dyn Agent>> = build_agents(&cli.only);
     if agents.is_empty() {
-        eprintln!("Aucun agent activé. Agents disponibles : echo, security, quality.");
+        eprintln!(
+            "Aucun agent activé. Agents disponibles : echo, security, quality, dependencies."
+        );
         return std::process::ExitCode::from(2);
     }
 
@@ -147,6 +150,7 @@ fn build_agents(only: &[String]) -> Vec<Arc<dyn Agent>> {
         ("echo".to_string(), Arc::new(EchoAgent)),
         ("security".to_string(), Arc::new(SecurityAgent)),
         ("quality".to_string(), Arc::new(QualityAgent)),
+        ("dependencies".to_string(), Arc::new(DependenciesAgent)),
     ];
     if only.is_empty() {
         all.into_iter().map(|(_, a)| a).collect()

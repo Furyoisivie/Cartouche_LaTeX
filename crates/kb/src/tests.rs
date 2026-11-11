@@ -346,3 +346,36 @@ fn fts_query_sanitization_escapes_operators() {
         "la sanitisation force la recherche littérale"
     );
 }
+
+#[test]
+fn meta_by_source_kind_groups_by_document() {
+    let kb = Kb::open_in_memory().unwrap();
+    kb.ingest(doc(
+        "dependency",
+        "tokio.md",
+        "tokio",
+        "corps",
+        &[("name", "tokio"), ("license", "MIT")],
+    ))
+    .unwrap();
+    kb.ingest(doc(
+        "dependency",
+        "bare.md",
+        "bare",
+        "sans front-matter",
+        &[],
+    ))
+    .unwrap();
+    kb.ingest(doc("cwl", "x.cwl", "x", "contenu cwl", &[("name", "x")]))
+        .unwrap();
+
+    let got = kb.meta_by_source_kind("dependency").unwrap();
+    assert_eq!(got.len(), 2);
+    assert_eq!(got[0].source_path, "bare.md");
+    assert!(got[0].meta.is_empty());
+    assert_eq!(got[1].source_path, "tokio.md");
+    assert_eq!(got[1].get("license"), Some("MIT"));
+    assert_eq!(got[1].get("name"), Some("tokio"));
+    assert_eq!(got[1].get("absent"), None);
+    assert!(kb.meta_by_source_kind("inconnu").unwrap().is_empty());
+}

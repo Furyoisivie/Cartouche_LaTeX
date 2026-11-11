@@ -123,12 +123,20 @@ Ce qui est fait :
   (échecs consolidés par cible). `cartouche-audit` est exclu des tests
   car Windows verrouille `cartouche-audit.exe` pendant l'audit.
 
-Ce qui reste (six tranches) :
+- **Tranche D** : agent `dependencies` (`audit/src/agents/dependencies.rs`).
+  Source `cargo metadata --format-version 1` (JSON, graphe résolu) plutôt
+  que `cargo tree`. Périmètre : dépendances directes (normales + build)
+  des membres du workspace. Toujours : contraintes divergentes entre
+  membres (Warning), dépendance directe en plusieurs versions (Info).
+  Avec `--kb <base.sqlite>` : crates sans fiche (consolidé), licence
+  divergente, `version_pinned` obsolète, `decision: rejeté` mais utilisée,
+  champs obligatoires manquants, fiches orphelines. Une base absente n'est
+  jamais créée. Nouvelle API `kb::Kb::meta_by_source_kind`.
+  **Il n'existe encore aucune fiche** `knowledge_base/dependencies/*.md` :
+  à rédiger pour que les contrôles de fiches servent vraiment.
 
-- **D — agent dépendances** : `cargo tree --workspace --prefix none
-  --format {p}` pour la liste, interrogation de la base de connaissances
-  (fiches 14 champs sous `dependencies/`), signalement des crates
-  sans fiche, licences divergentes, versions désalignées.
+Ce qui reste (cinq tranches) :
+
 - **E — agent performance** : détection de benches (`cargo bench --no-run`),
   exécution, comparaison au dernier run. Optionnel.
 - **F — niveau 2 (LLM)** : branchement Ollama (via un client minimal
@@ -196,7 +204,7 @@ depuis le Palier 2 à l'étape `cargo fmt` (corrigé par `cargo fmt --all`).
 L'étape suivante, cargo-deny, signale RUSTSEC-2026-0459 (SQLite embarqué
 par `libsqlite3-sys` 0.35, via `rusqlite` 0.37 dans `crates/kb`) :
 correctif = `rusqlite` 0.41 / `libsqlite3-sys` ≥ 0.39. Lancer
-`cargo run -p cartouche-audit -- --only quality,security` avant chaque
+`cargo run -p cartouche-audit -- --only quality,security,dependencies` avant chaque
 push reproduit ces trois contrôles localement.
 
 ### Configuration tracing fragile
@@ -275,6 +283,8 @@ powershell -File scripts/smoke-release.ps1 -Seconds 15
 
 ## Pour continuer tout de suite
 
-1. Corriger RUSTSEC-2026-0459 (montée `rusqlite` 0.41) et constater une
-   CI entièrement verte.
-2. **Tranche D du Palier 3** (agent dépendances), même pattern que B et C.
+1. Constater une CI entièrement verte (aucun run vert dans l'historique au
+   2026-11-11 ; fmt, clippy Linux, rusqlite et paquets TeX Linux corrigés).
+2. Traiter les findings réels de l'agent dépendances : `sha2` et `tracing`
+   déclarées avec des contraintes différentes selon le membre.
+3. **Tranche E** (performance, optionnelle) ou **F** (niveau 2, Ollama).

@@ -88,6 +88,23 @@ pub struct SearchHit {
     pub meta: Vec<(String, String)>,
 }
 
+/// Métadonnées d'un document, voir [`Kb::meta_by_source_kind`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct DocMeta {
+    pub source_path: String,
+    pub meta: Vec<(String, String)>,
+}
+
+impl DocMeta {
+    /// Valeur d'une clé, si présente.
+    pub fn get(&self, key: &str) -> Option<&str> {
+        self.meta
+            .iter()
+            .find(|(k, _)| k == key)
+            .map(|(_, v)| v.as_str())
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct KbStats {
     pub documents: u64,
@@ -455,6 +472,39 @@ impl Kb {
                 h
             })
             .collect())
+    }
+
+    /// Métadonnées (`doc_meta`) de tous les documents d'un `source_kind`,
+    /// triées par `source_path` puis par clé. Sert notamment à relire les
+    /// fiches `dependency` (front-matter 14 champs) sans parser le YAML.
+    pub fn meta_by_source_kind(&self, source_kind: &str) -> Result<Vec<DocMeta>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT d.source_path, m.key, m.value
+               FROM doc d LEFT JOIN doc_meta m ON m.doc_id = d.id
+              WHERE d.source_kind = ?1
+              ORDER BY d.source_path, m.key",
+        )?;
+        let rows = stmt.query_map(params![source_kind], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, Option<String>>(1)?,
+                r.get::<_, Option<String>>(2)?,
+            ))
+        })?;
+        let mut out: Vec<DocMeta> = Vec::new();
+        for row in rows {
+            let (path, key, value) = row?;
+            if out.last().is_none_or(|d| d.source_path != path) {
+                out.push(DocMeta {
+                    source_path: path,
+                    meta: Vec::new(),
+                });
+            }
+            if let (Some(k), Some(v)) = (key, value) {
+                out.last_mut().unwrap().meta.push((k, v));
+            }
+        }
+        Ok(out)
     }
 
     pub fn stats(&self) -> Result<KbStats> {
