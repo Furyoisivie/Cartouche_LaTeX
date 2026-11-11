@@ -52,7 +52,7 @@ fn prevent_default_plugin<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> 
 /// JSON si `CARTOUCHE_LOG_JSON` est defini. `try_init` reste sans effet si un
 /// collecteur global existe deja (tests, deuxieme appel), donc jamais de panique.
 fn init_tracing() {
-    use tracing_subscriber::{fmt, prelude::*, EnvFilter};
+    use tracing_subscriber::{EnvFilter, fmt, prelude::*};
     let filter =
         EnvFilter::try_from_env("CARTOUCHE_LOG").unwrap_or_else(|_| EnvFilter::new("info"));
     let registry = tracing_subscriber::registry().with(filter);
