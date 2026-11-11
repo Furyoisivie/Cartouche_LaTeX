@@ -70,6 +70,10 @@ impl AppDirs {
     pub fn model_cache(&self) -> PathBuf {
         self.data.join("ollama-show-cache.json")
     }
+    /// Chemin de la base de connaissances SQLite (Palier 2).
+    pub fn knowledge_db(&self) -> PathBuf {
+        self.data.join("knowledge").join("cartouche.sqlite")
+    }
     pub fn ensure(&self) {
         let _ = std::fs::create_dir_all(&self.config);
         let _ = std::fs::create_dir_all(&self.data);

@@ -1511,6 +1511,84 @@ req!(AppNotifyActionReq {
     action_id: String
 });
 
+// ============ Base de connaissances (Palier 2) ============
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum KbSearchMode {
+    /// Plein texte (FTS5, BM25). Toujours disponible.
+    Fts,
+    /// Hybride FTS5 + vectoriel (RRF). Retombe sur FTS5 seul tant que l'app
+    /// n'envoie pas d'embedding de requête (branché au Palier 2 tranche E).
+    Hybrid,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum KbSourceKind {
+    Cwl,
+    Sty,
+    PackageDoc,
+    Dependency,
+}
+
+impl KbSourceKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Cwl => "cwl",
+            Self::Sty => "sty",
+            Self::PackageDoc => "package_doc",
+            Self::Dependency => "dependency",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KbSearchHit {
+    pub doc_id: i64,
+    pub source_kind: String,
+    pub source_path: String,
+    pub title: Option<String>,
+    pub snippet: String,
+    pub score: f32,
+    pub meta: Vec<(String, String)>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KbIngestionSummary {
+    pub added: u64,
+    pub updated: u64,
+    pub skipped_same: u64,
+    pub errors: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KbSourceCount {
+    pub kind: String,
+    pub count: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KbStatsInfo {
+    pub documents: u64,
+    pub bytes_total: u64,
+    pub by_source_kind: Vec<KbSourceCount>,
+}
+
+req!(KbSearchReq {
+    query: String,
+    limit: u32,
+    mode: KbSearchMode
+});
+req!(KbIngestFolderReq {
+    root: AbsPath,
+    source_kind: KbSourceKind
+});
+
 /// Horodatage courant en millisecondes Unix.
 pub fn now_ms() -> i64 {
     std::time::SystemTime::now()

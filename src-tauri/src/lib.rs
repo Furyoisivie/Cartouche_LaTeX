@@ -7,6 +7,7 @@ pub mod ext;
 pub mod files;
 pub mod fs_watch;
 pub mod ipc;
+pub mod kb;
 pub mod metrics;
 pub mod notify_center;
 pub mod ollama;

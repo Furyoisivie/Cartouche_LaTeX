@@ -456,6 +456,15 @@ export function createMockBackend(scn: Scenario = readScenario()): Backend {
   });
   const findProvider = (id: string) => providerConfigs.find((p) => p.id === id);
 
+  // ------------------------------------------------------------------ base de connaissances (Palier 2)
+  const kbDocs: { sourceKind: string; sourcePath: string; title: string; content: string; meta: [string, string][] }[] = [
+    { sourceKind: 'cwl', sourcePath: 'cwl/tikz.cwl', title: 'tikz', content: '\\begin{tikzpicture}\n\\draw\n\\node\n', meta: [['package', 'tikz']] },
+    { sourceKind: 'cwl', sourcePath: 'cwl/graphicx.cwl', title: 'graphicx', content: '\\includegraphics[#1]{#2}\n', meta: [['package', 'graphicx']] },
+    { sourceKind: 'sty', sourcePath: 'iker.sty', title: 'iker', content: '% iker.sty v1.0\n\\ProvidesPackage{iker}\n\\usepackage{tikz}\n', meta: [['kind', 'user-style']] },
+    { sourceKind: 'dependency', sourcePath: 'deps/tokio.md', title: 'tokio', content: 'Runtime async multithreadé. Choix principal pour tout ce qui est I/O.', meta: [['name', 'tokio'], ['license', 'MIT'], ['decision', 'retenu']] },
+    { sourceKind: 'dependency', sourcePath: 'deps/rusqlite.md', title: 'rusqlite', content: 'Binding SQLite complet (bundled), supporte FTS5.', meta: [['name', 'rusqlite'], ['license', 'MIT'], ['decision', 'retenu']] },
+  ];
+
   /** Flux de chat simulé pour un fournisseur distant (ai_chat_start avec providerId distant). */
   function remoteChat(prov: ProviderConfig, req: T.ChatStartReq, onEvent: ChannelLike<T.ChatStreamEvent>): { requestId: string } {
     if (!prov.enabled) throw err('unavailable', `Fournisseur « ${prov.label} » désactivé.`);
@@ -919,6 +928,31 @@ export function createMockBackend(scn: Scenario = readScenario()): Backend {
       if (scn.has('providerUnreachable')) throw err('network', `Hôte injoignable : ${host} ne répond pas.`);
       if (scn.has('providerNoModels')) return [];
       return remoteModelsFor(p.kind);
+    },
+    // ---- Base de connaissances (Palier 2)
+    kb_search: ({ req }: { req: T.KbSearchReq }): T.KbSearchHit[] => {
+      const q = req.query.trim();
+      if (!q) return [];
+      return kbDocs
+        .filter((d) => d.title.toLowerCase().includes(q.toLowerCase()) || d.content.toLowerCase().includes(q.toLowerCase()))
+        .slice(0, Math.max(1, Math.min(req.limit, 500)))
+        .map((d, i) => ({
+          docId: i + 1, sourceKind: d.sourceKind, sourcePath: d.sourcePath, title: d.title,
+          snippet: d.content.slice(0, 160), score: 1 / (1 + i), meta: d.meta,
+        }));
+    },
+    kb_ingest_folder: (_: { req: T.KbIngestFolderReq }): T.KbIngestionSummary => {
+      // Simulation : 2 ajouts fictifs à chaque appel, pas de persistance côté mock.
+      return { added: 2, updated: 0, skippedSame: 0, errors: 0 };
+    },
+    kb_stats: (): T.KbStatsInfo => {
+      const byKind: Record<string, number> = {};
+      for (const d of kbDocs) byKind[d.sourceKind] = (byKind[d.sourceKind] ?? 0) + 1;
+      return {
+        documents: kbDocs.length,
+        bytesTotal: kbDocs.reduce((a, d) => a + d.content.length, 0),
+        bySourceKind: Object.entries(byKind).map(([kind, count]) => ({ kind, count })),
+      };
     },
   };
 

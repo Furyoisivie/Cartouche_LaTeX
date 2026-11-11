@@ -499,6 +499,7 @@ dependencies = [
  "futures-util",
  "globset",
  "ignore",
+ "kb",
  "keyring",
  "log",
  "notify",

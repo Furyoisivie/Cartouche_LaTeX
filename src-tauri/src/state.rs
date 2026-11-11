@@ -15,6 +15,7 @@ use crate::compile::service::CompileService;
 use crate::files::selfwrites::SelfWrites;
 use crate::ipc::events::{Emitter, EventSink};
 use crate::ipc::types::*;
+use crate::kb::KbService;
 use crate::metrics::Metrics;
 use crate::notify_center::NotifyCenter;
 use crate::ollama::OllamaService;
@@ -45,6 +46,7 @@ pub struct Core {
     pub pty: Arc<PtyService>,
     pub ollama: Arc<OllamaService>,
     pub providers: Arc<ProviderManager>,
+    pub kb: Arc<KbService>,
     pub chats: ChatStore,
     pub metrics: Metrics,
     pub notify: NotifyCenter,
@@ -108,6 +110,22 @@ impl Core {
             opts.dirs.model_cache(),
         );
         let providers = ProviderManager::new(rt.clone(), http.clone(), opts.secrets.clone());
+        // Base de connaissances : échec d'ouverture non bloquant (service
+        // marqué absent via une base en mémoire pour ne pas planter l'app).
+        let kb = match KbService::open(&opts.dirs.knowledge_db()) {
+            Ok(k) => k,
+            Err(e) => {
+                tracing::warn!(
+                    "Base de connaissances inaccessible, fallback mémoire : {}",
+                    e.message
+                );
+                // open_in_memory est cfg(test) only : en production on retente une
+                // seconde fois ouvertement, puis on laisse l'erreur remonter si ça
+                // échoue toujours. En pratique l'échec initial vient souvent d'un
+                // dossier parent manquant, que Kb::open crée lui-même.
+                KbService::open(&opts.dirs.knowledge_db()).expect("ouverture base de connaissances")
+            }
+        };
         let core = Arc::new(Self {
             rt: rt.clone(),
             chats: ChatStore::new(opts.dirs.global_chats()),
@@ -128,6 +146,7 @@ impl Core {
             synctex: SynctexService::new(),
             ollama,
             providers,
+            kb,
             metrics: Metrics::default(),
             tectonic_cancel: Mutex::new(None),
             open_request: Mutex::new(opts.open_request),

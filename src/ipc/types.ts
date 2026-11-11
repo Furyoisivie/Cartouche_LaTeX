@@ -380,3 +380,23 @@ export interface ProviderUpsertReq {
 export interface ProviderConfig {
   id: string; kind: ProviderKind; label: string; baseUrl: string; enabled: boolean; defaultModel: string | null;
 }
+
+// ============ Base de connaissances (Palier 2) ============
+// Deux modes de recherche : plein texte (FTS5) ou hybride (fusion RRF FTS5 + vectoriel).
+// Tant que les embeddings de requête ne sont pas câblés (tranche E), `hybrid` retombe sur FTS5.
+export type KbSearchMode = 'fts' | 'hybrid';
+export type KbSourceKind = 'cwl' | 'sty' | 'packageDoc' | 'dependency';
+export interface KbSearchHit {
+  docId: number;
+  sourceKind: string;
+  sourcePath: string;
+  title: string | null;
+  snippet: string;
+  score: number;
+  meta: [string, string][];
+}
+export interface KbSearchReq { query: string; limit: number; mode: KbSearchMode; }
+export interface KbIngestFolderReq { root: AbsPath; sourceKind: KbSourceKind; }
+export interface KbIngestionSummary { added: number; updated: number; skippedSame: number; errors: number; }
+export interface KbSourceCount { kind: string; count: number; }
+export interface KbStatsInfo { documents: number; bytesTotal: number; bySourceKind: KbSourceCount[]; }

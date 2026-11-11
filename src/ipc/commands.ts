@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Un wrapper typé par commande du contrat IPC (3.4.3, 70 commandes). Seul point d'appel à invoke.
+// Un wrapper typé par commande du contrat IPC (3.4.3, 73 commandes). Seul point d'appel à invoke.
 import { backend, type ChannelLike } from './transport';
 import type * as T from './types';
 
@@ -21,6 +21,7 @@ export const COMMAND_NAMES = [
   'chat_list', 'chat_create', 'chat_load', 'chat_append',
   'pdf_open_external',
   'provider_list', 'provider_upsert', 'provider_remove', 'provider_set_key', 'provider_models',
+  'kb_search', 'kb_ingest_folder', 'kb_stats',
 ] as const;
 export type CommandName = (typeof COMMAND_NAMES)[number];
 
@@ -145,3 +146,7 @@ export const providerRemove = (r: { id: string }) => req<void>('provider_remove'
 /** Enregistre ou efface (clé vide) la clé API. La clé n'est jamais relue par la suite. */
 export const providerSetKey = (r: { id: string; key: string }) => req<void>('provider_set_key', r);
 export const providerModels = (r: { id: string }) => req<T.ModelInfo[]>('provider_models', r);
+// ---- Base de connaissances (Palier 2)
+export const kbSearch = (r: T.KbSearchReq) => req<T.KbSearchHit[]>('kb_search', r);
+export const kbIngestFolder = (r: T.KbIngestFolderReq) => req<T.KbIngestionSummary>('kb_ingest_folder', r);
+export const kbStats = () => call<T.KbStatsInfo>('kb_stats');

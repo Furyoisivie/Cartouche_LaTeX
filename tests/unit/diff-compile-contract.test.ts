@@ -116,9 +116,9 @@ describe('réducteur de compilation', () => {
 });
 
 describe('contrat IPC (3.4.2, 3.4.3)', () => {
-  it('70 commandes, 21 événements, sans doublon', () => {
-    expect(COMMAND_NAMES.length).toBe(70);
-    expect(new Set(COMMAND_NAMES).size).toBe(70);
+  it('73 commandes, 21 événements, sans doublon', () => {
+    expect(COMMAND_NAMES.length).toBe(73);
+    expect(new Set(COMMAND_NAMES).size).toBe(73);
     expect(EVENT_NAMES.length).toBe(21);
     expect(new Set(EVENT_NAMES).size).toBe(21);
   });

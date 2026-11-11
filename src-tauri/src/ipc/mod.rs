@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Contrat IPC (section 3.4) : types, erreur, événements, 70 commandes.
+//! Contrat IPC (section 3.4) : types, erreur, événements, 73 commandes.
 
 pub mod commands;
 pub mod error;
@@ -81,6 +81,9 @@ macro_rules! with_commands {
             provider::provider_remove,
             provider::provider_set_key,
             provider::provider_models,
+            kb::kb_search,
+            kb::kb_ingest_folder,
+            kb::kb_stats,
         }
     };
 }
@@ -91,7 +94,7 @@ macro_rules! names {
     };
 }
 
-/// Les 70 commandes, dans l'ordre de la table 3.4.3.
+/// Les 73 commandes, dans l'ordre de la table 3.4.3 étendue (Palier 2).
 pub const COMMANDS: &[&str] = with_commands!(names);
 
 macro_rules! handler {
@@ -100,7 +103,7 @@ macro_rules! handler {
     };
 }
 
-/// Gestionnaire Tauri des 70 commandes.
+/// Gestionnaire Tauri des 73 commandes.
 pub fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static {
     with_commands!(handler)
 }
@@ -109,11 +112,11 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Syn
 mod tests {
     #[test]
     fn counts() {
-        assert_eq!(super::COMMANDS.len(), 70);
+        assert_eq!(super::COMMANDS.len(), 73);
         assert_eq!(super::events::ALL.len(), 21);
         let mut s = super::COMMANDS.to_vec();
         s.sort();
         s.dedup();
-        assert_eq!(s.len(), 70);
+        assert_eq!(s.len(), 73);
     }
 }
