@@ -18,6 +18,17 @@ memchr = "2.8"
 flate2 = { version = "1.1.10", default-features = false, features = ["rust_backend"] }
 thiserror = "2.0.21"
 pretty_assertions = "1.4.1"
+# sha2 : aligné sur 0.10 car tauri-codegen et wry en imposent de toute façon
+# `sha2 0.10.9` en transitif ; passer src-tauri à 0.11 créait un doublon dans
+# le graphe résolu (finding de l'agent dépendances).
+sha2 = "0.10.9"
+tracing = "0.1.44"
+# default-features = false : on retire la feature `tracing-log`, qui installe
+# un pont log->tracing via `LogTracer::init()` et provoque un conflit
+# `log::set_logger` au moment où `tauri-plugin-log` tente à son tour
+# d'installer un logger global (panic au démarrage). **Ne jamais retirer**
+# ce drapeau sans retester le boot release de l'app (scripts/smoke-release.ps1).
+tracing-subscriber = { version = "0.3", default-features = false, features = ["env-filter", "fmt", "ansi", "std", "smallvec"] }
 
 [profile.release]
 opt-level = 3

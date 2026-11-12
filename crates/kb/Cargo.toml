@@ -19,12 +19,12 @@ sqlite-vec = "0.1"
 zerocopy = { version = "0.8", features = ["derive"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
-sha2 = "0.10"
+sha2 = { workspace = true }
 thiserror = { workspace = true }
 # walkdir : scan recursif des dossiers d'ingestion (tranche C).
 walkdir = "2"
 # tracing optionnel : purement observabilite, aucune sortie bloquante.
-tracing = "0.1"
+tracing = { workspace = true }
 
 [dev-dependencies]
 tempfile = "3"
