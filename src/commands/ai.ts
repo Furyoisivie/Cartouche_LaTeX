@@ -64,7 +64,7 @@ export async function explain(d: Diagnostic): Promise<void> {
   if (!S('ai.enabled')) return void notify('info', "L'IA locale est désactivée (Réglages > IA locale).");
   if (!isOnline()) return void notify('warning', `Ollama ne répond pas sur ${S('ai.ollamaHost').replace(/^https?:\/\//, '')}.`);
   const input = contextInput([], [d]);
-  const toggles: ChipToggles = { file: false, selection: false, errors: true, preamble: true };
+  const toggles: ChipToggles = { file: false, selection: false, errors: true, preamble: true, kb: false };
   const prompt = explainPrompt(d);
   const ctx = buildContext(input, toggles, S('ai.numCtx'), prompt.length);
   const toOutput = !assistantShown();
@@ -103,7 +103,7 @@ export async function fixWithAi(d: Diagnostic): Promise<void> {
   if (!S('ai.enabled')) return void notify('info', "L'IA locale est désactivée (Réglages > IA locale).");
   if (!isOnline()) return void notify('warning', `Ollama ne répond pas sur ${S('ai.ollamaHost').replace(/^https?:\/\//, '')}.`);
   const input = contextInput([], [d]);
-  const toggles: ChipToggles = { file: true, selection: false, errors: true, preamble: true };
+  const toggles: ChipToggles = { file: true, selection: false, errors: true, preamble: true, kb: false };
   const prompt = fixPrompt(d);
   const ctx = buildContext(input, toggles, S('ai.numCtx'), prompt.length);
   const toOutput = !assistantShown();

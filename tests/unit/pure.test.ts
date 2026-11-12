@@ -108,13 +108,13 @@ describe('contexte de l\'assistant (AI-08, AI-09)', () => {
     extraFiles: [], errorContextLines: 2, ...o,
   });
   it('étiquettes et préambule', () => {
-    const r = buildContext(input(), { file: true, selection: false, errors: false, preamble: true }, 16384, 10);
+    const r = buildContext(input(), { file: true, selection: false, errors: false, preamble: true, kb: false }, 16384, 10);
     expect(r.parts.map((p) => p.chip.kind)).toEqual(['file', 'preamble']);
     expect(preambleOf(input().rootText)).toContain('siunitx');
     expect(r.tokens).toBe(estimateTokens(r.parts.reduce((n, p) => n + p.text.length, 0) + 10 + 1600));
   });
   it('tronque le fichier courant autour du curseur au-delà du budget', () => {
-    const r = buildContext(input({ activeText: big, cursorLine: 5000 }), { file: true, selection: false, errors: false, preamble: false }, 4096, 0);
+    const r = buildContext(input({ activeText: big, cursorLine: 5000 }), { file: true, selection: false, errors: false, preamble: false, kb: false }, 4096, 0);
     const f = r.parts[0];
     expect(f.truncatedNote).toMatch(/^tronqué, .* lignes sur 9\u202f?.?800$/);
     expect(f.chip.fromLine! <= 5000 && f.chip.toLine! >= 5000).toBe(true);
@@ -122,7 +122,7 @@ describe('contexte de l\'assistant (AI-08, AI-09)', () => {
   });
   it('erreurs avec lignes autour', () => {
     const d = { id: '1', severity: 'error', code: 'undefinedControlSequence', file: { rel: 'a.tex', abs: '' }, line: 3, endLine: null, message: 'Undefined control sequence.', detail: null, command: '\\foo', package: null, logLine: 1, raw: 'l.3 \\foo', source: 'latex' } as Diagnostic;
-    const r = buildContext(input({ errors: [d], fileText: () => '1\n2\n3\n4\n5' }), { file: false, selection: false, errors: true, preamble: false }, 16384, 0);
+    const r = buildContext(input({ errors: [d], fileText: () => '1\n2\n3\n4\n5' }), { file: false, selection: false, errors: true, preamble: false, kb: false }, 16384, 0);
     expect(r.parts[0].chip.label).toBe('Erreur l.3');
     expect(r.parts[0].text).toContain('   3 > 3');
   });
@@ -133,7 +133,7 @@ describe('contexte de l\'assistant (AI-08, AI-09)', () => {
 
 describe('prompt système (AI-10, instantané versionné)', () => {
   it('reste stable', () => {
-    expect(PROMPT_VERSION).toBe(1);
+    expect(PROMPT_VERSION).toBe(2);
     expect(SYSTEM_PROMPT).toMatchSnapshot();
     const m = buildMessages([], 'Bonjour', []);
     expect(m[0].role).toBe('system');

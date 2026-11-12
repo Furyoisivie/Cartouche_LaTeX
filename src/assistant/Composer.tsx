@@ -1,25 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Zone de saisie (UX 6.7) : étiquettes actives (Fichier courant, Sélection, Erreurs, Base de connaissances v1
-// grisée, "+"), champ 3 à 10 lignes, mentions @ avec complétion, budget de contexte, Envoyer / Arrêter.
+// Zone de saisie (UX 6.7) : étiquettes actives (Fichier courant, Sélection, Erreurs, Base de connaissances,
+// "+"), champ 3 à 10 lignes, mentions @ avec complétion, budget de contexte, Envoyer / Arrêter.
 import { For, Show, createEffect, createMemo, createSignal, on } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { Icon } from '../components/Icon';
 import { openMenu } from '../components/Menu';
 import { ChipView } from './ContextChips';
-import { buildContext, parseMentions, type ChipToggles } from './context';
+import { buildContext, buildKbPart, parseMentions, type ChipToggles } from './context';
 import { contextInput, currentSelection } from '../commands/ai';
 import { ai, currentModel, isGenerating, send, setAi, stop } from '../state/assistant';
 import { activeProvider, activeRemoteModel, grantEgressConsent, hasEgressConsent, isRemoteActive } from '../state/providers';
 import { confirmDialog } from '../components/Dialog';
 import { S } from '../state/settings';
+import { notify } from '../state/notifications';
 import { problems } from '../state/diagnostics';
 import { activeRel, bufferText, cursor } from '../state/editors';
 import { fileList } from '../state/files';
 import { fmtK } from '../util/text';
 import * as ipc from '../ipc/commands';
 
+/** Nombre de résultats KB récupérés par envoi (J1 : constante, pourra devenir un setting). */
+const KB_TOPK = 5;
+/** Longueur minimale de la question avant de lancer une recherche KB. */
+const KB_MIN_QUERY_CHARS = 3;
+
 const [toggles, setToggles] = createStore<ChipToggles & { selAuto: boolean; errAuto: boolean }>({
-  file: true, selection: false, errors: false, preamble: false, selAuto: true, errAuto: true,
+  file: true, selection: false, errors: false, preamble: false, kb: false, selAuto: true, errAuto: true,
 });
 const [extra, setExtra] = createSignal<{ rel: string; text: string }[]>([]);
 
@@ -40,6 +46,7 @@ export function Composer() {
     const m = parseMentions(ai.draft, fileList().map((f) => f.rel));
     const t: ChipToggles = {
       file: toggles.file, selection: toggles.selection || m.selection, errors: toggles.errors || m.errors, preamble: toggles.preamble || m.preamble,
+      kb: toggles.kb,
     };
     const files = [...extra(), ...m.files.filter((f) => !extra().some((x) => x.rel === f)).map((rel) => ({ rel, text: bufferText(rel) ?? '' }))];
     return buildContext(contextInput(files), t, S('ai.numCtx'), ai.draft.length);
@@ -67,8 +74,26 @@ export function Composer() {
     setAi('draft', '');
     setExtra([]);
     ta.style.height = '';
+    // Base de connaissances (J1) : si le chip KB est actif et la question est assez
+    // longue, on cherche des hits et on les ajoute en tête du contexte. Mode 'hybrid' :
+    // le backend dégrade naturellement en FTS5 si les embeddings sont absents (Ollama
+    // hors ligne ou pas de nomic-embed-text). Un échec IPC n'empêche pas l'envoi.
+    const parts = [...c.parts];
+    let tokens = c.tokens;
+    if (toggles.kb && text.length >= KB_MIN_QUERY_CHARS) {
+      try {
+        const hits = await ipc.kbSearch({ query: text, limit: KB_TOPK, mode: 'hybrid' });
+        const kbPart = buildKbPart(hits);
+        if (kbPart) {
+          parts.unshift(kbPart);
+          tokens += Math.ceil(kbPart.text.length / 3.5);
+        }
+      } catch {
+        notify('warning', 'Base de connaissances indisponible, envoi sans contexte KB.');
+      }
+    }
     await send({
-      text, parts: c.parts, chips: c.parts.map((p) => p.chip), ctxTokens: c.tokens,
+      text, parts, chips: parts.map((p) => p.chip), ctxTokens: tokens,
       target: sel ? { rel: sel.rel, fromLine: sel.fromLine, toLine: sel.toLine, version: 0, text: sel.text } : null,
     });
     void v;
@@ -151,7 +176,8 @@ export function Composer() {
         <For each={extra()}>
           {(f) => <ChipView chip={{ kind: 'extraFile', label: f.rel.split('/').pop()!, rel: f.rel, fromLine: null, toLine: null, chars: f.text.length }} on onToggle={() => setExtra((l) => l.filter((x) => x.rel !== f.rel))} />}
         </For>
-        <ChipView chip={{ kind: 'kb', label: 'Base de connaissances', rel: null, fromLine: null, toLine: null, chars: 0 }} off disabled="Disponible en v1" />
+        <ChipView chip={{ kind: 'kb', label: 'Base de connaissances', rel: null, fromLine: null, toLine: null, chars: 0 }}
+          on={toggles.kb} off={!toggles.kb} onToggle={() => setToggles('kb', !toggles.kb)} />
         <button class="chip add" title="Ajouter un fichier au contexte" onClick={addFile}><Icon name="plus" size={12} /></button>
       </div>
       <div class="input-wrap">

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Construction du contexte envoyé au modèle (AI-08, AI-09). Pur : testé sans vue ni IPC.
-import type { ContextChip, Diagnostic } from '../ipc/types';
+import type { ContextChip, Diagnostic, KbSearchHit } from '../ipc/types';
 
 export interface ContextInput {
   activeRel: string | null;
@@ -17,7 +17,7 @@ export interface ContextInput {
   errorContextLines: number;
 }
 
-export interface ChipToggles { file: boolean; selection: boolean; errors: boolean; preamble: boolean; }
+export interface ChipToggles { file: boolean; selection: boolean; errors: boolean; preamble: boolean; kb: boolean; }
 
 export interface ContextPart {
   chip: ContextChip;
@@ -142,3 +142,27 @@ export function registerContextProvider(kind: ContextChip['kind'], provider: Con
   providers.set(kind, provider);
 }
 export const contextProvider = (kind: ContextChip['kind']) => providers.get(kind);
+
+/**
+ * Formate des résultats de `kb_search` en un unique ContextPart injectable dans le
+ * prompt. Null si la liste est vide pour éviter d'émettre un bloc vide bavard.
+ *
+ * Chaque hit est enveloppé dans <kb source="…"> : la balise `source` est descriptive
+ * pour que le modèle puisse citer, et l'enveloppe isole clairement le contenu
+ * documentaire des instructions système (cf. SYSTEM_PROMPT).
+ */
+export function buildKbPart(hits: KbSearchHit[]): ContextPart | null {
+  if (!hits.length) return null;
+  const blocks = hits
+    .map((h) => {
+      const title = h.title ? ` title="${h.title.replace(/"/g, '&quot;')}"` : '';
+      return `<kb source="${h.sourcePath}" kind="${h.sourceKind}"${title}>\n${h.snippet}\n</kb>`;
+    })
+    .join('\n');
+  const chars = blocks.length;
+  return {
+    chip: { kind: 'kb', label: `Base de connaissances (${hits.length})`, rel: null, fromLine: null, toLine: null, chars },
+    text: blocks,
+    truncatedNote: null,
+  };
+}
