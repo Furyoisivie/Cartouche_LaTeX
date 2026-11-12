@@ -4,7 +4,7 @@ Cartouche est distribué sous licence GPL-3.0-or-later (fichier `LICENSE`). Il i
 
 Fichier généré par `node scripts/gen-notices.mjs` à partir de `cargo metadata` (cible `x86_64-pc-windows-msvc`, dépendances normales de l'application) et des dépendances de production de `package-lock.json` (hors dépendances optionnelles natives de Node, non embarquées). Ne pas modifier à la main.
 
-Composants : 356 crates Rust, 44 paquets npm.
+Composants : 350 crates Rust, 44 paquets npm.
 
 ## Polices IBM Plex (SIL Open Font License 1.1)
 
@@ -112,9 +112,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 | Licence (expression SPDX) | Composants |
 |---|---|
-| MIT OR Apache-2.0 | 168 |
+| MIT OR Apache-2.0 | 163 |
 | MIT | 107 |
-| Apache-2.0 OR MIT | 37 |
+| Apache-2.0 OR MIT | 36 |
 | Unicode-3.0 | 18 |
 | MIT/Apache-2.0 | 11 |
 | Unlicense OR MIT | 10 |
@@ -166,7 +166,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | bitflags | 1.3.2 | MIT/Apache-2.0 | https://github.com/bitflags/bitflags | [954f335b8baf](#texte-954f335b8baf) [14435fbcd271](#texte-14435fbcd271) |
 | crate | bitflags | 2.13.2 | MIT OR Apache-2.0 | https://github.com/bitflags/bitflags | [954f335b8baf](#texte-954f335b8baf) [14435fbcd271](#texte-14435fbcd271) |
 | crate | block-buffer | 0.10.4 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils | [e8541ea93f02](#texte-e8541ea93f02) [5ff5253f2cb9](#texte-5ff5253f2cb9) |
-| crate | block-buffer | 0.12.1 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils | [e8541ea93f02](#texte-e8541ea93f02) [775a3e20a9af](#texte-775a3e20a9af) |
 | crate | brotli | 9.1.1 | BSD-3-Clause AND MIT | https://github.com/dropbox/rust-brotli | [6c91ec82929f](#texte-6c91ec82929f) [2a57418d6b10](#texte-2a57418d6b10) |
 | crate | brotli-decompressor | 6.3.0 | BSD-3-Clause/MIT | https://github.com/dropbox/rust-brotli-decompressor | [6c91ec82929f](#texte-6c91ec82929f) |
 | crate | bs58 | 0.5.1 | MIT/Apache-2.0 | https://github.com/Nullus157/bs58-rs | [954f335b8baf](#texte-954f335b8baf) [67047503c71f](#texte-67047503c71f) |
@@ -182,7 +181,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | chacha20 | 0.10.2 | MIT OR Apache-2.0 | https://github.com/RustCrypto/stream-ciphers | [e8541ea93f02](#texte-e8541ea93f02) [1038b7737a0a](#texte-1038b7737a0a) |
 | crate | chardetng | 1.0.0 | Apache-2.0 OR MIT | https://github.com/hsivonen/chardetng | [428e13443300](#texte-428e13443300) [283ea6cc2997](#texte-283ea6cc2997) [7dc2f6402447](#texte-7dc2f6402447) |
 | crate | chrono | 0.4.45 | MIT OR Apache-2.0 | https://github.com/chronotope/chrono | [ce4a94c006fa](#texte-ce4a94c006fa) |
-| crate | const-oid | 0.10.2 | Apache-2.0 OR MIT | https://github.com/RustCrypto/formats | [e8541ea93f02](#texte-e8541ea93f02) [ea753cf1e3ec](#texte-ea753cf1e3ec) |
 | crate | constant_time_eq | 0.6.1 | CC0-1.0 OR MIT-0 OR Apache-2.0 | https://codeberg.org/cesarb/constant_time_eq | [85ad950cce87](#texte-85ad950cce87) [6d489af62926](#texte-6d489af62926) [ee3c852dd133](#texte-ee3c852dd133) |
 | crate | cookie | 0.18.2 | MIT OR Apache-2.0 | https://github.com/SergioBenitez/cookie-rs | [c859d211879e](#texte-c859d211879e) [47c8d25246e6](#texte-47c8d25246e6) |
 | crate | core_detect | 1.0.0 | MIT/Apache-2.0 | https://github.com/thomcc/core_detect | [954f335b8baf](#texte-954f335b8baf) [57895cdbc8fe](#texte-57895cdbc8fe) |
@@ -194,7 +192,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | crossbeam-epoch | 0.9.21 | MIT OR Apache-2.0 | https://github.com/crossbeam-rs/crossbeam | [954f335b8baf](#texte-954f335b8baf) [5a7d13c6710c](#texte-5a7d13c6710c) |
 | crate | crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 | https://github.com/crossbeam-rs/crossbeam | [954f335b8baf](#texte-954f335b8baf) [5a7d13c6710c](#texte-5a7d13c6710c) |
 | crate | crypto-common | 0.1.7 | MIT OR Apache-2.0 | https://github.com/RustCrypto/traits | [e8541ea93f02](#texte-e8541ea93f02) [692b1604961d](#texte-692b1604961d) |
-| crate | crypto-common | 0.2.2 | MIT OR Apache-2.0 | https://github.com/RustCrypto/traits | [e8541ea93f02](#texte-e8541ea93f02) [dec912e37f88](#texte-dec912e37f88) |
 | crate | cssparser | 0.37.0 | MPL-2.0 | https://github.com/servo/rust-cssparser | [4b89d4518bd1](#texte-4b89d4518bd1) |
 | crate | cssparser-macros | 0.7.1 | MPL-2.0 | https://github.com/servo/rust-cssparser | [4b89d4518bd1](#texte-4b89d4518bd1) |
 | crate | ctor | 1.0.13 | Apache-2.0 OR MIT | https://github.com/mmastrac/linktime | [6dc0e068dcf3](#texte-6dc0e068dcf3) [bccaa8b6c09f](#texte-bccaa8b6c09f) |
@@ -205,7 +202,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | derive_more | 2.1.1 | MIT | https://github.com/JelteF/derive_more | [4a4d43f3f90d](#texte-4a4d43f3f90d) |
 | crate | derive_more-impl | 2.1.1 | MIT | https://github.com/JelteF/derive_more | [4a4d43f3f90d](#texte-4a4d43f3f90d) |
 | crate | digest | 0.10.7 | MIT OR Apache-2.0 | https://github.com/RustCrypto/traits | [e8541ea93f02](#texte-e8541ea93f02) [9c5127ab88e8](#texte-9c5127ab88e8) |
-| crate | digest | 0.11.3 | MIT OR Apache-2.0 | https://github.com/RustCrypto/traits | [e8541ea93f02](#texte-e8541ea93f02) [c8d7f4fd612a](#texte-c8d7f4fd612a) |
 | crate | dirs | 7.0.0 | MIT OR Apache-2.0 | https://codeberg.org/dirs/dirs-rs | [74f1c9127a52](#texte-74f1c9127a52) [f25a5b606859](#texte-f25a5b606859) |
 | crate | dirs-sys | 0.5.0 | MIT OR Apache-2.0 | https://github.com/dirs-dev/dirs-sys-rs | [74f1c9127a52](#texte-74f1c9127a52) [f25a5b606859](#texte-f25a5b606859) |
 | crate | displaydoc | 0.2.7 | MIT OR Apache-2.0 | https://github.com/yaahc/displaydoc | [954f335b8baf](#texte-954f335b8baf) [30fefc3a7d6a](#texte-30fefc3a7d6a) |
@@ -258,7 +254,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | http-body-util | 0.1.5 | MIT | https://github.com/hyperium/http-body | [57f841bc9767](#texte-57f841bc9767) |
 | crate | httparse | 1.10.1 | MIT OR Apache-2.0 | https://github.com/seanmonstar/httparse | [954f335b8baf](#texte-954f335b8baf) [8502803cebb3](#texte-8502803cebb3) |
 | crate | httpdate | 1.0.3 | MIT OR Apache-2.0 | https://github.com/pyfisch/httpdate | [793b7448f5be](#texte-793b7448f5be) [8ee77b53f701](#texte-8ee77b53f701) |
-| crate | hybrid-array | 0.4.15 | MIT OR Apache-2.0 | https://github.com/RustCrypto/hybrid-array | [e8541ea93f02](#texte-e8541ea93f02) [a1aa15c3898d](#texte-a1aa15c3898d) |
 | crate | hyper | 1.12.0 | MIT | https://github.com/hyperium/hyper | [05f344491a7d](#texte-05f344491a7d) |
 | crate | hyper-rustls | 0.27.10 | Apache-2.0 OR ISC OR MIT | https://github.com/rustls/hyper-rustls | [954f335b8baf](#texte-954f335b8baf) [af6da3f3f6b4](#texte-af6da3f3f6b4) [a3320aa8d192](#texte-a3320aa8d192) |
 | crate | hyper-util | 0.1.21 | MIT | https://github.com/hyperium/hyper-util | [e7d622e4783e](#texte-e7d622e4783e) |
@@ -381,7 +376,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | serialize-to-javascript-impl | 0.1.2 | MIT OR Apache-2.0 | https://github.com/chippers/serialize-to-javascript | [283ea6cc2997](#texte-283ea6cc2997) [777eb7417541](#texte-777eb7417541) |
 | crate | servo_arc | 0.4.3 | MIT OR Apache-2.0 | https://github.com/servo/stylo | [954f335b8baf](#texte-954f335b8baf) [30fefc3a7d6a](#texte-30fefc3a7d6a) |
 | crate | sha2 | 0.10.9 | MIT OR Apache-2.0 | https://github.com/RustCrypto/hashes | [e8541ea93f02](#texte-e8541ea93f02) [4031faf6212e](#texte-4031faf6212e) |
-| crate | sha2 | 0.11.1 | MIT OR Apache-2.0 | https://github.com/RustCrypto/hashes | [e8541ea93f02](#texte-e8541ea93f02) [535a6aa345e8](#texte-535a6aa345e8) |
 | crate | sharded-slab | 0.1.7 | MIT | https://github.com/hawkw/sharded-slab | [23c3dce12b90](#texte-23c3dce12b90) |
 | crate | shared_library | 0.1.9 | Apache-2.0/MIT | https://github.com/tomaka/shared_library/ | [7e1b38c60796](#texte-7e1b38c60796) [1c07d19ccbe2](#texte-1c07d19ccbe2) |
 | crate | shell-words | 1.1.1 | MIT/Apache-2.0 | https://github.com/tmiasko/shell-words | [c7f51f2c5828](#texte-c7f51f2c5828) [104b7fa3c213](#texte-104b7fa3c213) |
@@ -3023,7 +3017,7 @@ DEALINGS IN THE SOFTWARE.
 ### Texte e8541ea93f02
 <a id="texte-e8541ea93f02"></a>
 
-Utilisé par : block-buffer 0.10.4 (LICENSE-APACHE), block-buffer 0.12.1 (LICENSE-APACHE), chacha20 0.10.2 (LICENSE-APACHE), const-oid 0.10.2 (LICENSE-APACHE), cpufeatures 0.2.17 (LICENSE-APACHE), cpufeatures 0.3.1 (LICENSE-APACHE), crypto-common 0.1.7 (LICENSE-APACHE), crypto-common 0.2.2 (LICENSE-APACHE), digest 0.10.7 (LICENSE-APACHE), digest 0.11.3 (LICENSE-APACHE), hybrid-array 0.4.15 (LICENSE-APACHE), sha2 0.10.9 (LICENSE-APACHE), sha2 0.11.1 (LICENSE-APACHE).
+Utilisé par : block-buffer 0.10.4 (LICENSE-APACHE), chacha20 0.10.2 (LICENSE-APACHE), cpufeatures 0.2.17 (LICENSE-APACHE), cpufeatures 0.3.1 (LICENSE-APACHE), crypto-common 0.1.7 (LICENSE-APACHE), digest 0.10.7 (LICENSE-APACHE), sha2 0.10.9 (LICENSE-APACHE).
 
 ```text
 Apache License
@@ -3236,39 +3230,6 @@ Utilisé par : block-buffer 0.10.4 (LICENSE-MIT).
 
 ```text
 Copyright (c) 2018-2019 The RustCrypto Project Developers
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-```
-
-### Texte 775a3e20a9af
-<a id="texte-775a3e20a9af"></a>
-
-Utilisé par : block-buffer 0.12.1 (LICENSE-MIT).
-
-```text
-Copyright (c) 2018-2025 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -4062,39 +4023,6 @@ limitations under the License.
 ~~~~
 ```
 
-### Texte ea753cf1e3ec
-<a id="texte-ea753cf1e3ec"></a>
-
-Utilisé par : const-oid 0.10.2 (LICENSE-MIT), cpufeatures 0.3.1 (LICENSE-MIT).
-
-```text
-Copyright (c) 2020-2026 The RustCrypto Project Developers
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-```
-
 ### Texte 6d489af62926
 <a id="texte-6d489af62926"></a>
 
@@ -4530,6 +4458,39 @@ Utilisé par : cpufeatures 0.2.17 (LICENSE-MIT).
 
 ```text
 Copyright (c) 2020-2025 The RustCrypto Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+```
+
+### Texte ea753cf1e3ec
+<a id="texte-ea753cf1e3ec"></a>
+
+Utilisé par : cpufeatures 0.3.1 (LICENSE-MIT).
+
+```text
+Copyright (c) 2020-2026 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -5490,39 +5451,6 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Texte dec912e37f88
-<a id="texte-dec912e37f88"></a>
-
-Utilisé par : crypto-common 0.2.2 (LICENSE-MIT).
-
-```text
-Copyright (c) 2021-2026 RustCrypto Developers
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-```
-
 ### Texte 4b89d4518bd1
 <a id="texte-4b89d4518bd1"></a>
 
@@ -6244,40 +6172,6 @@ SOFTWARE.
 Utilisé par : digest 0.10.7 (LICENSE-MIT).
 
 ```text
-Copyright (c) 2017 Artyom Pavlov
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-```
-
-### Texte c8d7f4fd612a
-<a id="texte-c8d7f4fd612a"></a>
-
-Utilisé par : digest 0.11.3 (LICENSE-MIT).
-
-```text
-Copyright (c) 2017-2025 RustCrypto Developers
 Copyright (c) 2017 Artyom Pavlov
 
 Permission is hereby granted, free of charge, to any
@@ -8782,39 +8676,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-```
-
-### Texte a1aa15c3898d
-<a id="texte-a1aa15c3898d"></a>
-
-Utilisé par : hybrid-array 0.4.15 (LICENSE-MIT).
-
-```text
-Copyright (c) 2022-2026 The RustCrypto Project Developers
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
 ```
 
 ### Texte 05f344491a7d
@@ -13420,42 +13281,6 @@ Utilisé par : sha2 0.10.9 (LICENSE-MIT).
 Copyright (c) 2006-2009 Graydon Hoare
 Copyright (c) 2009-2013 Mozilla Foundation
 Copyright (c) 2016 Artyom Pavlov
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-```
-
-### Texte 535a6aa345e8
-<a id="texte-535a6aa345e8"></a>
-
-Utilisé par : sha2 0.11.1 (LICENSE-MIT).
-
-```text
-Copyright (c) 2016-2026 The RustCrypto Project Developers
-Copyright (c) 2016 Artyom Pavlov
-Copyright (c) 2009-2013 Mozilla Foundation
-Copyright (c) 2006-2009 Graydon Hoare
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated

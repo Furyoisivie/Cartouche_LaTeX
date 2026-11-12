@@ -76,9 +76,11 @@ jobs:
         # « advisories » interroge la base RustSec, comme cargo audit : elle sert de
         # passerelle unique anti-vulnerabilites. Politique dans deny.toml : les failles
         # bloquent, les crates non maintenues en transitif n'avertissent que.
-        uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          command: check
+        # On réutilise le binaire posé plus haut par taiki-e/install-action, au lieu
+        # de EmbarkStudios/cargo-deny-action@v2 : cette dernière reconstruit une image
+        # Docker en début de job, qui disparaissait parfois pendant les 20 min de
+        # `cargo test` (pression disque) et plantait avec "pull access denied".
+        run: cargo deny check
       - name: Avis de tiers à jour
         run: node scripts/gen-notices.mjs --check
       - name: TypeScript
