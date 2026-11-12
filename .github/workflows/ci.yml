@@ -27,6 +27,18 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Libérer de l'espace (TeX Live + Rust + Node saturent ubuntu-latest)
+        # Sans ça, apt install texlive-latex-extra + cargo test remplissent les 14 Go du runner
+        # et l'exception « No space left on device » tue le Worker avant la fin des tests.
+        # tool-cache=false pour préserver les toolchains que setup-node/rustup réutilisent.
+        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: true
       - name: Dépendances système (WebKitGTK, TeX Live pour les tests réels)
         # texlive-xetex : test magic_xelatex (sans xelatex, la recette se replie sur pdfTeX).
         # texlive-latex-extra : subfiles.sty (projet de test « subfiles »).
