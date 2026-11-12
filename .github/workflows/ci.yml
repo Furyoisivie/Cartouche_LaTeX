@@ -60,6 +60,15 @@ jobs:
         run: cargo fmt --all --check
       - name: cargo clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: cargo-deny (requis par real_cargo_deny_on_current_repo en --include-ignored)
+        # Le test audit/tests/security.rs::real_cargo_deny_on_current_repo est #[ignore],
+        # mais --include-ignored le force à tourner. Il exige un cargo-deny dans le PATH
+        # pendant `cargo test` ; l'action EmbarkStudios/cargo-deny-action du step suivant
+        # ne l'expose pas globalement. taiki-e/install-action pose un binaire pré-compilé
+        # en ~10 s (contre ~4 min pour `cargo install cargo-deny --locked`).
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
       - name: cargo test (y compris les tests TeX réels)
         run: cargo test --workspace -- --include-ignored --skip perf_
       - name: Securite et licences des crates (cargo deny, bloquant)
