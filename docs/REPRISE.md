@@ -2,29 +2,24 @@
 # Reprise de la session Cartouche (mémoire)
 
 Document écrit le 2026-11-11 pour reprendre le projet sur une autre machine,
-**mis à jour le 2026-11-11 au soir** (session de reprise sur le nouveau PC).
-Il résume **ce qui est fait**, **ce qui reste à faire**, **ce qu'il ne faut
-pas oublier** et **les commandes utiles** pour continuer.
+**mis à jour le 2026-11-12** (CI vraiment verte pour la première fois,
+alignement workspace dépendances, audit architectural LLM/RAG).
 
-Dernier commit de code : `e3f90b2` (Palier 3 tranche D).
-
-> ⚠️ **RAPPEL PRIORITAIRE — avant toute autre chose, et avant tout push :
-> lire le rapport de la CI.** Le dernier push (cette mise à jour de la
-> mémoire) a été fait sans attendre le verdict du run précédent.
->
-> ```
-> gh run list --limit 2
-> gh run view <id>                     # étapes vertes / rouges
-> gh run view --job=<job-id> --log     # détail d'une étape rouge
-> ```
->
-> Si c'est rouge : corriger **d'abord**, pousser, **attendre la fin du
-> run**, et seulement ensuite reprendre le Palier 3.
+Dernier commit de code : `9e0eae1` (CI verte, premier run complet au vert).
 
 Dépôt : <https://github.com/Furyoisivie/Cartouche_LaTeX>. Branches `main` et
 `master` alignées (on pousse `main` puis `git push origin main:master`).
 
-### Journal de la session du 2026-11-11 (soir, nouveau PC)
+### Journal de la session du 2026-11-12 (matin)
+
+| Commit | Contenu |
+|---|---|
+| `0f0ae60` | CI : libérer l'espace disque sur `ubuntu-latest` (`jlumbroso/free-disk-space`), réparait le panic « No space left on device » pendant `cargo test` |
+| `6c6e8f7` | Qualité : aligner `sha2` (→ 0.10, celle imposée en transitif par `tauri-codegen`/`wry`), `tracing` et `tracing-subscriber` via `[workspace.dependencies]`. Élimine 2 Warning + 1 Info de l'agent dépendances |
+| `1beff0c` | CI : installer `cargo-deny` avant `cargo test` via `taiki-e/install-action@v2` (test `#[ignore]` sous `--include-ignored` exigeait l'outil dans le PATH) |
+| `9e0eae1` | CI : régénérer NOTICES suite au changement de dépendances, remplacer `EmbarkStudios/cargo-deny-action@v2` (Docker fragile) par `cargo deny check` direct |
+
+### Journal de la session du 2026-11-11 (soir)
 
 | Commit | Contenu |
 |---|---|
@@ -35,9 +30,10 @@ Dépôt : <https://github.com/Furyoisivie/Cartouche_LaTeX>. Branches `main` et
 | `3da93d4` | CI : `texlive-xetex` + `texlive-latex-extra` pour les tests TeX réels Linux |
 | `e3f90b2` | Palier 3 tranche D : agent dépendances (`cargo metadata` + fiches kb) |
 
-Machine actuelle : `cargo-deny` 0.20.2 installé, `npm ci` fait, MiKTeX
-présent (les tests TeX `--include-ignored` passent en local). Clé
-Anthropic **pas encore** recollée, `nomic-embed-text` **pas encore** pullé.
+Machine actuelle : `cargo-deny` 0.20.2 installé (binaire sous `%TEMP%\cargo-deny-0.20.2-...`,
+pas dans le PATH permanent), `npm ci` fait, MiKTeX présent (les tests TeX
+`--include-ignored` passent en local). Clé Anthropic **pas encore** recollée,
+`nomic-embed-text` **pas encore** pullé.
 
 ---
 
@@ -54,11 +50,11 @@ Anthropic **pas encore** recollée, `nomic-embed-text` **pas encore** pullé.
   initialized")`). Cause : `tracing-subscriber` activait la feature
   `tracing-log` par défaut, qui installait un `LogTracer` avant que
   `tauri-plugin-log` pose son propre logger. Correctif `19755a7` :
-  `tracing-subscriber = { default-features = false, features = [...] }`
-  dans `src-tauri/Cargo.toml` **et** `audit/Cargo.toml`. **Ne jamais
-  retirer** `default-features = false` sur ces lignes sans retester le
-  boot de l'app.
-
+  `tracing-subscriber = { default-features = false, features = [...] }`.
+  Depuis `6c6e8f7`, le drapeau est dans `[workspace.dependencies]` du
+  `Cargo.toml` racine — un seul endroit à surveiller. **Ne jamais retirer**
+  `default-features = false` sur cette ligne sans retester le boot release
+  de l'app (`scripts/smoke-release.ps1`).
 - **Test de fumée release Windows** ajouté à la CI dans `eea0736` : le
   job `windows-latest` lance `cartouche.exe` 15 secondes et échoue si le
   processus meurt avant la fin. Script `scripts/smoke-release.ps1`.
@@ -82,7 +78,7 @@ Anthropic **pas encore** recollée, `nomic-embed-text` **pas encore** pullé.
   - P1-4 Anthropic : validé en vrai via l'UI 1c (clé stockée dans le
     Credential Manager, test provider_models OK).
 
-### Palier 2 : base de connaissances — complet
+### Palier 2 : base de connaissances — complet mais **déconnectée du chat**
 
 Spec : `docs/audit/palier2_spec.md`. Six tranches livrées (A à F) :
 
@@ -106,7 +102,15 @@ Spec : `docs/audit/palier2_spec.md`. Six tranches livrées (A à F) :
   par file picker, recherche FTS5/hybride, bouton « Enrichir les
   embeddings ».
 
-**Reste à valider en vrai** (non bloquant pour avancer) :
+**Diagnostic du 2026-11-12** : le socle technique est complet (FTS5 +
+sqlite-vec + embeddings Ollama + RRF hybride k=60), mais `kb_search` **n'est
+appelé que depuis la page Réglages** et depuis l'agent dépendances. Le chip
+« Base de connaissances » dans `Composer.tsx:154` est grisé avec la mention
+« Disponible en v1 ». **Le chat utilisateur ne bénéficie donc pas du tout
+du contenu ingéré.** C'est le trou J1 à combler (voir « Pour continuer »
+plus bas).
+
+**Reste à valider en vrai** (non bloquant) :
 1. `ollama pull nomic-embed-text` (≈ 274 Mo) puis `cargo test -p kb`
    et un essai dans `tauri dev` pour voir le mode hybride utiliser un
    vrai vecteur.
@@ -157,13 +161,14 @@ Ce qui est fait :
   divergente, `version_pinned` obsolète, `decision: rejeté` mais utilisée,
   champs obligatoires manquants, fiches orphelines. Une base absente n'est
   jamais créée. Nouvelle API `kb::Kb::meta_by_source_kind`.
-  **Il n'existe encore aucune fiche** `knowledge_base/dependencies/*.md` :
-  à rédiger pour que les contrôles de fiches servent vraiment (idée :
-  générer un premier jet depuis `cargo metadata`, puis compléter à la main).
-  Findings réels sur le dépôt au 2026-11-11 : `sha2` et `tracing`
-  déclarées avec des contraintes différentes selon le membre (Warning) ;
-  `sha2` (0.10/0.11), `parking_lot` (0.12/0.13), `thiserror` (1/2) en
-  double dans le graphe (Info).
+  Toujours **aucune fiche** `knowledge_base/dependencies/*.md`.
+
+Findings réels sur le dépôt **au 2026-11-12 (après alignement workspace)** :
+- 2 Info transitifs restants : `parking_lot` (0.12/0.13) et `thiserror`
+  (1/2) en double dans le graphe. Tirés par `reqwest`/`hyper`/`tokio` et
+  non réparables depuis le workspace.
+- Les 2 Warning précédents (`sha2`/`tracing` contrainte divergente) et
+  l'Info `sha2` 0.10/0.11 ont disparu grâce au commit `6c6e8f7`.
 
 Agents disponibles : `echo`, `security`, `quality`, `dependencies`. Tests
 du crate : `cargo test -p cartouche-audit` (13 unitaires + 8 intégration).
@@ -199,9 +204,89 @@ Ce qui reste (cinq tranches) :
 - Palier 4 attend que le Palier 3 livre au moins les agents déterministes
   (C, D, F) pour avoir du contenu à exposer.
 
+### Audit LLM/RAG du 2026-11-12 (non commité, informel)
+
+Diagnostic de l'intégration des modèles locaux dans l'IDE :
+
+- **System prompt** : `src/assistant/prompts.ts:8-15`, `SYSTEM_PROMPT`
+  statique, `PROMPT_VERSION = 1`. Injecté en `[0]` de `buildMessages`,
+  jamais tronqué. **Pas d'adaptation** (langage, niveau utilisateur,
+  modèle Ollama).
+- **Contexte IDE dynamique** : `src/assistant/context.ts` collecte
+  fichier actif + sélection + erreurs + préambule + `@fichier`. Troncature
+  autour du curseur pour tenir dans `num_ctx`. **Bien pensé, opérationnel.**
+- **Mémoire persistante** : historique JSONL dans `.cartouche/chats/<id>.jsonl`
+  (chat_store), prefs dans `settings.json`, clés API via keyring OS. **Pas
+  de mémoire sémantique** : chaque conversation repart de zéro, pas de
+  synthèse de décisions techniques inter-session.
+- **RAG** : socle complet (FTS5 + sqlite-vec + nomic-embed-text + RRF
+  hybride), mais `kb_search` n'est appelé que depuis l'UI Réglages. Pas
+  de chunking (1 fichier = 1 document), pas de filtre par projet, pas
+  d'auto-embedding à l'ingestion, pas de protection prompt injection
+  côté contenu ingéré.
+
+**Lacunes priorisées** (du plus utile au moins bloquant) :
+1. **J1 — Brancher la KB au chat.** Lacune L1 + L8 de l'audit. Impact
+   utilisateur maximum, ~1 jour. *Prochaine étape.*
+2. **J4 — Filtre par projet** sur `kb_search`. ~1 jour. Prérequis pour
+   que J1 ne mélange pas deux projets TeX différents.
+3. **J2 — Chunking** des documents ingérés. ~2-3 jours. Débloque les
+   gros fichiers `.tex`.
+4. **J6 — Prompt injection** : enveloppe `<kb_result trusted="false">` +
+   ligne dans `SYSTEM_PROMPT`.
+5. **J5 — Mémoire sémantique** de projet (résumés de conversation ingérés
+   comme `source_kind="conversation_memory"`).
+6. **J3, J7, J8** : ingestion auto du projet + watcher, adaptation prompt,
+   rerank cross-encoder (optionnel).
+
 ---
 
 ## Dette et points d'attention
+
+### CI : désormais verte (premier run complet au 2026-11-12)
+
+Run `43230951290` sur `9e0eae1` : Linux ✓ (23/23), Windows ✓ (22/22).
+Tout l'historique précédent était rouge ou annulé — chaque échec masquait
+l'étape suivante. Les quatre commits de fix CI du 2026-11-12 ont résolu
+quatre problèmes distincts qui s'empilaient :
+
+| Problème | Correctif | Commit |
+|---|---|---|
+| « No space left on device » pendant `cargo test` | `jlumbroso/free-disk-space` en tête du job Linux (tool-cache: false pour garder Rust/Node) | `0f0ae60` |
+| Test `real_cargo_deny_on_current_repo` panique sur `tool_outputs vide` sous `--include-ignored` | installer cargo-deny via `taiki-e/install-action` avant `cargo test` | `1beff0c` |
+| `gen-notices.mjs --check` échoue (THIRD_PARTY_NOTICES obsolète après l'alignement sha2/tracing) | régénérer et commiter | `9e0eae1` |
+| `EmbarkStudios/cargo-deny-action@v2` plante sur `docker: pull access denied for d0599d` (image Docker perdue pendant 20 min de `cargo test`) | remplacer par `run: cargo deny check` direct, le binaire est déjà posé par `taiki-e/install-action` | `9e0eae1` |
+
+**À savoir** :
+- C'est le job **Linux** qui exécute les tests TeX réels
+  (`cargo test --workspace -- --include-ignored --skip perf_`). Le job
+  Windows n'a pas de TeX ; il fait clippy, tests, build NSIS et la fumée
+  release.
+- `ubuntu-latest` est désormais **ubuntu-26.04**. Les actions
+  `checkout@v4` / `setup-node@v4` tournent sur Node 20 déprécié (forcé
+  en Node 24) : avertissement, pas bloquant, à mettre à jour un jour.
+- **Règle** : pousser, puis **attendre la fin du run** avant de pousser
+  autre chose. Le workflow a `concurrency.cancel-in-progress: true`, un
+  push rapide annule le précédent.
+- Avant chaque push, `cargo run -p cartouche-audit -- --only
+  quality,security,dependencies` reproduit fmt, clippy, tests du
+  workspace et cargo-deny en local (≈ 1 à 3 min une fois compilé).
+
+### Alignement workspace.dependencies (commit `6c6e8f7`)
+
+Trois crates clés passent par `[workspace.dependencies]` dans `Cargo.toml`
+racine :
+
+- **`sha2 = "0.10.9"`** (pas 0.11.x) : `tauri-codegen` et `wry` imposent
+  0.10 en transitif, aligner dessus élimine le doublon. API `Sha256::digest`
+  identique entre 0.10 et 0.11.
+- **`tracing = "0.1.44"`** : contrainte la plus tendue, héritée par
+  `src-tauri`, `audit`, `crates/kb`.
+- **`tracing-subscriber`** avec `default-features = false` et features
+  de base. Le drapeau `default-features = false` est **critique** (cf. P0.3,
+  conflit log/tauri-plugin-log). `src-tauri` ajoute la feature `json`
+  par-dessus. **Ne pas** supprimer `default-features = false` sans retester
+  le boot release.
 
 ### Fichiers mojibake OneDrive
 
@@ -220,40 +305,7 @@ S'il y a des `??` sur des fichiers mojibake, les supprimer (ils ne sont
 pas dans Git, ce sont des créations locales OneDrive). Les vrais
 fichiers restent intacts.
 
-### CI GitHub : jamais vue verte avant le 2026-11-11
-
-Aucun run vert dans l'historique visible (34 runs : échecs ou annulés).
-Cause du trou : les pushs en rafale **annulent** le run précédent
-(concurrence du workflow), chaque échec masquait l'étape suivante, et
-personne ne regardait la fin des runs. Corrigé étape par étape ce soir :
-
-| Étape | Problème | Correctif |
-|---|---|---|
-| `cargo fmt` | 19 fichiers non formatés | `d8d3c8f` |
-| `cargo clippy` (Linux) | import utilisé seulement sous `cfg(windows)` | `f681f97` |
-| `cargo deny` | RUSTSEC-2026-0459 (SQLite via `rusqlite` 0.37) | `773cd16` |
-| `cargo test` (Linux) | `subfiles.sty` et `xelatex` absents | `3da93d4` |
-
-**État au moment d'écrire** : **inconnu**. Le run de `e3f90b2` tournait
-encore quand ce document a été poussé (le push l'a annulé, le run de ce
-commit le remplace et porte le même code). Windows était vert sur
-`f681f97` ; Linux n'avait encore jamais dépassé `cargo test`.
-
-À savoir :
-- C'est le job **Linux** qui exécute les tests TeX réels
-  (`cargo test --workspace -- --include-ignored --skip perf_`). Le job
-  Windows n'a pas de TeX ; il fait clippy, tests, build NSIS et la fumée
-  release (vert le 2026-11-11).
-- `ubuntu-latest` est désormais **ubuntu-26.04**. Les actions
-  `checkout@v4` / `setup-node@v4` tournent sur Node 20 déprécié (forcé
-  en Node 24) : avertissement, pas bloquant, à mettre à jour un jour.
-- **Règle** : pousser, puis **attendre la fin du run** (`gh run watch
-  <id> --exit-status`) avant de pousser autre chose.
-- Avant chaque push, `cargo run -p cartouche-audit -- --only
-  quality,security,dependencies` reproduit fmt, clippy, tests du
-  workspace et cargo-deny en local (≈ 1 à 3 min une fois compilé).
-
-### Pièges rencontrés le 2026-11-11
+### Pièges rencontrés
 
 - **`cargo fmt` reformate tout le workspace**, pas seulement les fichiers
   touchés. Depuis `d8d3c8f` le dépôt est propre : tout diff de formatage
@@ -264,13 +316,18 @@ commit le remplace et porte le même code). Windows était vert sur
   l'audit, ou lancer `target/debug/cartouche-audit.exe` directement.
 - **npm** : `npm ci` signale des vulnérabilités npm, pas encore examinées
   (`npm audit`).
+- **`cargo deny` hors du PATH** : installé en local via le binaire
+  pré-compilé de taiki-e, pas via `cargo install`. Lancer depuis
+  `%TEMP%\cargo-deny-0.20.2-*\cargo-deny.exe` ou l'ajouter au PATH
+  si besoin de le relancer souvent.
 
 ### Configuration tracing fragile
 
-Dans **deux** `Cargo.toml` (`src-tauri/Cargo.toml` et `audit/Cargo.toml`),
-`tracing-subscriber` **doit** avoir `default-features = false`. Le
-commentaire au-dessus de la ligne rappelle pourquoi. Ne pas supprimer ce
-drapeau sans relancer l'app en dev **et** un test de fumée release.
+`tracing-subscriber` **doit** avoir `default-features = false` dans
+`[workspace.dependencies]` (`Cargo.toml` racine). Le commentaire au-dessus
+de la ligne rappelle pourquoi (conflit avec `tauri-plugin-log`). Ne pas
+supprimer ce drapeau sans relancer l'app en dev **et** un test de fumée
+release.
 
 ### Clés API
 
@@ -299,7 +356,7 @@ Sans ça, `KbService::embed_pending` et le mode hybride retombent sur FTS5
 # Cloner (ou pull)
 git clone https://github.com/Furyoisivie/Cartouche_LaTeX.git
 cd Cartouche_LaTeX
-git checkout master
+git checkout main
 git pull
 
 # Vérifications Rust
@@ -326,8 +383,9 @@ cargo test -p cartouche --test compile_integration -- --include-ignored
 gh run list --limit 2
 gh run watch <id> --exit-status
 
-# Avis de tiers
-node scripts/gen-notices.mjs --check
+# Avis de tiers (à relancer après changement de dépendances)
+node scripts/gen-notices.mjs
+node scripts/gen-notices.mjs --check   # vérifie que c'est à jour
 
 # Dev app
 npm run tauri dev
@@ -343,29 +401,28 @@ powershell -File scripts/smoke-release.ps1 -Seconds 15
 - Node 22+ (tests validés en Node 25 sur la machine actuelle, mais la
   CI utilise Node 22).
 - Windows 10/11 avec WebView2.
-- Ollama installé (optionnel pour le Palier 2).
+- Ollama installé (optionnel pour le Palier 2 et le chat).
 - `cargo install cargo-deny --locked` (≈ 4 min ; requis pour l'agent
-  sécurité, installé sur la machine actuelle).
+  sécurité). Alternative rapide : télécharger le binaire pré-compilé
+  depuis <https://github.com/EmbarkStudios/cargo-deny/releases>.
 - Une distribution TeX (MiKTeX sur la machine actuelle) pour les tests
   `compile_integration` en local.
-- `gh` authentifié pour suivre la CI.
+- `gh` authentifié (optionnel : la CI peut aussi se suivre via l'API
+  REST GitHub avec le token du Credential Manager Windows).
 
 ---
 
 ## Pour continuer tout de suite
 
-1. **Vérifier la CI EN PRIORITÉ** (`gh run list --limit 2`), voir le
-   rappel en tête de document et l'état ci-dessus
-   dans « CI GitHub ». Si une étape Linux est encore rouge, c'est
-   probablement une étape jamais atteinte jusqu'ici (avis de tiers,
-   TypeScript, ESLint, Vitest, build, fumée simulée) : lire le log
-   (`gh run view --job=<id> --log`) et corriger.
-2. Traiter les findings réels de l'agent dépendances : aligner `sha2` et
-   `tracing` (idéalement via `[workspace.dependencies]`).
-3. Rédiger les premières fiches `knowledge_base/dependencies/*.md`
+1. **J1 — Brancher la KB au chat** (prochaine étape, en cours). Activer
+   le chip `kb` dans `src/assistant/Composer.tsx:154`, implémenter un
+   provider KB dans `src/assistant/context.ts` qui appelle `ipc.kbSearch`
+   et formate les hits en `ContextPart` balisé. Pas de modification
+   d'architecture, uniquement du câblage et un auto-embedding à
+   l'ingestion.
+2. Rédiger les premières fiches `knowledge_base/dependencies/*.md`
    (au moins les dépendances directes critiques : rusqlite, tauri, tokio,
    reqwest, keyring...) pour que l'agent dépendances serve avec `--kb`.
-4. **Tranche F** (niveau 2, Ollama) — plus utile que E (performance,
-   optionnelle) : c'est un prérequis du Palier 4.
-5. Validations manuelles en suspens : P1-3 OpenAI, clé Anthropic,
+3. **Tranche F du Palier 3** (niveau 2, Ollama) — prérequis du Palier 4.
+4. Validations manuelles en suspens : P1-3 OpenAI, clé Anthropic,
    `ollama pull nomic-embed-text`, ingestion d'un vrai dossier TeX.
