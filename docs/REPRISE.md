@@ -2,13 +2,19 @@
 # Reprise de la session Cartouche (mémoire)
 
 Document écrit le 2026-11-11 pour reprendre le projet sur une autre machine,
-**mis à jour le 2026-11-12** (CI vraiment verte pour la première fois,
-alignement workspace dépendances, audit architectural LLM/RAG).
+**mis à jour le 2026-11-30** (Palier 3 complet, fiches dépendances).
 
-Dernier commit de code : `9e0eae1` (CI verte, premier run complet au vert).
+Dernier commit de code : `64ccd20` (Palier 3 tranches E à I, livré par Gemini).
 
 Dépôt : <https://github.com/Furyoisivie/Cartouche_LaTeX>. Branches `main` et
 `master` alignées (on pousse `main` puis `git push origin main:master`).
+
+### Journal de la session du 2026-11-30
+
+| Commit | Contenu |
+|---|---|
+| `64ccd20` | Palier 3 tranches E à I (Gemini) : agent performance, client Ollama N2, contradictions, vérification N3 en worktree, traces |
+| (ce commit) | 49 fiches `knowledge_base/dependencies/*.md`, une par dépendance directe. L'agent dépendances avec `--kb` ne signale plus que les 2 Info transitifs connus |
 
 ### Journal de la session du 2026-11-12 (matin)
 
@@ -161,7 +167,13 @@ Ce qui est fait :
   divergente, `version_pinned` obsolète, `decision: rejeté` mais utilisée,
   champs obligatoires manquants, fiches orphelines. Une base absente n'est
   jamais créée. Nouvelle API `kb::Kb::meta_by_source_kind`.
-  Toujours **aucune fiche** `knowledge_base/dependencies/*.md`.
+  **Fiches** : `knowledge_base/dependencies/<crate>.md`, une par dépendance
+  directe (49 au 2026-11-30), les 15 champs de `REQUIRED_FIELDS`.
+  `version_pinned` = version du `Cargo.lock`, `last_release_at` = dernière
+  version stable sur crates.io au moment de la rédaction. Après une montée
+  de version, l'agent signale `dependencies/sheet/version` : corriger
+  `version_pinned` à la main. Nouvelle dépendance directe → nouvelle fiche
+  (sinon `dependencies/sheet/missing`).
 - **Tranche E** : agent `performance` (`audit/src/agents/performance.rs`).
   Détecte les cibles `bench` via `cargo metadata --no-deps`, saute
   proprement (`performance/bench/none`, Info) s'il n'y en a pas, sinon
@@ -425,14 +437,15 @@ powershell -File scripts/smoke-release.ps1 -Seconds 15
 
 ## Pour continuer tout de suite
 
-1. Rédiger les premières fiches `knowledge_base/dependencies/*.md`
-   (au moins les dépendances directes critiques : rusqlite, tauri, tokio,
-   reqwest, keyring...) pour que l'agent dépendances serve avec `--kb`.
-2. **Palier 4** : rédiger `docs/audit/palier4_spec.md` et démarrer le
+1. **Palier 4** : rédiger `docs/audit/palier4_spec.md` et démarrer le
    serveur MCP (`rmcp`) exposant les outils de lecture sûrs.
-3. Suite de l'audit LLM/RAG (J1 déjà livré en `0cac063`) : J4 filtre par
+2. Suite de l'audit LLM/RAG (J1 déjà livré en `0cac063`) : J4 filtre par
    projet sur `kb_search`, J2 chunking des `.tex`, J6 enveloppe prompt
    injection.
+3. Montées de version disponibles relevées en rédigeant les fiches
+   (2026-11-30) : `rusqlite` 0.43, `keyring` 4, `notify` 9 (+ debouncer
+   0.8), `process-wrap` 11, `sysinfo` 0.40, `windows` 0.101, `tauri` 2.13.
+   Chacune impose de mettre à jour sa fiche (`version_pinned`).
 4. Validations manuelles en suspens : P1-3 OpenAI, clé Anthropic,
    `ollama pull nomic-embed-text`, ingestion d'un vrai dossier TeX, test
    réel N2 `--llm-host http://127.0.0.1:11434`.
