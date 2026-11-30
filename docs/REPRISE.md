@@ -117,7 +117,7 @@ plus bas).
 2. Ingérer un vrai dossier TeX (ex: `C:\texlive\2026\texmf-dist\doc\latex\tikz\cwl`)
    via le bouton « Ingérer un dossier ».
 
-### Palier 3 : harnais multi-agents externe — en cours (A à D livrés)
+### Palier 3 : harnais multi-agents externe — complet (A à I livrés)
 
 Spec : `docs/audit/palier3_spec.md`. Règles d'or rappelées :
 
@@ -162,6 +162,35 @@ Ce qui est fait :
   champs obligatoires manquants, fiches orphelines. Une base absente n'est
   jamais créée. Nouvelle API `kb::Kb::meta_by_source_kind`.
   Toujours **aucune fiche** `knowledge_base/dependencies/*.md`.
+- **Tranche E** : agent `performance` (`audit/src/agents/performance.rs`).
+  Détecte les cibles `bench` via `cargo metadata --no-deps`, saute
+  proprement (`performance/bench/none`, Info) s'il n'y en a pas, sinon
+  lance `cargo bench --workspace --no-run` puis `cargo bench --workspace`,
+  parse les sorties Criterion et libtest et signale toute régression > 15 %
+  par rapport au run précédent dans `.audit/`. Alias CLI `perf` (et `deps`).
+- **Tranche F** : client Ollama minimal (`audit/src/llm.rs`), HTTP/1.1 sur
+  `std::net::TcpStream` (zéro nouvelle dépendance), **loopback uniquement**
+  (`127.0.0.1`, `localhost`, `[::1]`), support `Content-Length` + `chunked`,
+  dégradation douce si Ollama est absent ou en erreur. Variable
+  `CARTOUCHE_AUDIT_MODEL` (défaut `llama3.2`). Branché sur `refine_level_2`
+  des agents `security`, `quality`, `dependencies` et `performance`.
+- **Tranche G** : détection de contradictions renforcée dans
+  `audit/src/orchestrator.rs`. Findings de sévérités opposées (`Info` vs
+  `Error`/`Critical`) sur la même localisation (chemins normalisés, ordre
+  déterministe) + détection des chevauchements de plages de lignes entre
+  diffs unifiés de `Proposal` au N3.
+- **Tranche H** : vérification indépendante au N3 (`audit/src/verify.rs`).
+  Chaque `Proposal` est évaluée dans un worktree Git temporaire détaché
+  (`TempWorktree` RAII nettoyé via `git worktree remove --force` + `prune`)
+  après `git apply`, puis `CommandExit` (soumis à la liste blanche
+  `runner::run`) ou `AgentCrossCheck`. Marque `verified: true|false` et
+  renseigne `rejection_reason` en cas de rejet. Le dépôt de travail n'est
+  jamais modifié.
+- **Tranche I** : traces structurées (`schemaVersion`, `repo`, `startedAt`,
+  `finishedAt` sur `AuditResult`, `startedAt` sur `AgentReport`), affichage
+  des motifs de rejet et blocs `diff` dans `report.md`, lien `.audit/latest`
+  (avec repli gracieux `.audit/latest.txt` sur Windows sans privilège
+  symlink).
 
 Findings réels sur le dépôt **au 2026-11-12 (après alignement workspace)** :
 - 2 Info transitifs restants : `parking_lot` (0.12/0.13) et `thiserror`
@@ -170,28 +199,10 @@ Findings réels sur le dépôt **au 2026-11-12 (après alignement workspace)** :
 - Les 2 Warning précédents (`sha2`/`tracing` contrainte divergente) et
   l'Info `sha2` 0.10/0.11 ont disparu grâce au commit `6c6e8f7`.
 
-Agents disponibles : `echo`, `security`, `quality`, `dependencies`. Tests
-du crate : `cargo test -p cartouche-audit` (13 unitaires + 8 intégration).
-
-Ce qui reste (cinq tranches) :
-
-- **E — agent performance** : détection de benches (`cargo bench --no-run`),
-  exécution, comparaison au dernier run. Optionnel.
-- **F — niveau 2 (LLM)** : branchement Ollama (via un client minimal
-  interne, pas Provider du Palier 1). `refine_level_2` de chaque agent
-  appelle le LLM pour expliquer, résumer, prioriser ses findings. Décision
-  session : **Ollama direct uniquement** au début, pas OpenAI/Anthropic.
-- **G — détection de contradictions renforcée** : passer du simple
-  Info/Error opposés sur même (file, line) à des règles plus fines
-  (ex: deux Proposals qui modifient les mêmes lignes).
-- **H — niveau 3 (propositions)** : chaque proposition porte un diff
-  et une `Verification` (`CommandExit` ou `AgentCrossCheck`). L'orchestrateur
-  applique le diff dans un **worktree Git temporaire**, lance la
-  Verification, et marque `verified: true|false` dans le rapport. Les
-  propositions sans Verification ou dont la Verification échoue sont
-  rejetées.
-- **I — traces structurées** : finitions du `run.json`, timestamps
-  partout, lien symbolique optionnel `.audit/latest` → dernier run.
+Agents disponibles : `echo`, `security`, `quality`, `dependencies`,
+`performance` (alias CLI `deps`, `perf`). Tests du crate :
+`cargo test -p cartouche-audit` (23 unitaires + 12 intégration, dont 1
+`#[ignore]` nécessitant `cargo-deny`).
 
 ### Palier 4 : serveur MCP + ext/AgentHost + niveaux 4-5 — à venir
 
@@ -414,15 +425,14 @@ powershell -File scripts/smoke-release.ps1 -Seconds 15
 
 ## Pour continuer tout de suite
 
-1. **J1 — Brancher la KB au chat** (prochaine étape, en cours). Activer
-   le chip `kb` dans `src/assistant/Composer.tsx:154`, implémenter un
-   provider KB dans `src/assistant/context.ts` qui appelle `ipc.kbSearch`
-   et formate les hits en `ContextPart` balisé. Pas de modification
-   d'architecture, uniquement du câblage et un auto-embedding à
-   l'ingestion.
-2. Rédiger les premières fiches `knowledge_base/dependencies/*.md`
+1. Rédiger les premières fiches `knowledge_base/dependencies/*.md`
    (au moins les dépendances directes critiques : rusqlite, tauri, tokio,
    reqwest, keyring...) pour que l'agent dépendances serve avec `--kb`.
-3. **Tranche F du Palier 3** (niveau 2, Ollama) — prérequis du Palier 4.
+2. **Palier 4** : rédiger `docs/audit/palier4_spec.md` et démarrer le
+   serveur MCP (`rmcp`) exposant les outils de lecture sûrs.
+3. Suite de l'audit LLM/RAG (J1 déjà livré en `0cac063`) : J4 filtre par
+   projet sur `kb_search`, J2 chunking des `.tex`, J6 enveloppe prompt
+   injection.
 4. Validations manuelles en suspens : P1-3 OpenAI, clé Anthropic,
-   `ollama pull nomic-embed-text`, ingestion d'un vrai dossier TeX.
+   `ollama pull nomic-embed-text`, ingestion d'un vrai dossier TeX, test
+   réel N2 `--llm-host http://127.0.0.1:11434`.

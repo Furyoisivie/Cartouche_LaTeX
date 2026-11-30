@@ -29,6 +29,7 @@ impl Agent for SecurityAgent {
             findings: Vec::new(),
             tool_outputs: Vec::new(),
             reasoning: None,
+            started_at: crate::trace::now_iso8601(),
             duration_ms: 0,
         };
 
@@ -76,6 +77,10 @@ automatiquement via l'action EmbarkStudios/cargo-deny-action."
 
         report.duration_ms = t0.elapsed().as_millis() as u64;
         report
+    }
+
+    fn refine_level_2(&self, prev: AgentReport, ctx: &AuditContext) -> AgentReport {
+        crate::llm::refine_report(prev, ctx)
     }
 }
 

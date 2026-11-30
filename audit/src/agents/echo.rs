@@ -33,6 +33,7 @@ impl Agent for EchoAgent {
             }],
             tool_outputs: Vec::new(),
             reasoning: None,
+            started_at: crate::trace::now_iso8601(),
             duration_ms: t0.elapsed().as_millis() as u64,
         }
     }

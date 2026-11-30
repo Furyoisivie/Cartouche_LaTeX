@@ -26,7 +26,10 @@ pub fn render_markdown(result: &AuditResult) -> String {
     );
     let _ = writeln!(
         s,
-        "Durée totale : {} ms. Agents : {}. Contradictions : {}. Propositions : {}.\n",
+        "- Dépôt : `{}`\n- Début : `{}` — Fin : `{}` ({} ms)\n- Agents : {} | Contradictions : {} | Propositions : {}\n",
+        result.repo,
+        result.started_at,
+        result.finished_at,
         result.duration_ms,
         result.reports.len(),
         result.contradictions.len(),
@@ -112,9 +115,16 @@ pub fn render_markdown(result: &AuditResult) -> String {
             };
             let _ = writeln!(
                 s,
-                "- `{}` (confiance {:.2}, {}) : {}\n",
+                "- `{}` (confiance {:.2}, {}) : {}",
                 p.finding_id, p.confidence, verified, p.rationale
             );
+            if let Some(reason) = &p.rejection_reason {
+                let _ = writeln!(s, "  - Motif de rejet : {reason}");
+            }
+            if !p.diff.trim().is_empty() {
+                let _ = writeln!(s, "\n```diff\n{}\n```", p.diff.trim_end());
+            }
+            let _ = writeln!(s);
         }
     }
 

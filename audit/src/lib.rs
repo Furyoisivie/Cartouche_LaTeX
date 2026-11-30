@@ -14,10 +14,12 @@
 //! `agents/` et `orchestrator.rs`.
 
 pub mod agents;
+pub mod llm;
 pub mod orchestrator;
 pub mod report;
 pub mod runner;
 pub mod trace;
+pub mod verify;
 
 use std::path::PathBuf;
 
@@ -117,6 +119,9 @@ pub struct AgentReport {
     /// Résumé LLM au N2+ ; `None` au N1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reasoning: Option<String>,
+    /// Horodatage ISO-8601 UTC du démarrage de l'agent.
+    #[serde(default)]
+    pub started_at: String,
     pub duration_ms: u64,
 }
 
@@ -143,6 +148,9 @@ pub struct Proposal {
     /// tourné ; `false` si elle a échoué (proposition rejetée).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub verified: Option<bool>,
+    /// Motif de rejet quand `verified == Some(false)`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rejection_reason: Option<String>,
 }
 
 /// Contexte passé aux agents. `kb_path` est optionnel (Palier 2) ;

@@ -8,10 +8,11 @@ use std::sync::Arc;
 
 use cartouche_audit::agents::dependencies::DependenciesAgent;
 use cartouche_audit::agents::echo::EchoAgent;
+use cartouche_audit::agents::performance::PerformanceAgent;
 use cartouche_audit::agents::quality::QualityAgent;
 use cartouche_audit::agents::security::SecurityAgent;
 use cartouche_audit::orchestrator::Orchestrator;
-use cartouche_audit::{Agent, AuditContext, Level, LlmConfig, report, trace};
+use cartouche_audit::{Agent, AuditContext, Level, LlmConfig, llm, report, trace};
 use clap::Parser;
 
 #[derive(Parser, Debug)]
@@ -37,7 +38,7 @@ struct Cli {
     #[arg(long)]
     kb: Option<PathBuf>,
 
-    /// Liste des agents à activer. Vide = tous (echo, security, quality, dependencies).
+    /// Liste des agents à activer. Vide = tous (echo, security, quality, dependencies, performance).
     #[arg(long, value_delimiter = ',')]
     only: Vec<String>,
 
@@ -45,9 +46,9 @@ struct Cli {
     #[arg(long)]
     llm_host: Option<String>,
 
-    /// Modèle Ollama utilisé pour le raisonnement N2+.
-    #[arg(long, default_value = "llama3.2")]
-    llm_model: String,
+    /// Modèle Ollama utilisé pour le raisonnement N2+. Défaut : $CARTOUCHE_AUDIT_MODEL ou `llama3.2`.
+    #[arg(long)]
+    llm_model: Option<String>,
 
     /// Ne produit que `run.json`, pas le `report.md` humain.
     #[arg(long)]
@@ -91,22 +92,30 @@ fn main() -> std::process::ExitCode {
         },
     };
 
-    let llm = cli.llm_host.map(|host| LlmConfig {
+    let llm_model = cli
+        .llm_model
+        .or_else(|| {
+            std::env::var(llm::ENV_MODEL)
+                .ok()
+                .filter(|v| !v.trim().is_empty())
+        })
+        .unwrap_or_else(|| llm::DEFAULT_MODEL.to_string());
+    let llm_cfg = cli.llm_host.map(|host| LlmConfig {
         host,
-        model: cli.llm_model,
+        model: llm_model,
     });
     let ctx = AuditContext {
         repo: repo.clone(),
         level,
         trace_dir: trace_dir.clone(),
         kb_path: cli.kb,
-        llm,
+        llm: llm_cfg,
     };
 
     let agents: Vec<Arc<dyn Agent>> = build_agents(&cli.only);
     if agents.is_empty() {
         eprintln!(
-            "Aucun agent activé. Agents disponibles : echo, security, quality, dependencies."
+            "Aucun agent activé. Agents disponibles : echo, security, quality, dependencies, performance."
         );
         return std::process::ExitCode::from(2);
     }
@@ -135,8 +144,11 @@ fn main() -> std::process::ExitCode {
         eprintln!("Écriture du rapport impossible : {e}");
         return std::process::ExitCode::from(2);
     }
+    trace::update_latest_link(&repo, &trace_dir);
 
-    println!("Rapport : {}", trace_dir.join("report.md").display());
+    if !cli.json_only {
+        println!("Rapport : {}", trace_dir.join("report.md").display());
+    }
     println!("JSON    : {}", trace_dir.join("run.json").display());
     if result.has_blocking() {
         std::process::ExitCode::from(1)
@@ -151,11 +163,19 @@ fn build_agents(only: &[String]) -> Vec<Arc<dyn Agent>> {
         ("security".to_string(), Arc::new(SecurityAgent)),
         ("quality".to_string(), Arc::new(QualityAgent)),
         ("dependencies".to_string(), Arc::new(DependenciesAgent)),
+        ("performance".to_string(), Arc::new(PerformanceAgent)),
     ];
     if only.is_empty() {
         all.into_iter().map(|(_, a)| a).collect()
     } else {
-        let wanted: std::collections::HashSet<&str> = only.iter().map(String::as_str).collect();
+        let wanted: std::collections::HashSet<&str> = only
+            .iter()
+            .map(|s| match s.as_str() {
+                "perf" => "performance",
+                "deps" => "dependencies",
+                other => other,
+            })
+            .collect();
         all.into_iter()
             .filter(|(name, _)| wanted.contains(name.as_str()))
             .map(|(_, a)| a)

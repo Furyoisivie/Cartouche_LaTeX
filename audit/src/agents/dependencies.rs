@@ -77,6 +77,7 @@ impl Agent for DependenciesAgent {
             findings: Vec::new(),
             tool_outputs: Vec::new(),
             reasoning: None,
+            started_at: crate::trace::now_iso8601(),
             duration_ms: 0,
         };
 
@@ -152,6 +153,10 @@ dépendances avec les fiches `dependencies/*.md` ingérées."
             .extend(analyze(&metadata, sheets.as_deref()));
         report.duration_ms = t0.elapsed().as_millis() as u64;
         report
+    }
+
+    fn refine_level_2(&self, prev: AgentReport, ctx: &AuditContext) -> AgentReport {
+        crate::llm::refine_report(prev, ctx)
     }
 }
 
