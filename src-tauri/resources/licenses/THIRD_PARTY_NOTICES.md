@@ -182,7 +182,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | chardetng | 1.0.0 | Apache-2.0 OR MIT | https://github.com/hsivonen/chardetng | [428e13443300](#texte-428e13443300) [283ea6cc2997](#texte-283ea6cc2997) [7dc2f6402447](#texte-7dc2f6402447) |
 | crate | chrono | 0.4.45 | MIT OR Apache-2.0 | https://github.com/chronotope/chrono | [ce4a94c006fa](#texte-ce4a94c006fa) |
 | crate | constant_time_eq | 0.6.1 | CC0-1.0 OR MIT-0 OR Apache-2.0 | https://codeberg.org/cesarb/constant_time_eq | [85ad950cce87](#texte-85ad950cce87) [6d489af62926](#texte-6d489af62926) [ee3c852dd133](#texte-ee3c852dd133) |
-| crate | cookie | 0.18.2 | MIT OR Apache-2.0 | https://github.com/SergioBenitez/cookie-rs | [c859d211879e](#texte-c859d211879e) [47c8d25246e6](#texte-47c8d25246e6) |
+| crate | cookie | 0.18.3 | MIT OR Apache-2.0 | https://github.com/SergioBenitez/cookie-rs | [c859d211879e](#texte-c859d211879e) [47c8d25246e6](#texte-47c8d25246e6) |
 | crate | core_detect | 1.0.0 | MIT/Apache-2.0 | https://github.com/thomcc/core_detect | [954f335b8baf](#texte-954f335b8baf) [57895cdbc8fe](#texte-57895cdbc8fe) |
 | crate | cpufeatures | 0.2.17 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils | [e8541ea93f02](#texte-e8541ea93f02) [6334e52844d6](#texte-6334e52844d6) |
 | crate | cpufeatures | 0.3.1 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils | [e8541ea93f02](#texte-e8541ea93f02) [ea753cf1e3ec](#texte-ea753cf1e3ec) |
@@ -226,7 +226,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | flate2 | 1.1.11 | MIT OR Apache-2.0 | https://github.com/rust-lang/flate2-rs | [954f335b8baf](#texte-954f335b8baf) [1b7402ea003f](#texte-1b7402ea003f) |
 | crate | fnv | 1.0.7 | Apache-2.0 / MIT | https://github.com/servo/rust-fnv | [954f335b8baf](#texte-954f335b8baf) [c48b7333c00b](#texte-c48b7333c00b) |
 | crate | foldhash | 0.2.0 | Zlib | https://github.com/orlp/foldhash | [b1181a40b2a7](#texte-b1181a40b2a7) |
-| crate | form_urlencoded | 1.2.2 | MIT OR Apache-2.0 | https://github.com/servo/rust-url | [954f335b8baf](#texte-954f335b8baf) [33ed9a8ecf55](#texte-33ed9a8ecf55) |
+| crate | form_urlencoded | 1.2.3 | MIT OR Apache-2.0 | https://github.com/servo/rust-url | [954f335b8baf](#texte-954f335b8baf) [33ed9a8ecf55](#texte-33ed9a8ecf55) |
 | crate | futures | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs | [27480f391bd9](#texte-27480f391bd9) [b420d8add23b](#texte-b420d8add23b) |
 | crate | futures-channel | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs | [27480f391bd9](#texte-27480f391bd9) [b420d8add23b](#texte-b420d8add23b) |
 | crate | futures-core | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs | [27480f391bd9](#texte-27480f391bd9) [b420d8add23b](#texte-b420d8add23b) |
@@ -450,7 +450,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | crate | unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | https://github.com/dtolnay/unicode-ident | [85ad950cce87](#texte-85ad950cce87) [30fefc3a7d6a](#texte-30fefc3a7d6a) [361d79129578](#texte-361d79129578) |
 | crate | unicode-segmentation | 1.13.3 | MIT OR Apache-2.0 | https://github.com/unicode-rs/unicode-segmentation | [20cec30ad778](#texte-20cec30ad778) [954f335b8baf](#texte-954f335b8baf) [033a9383ff21](#texte-033a9383ff21) |
 | crate | untrusted | 0.9.0 | ISC | https://github.com/briansmith/untrusted | [a1fff3442978](#texte-a1fff3442978) |
-| crate | url | 2.5.8 | MIT OR Apache-2.0 | https://github.com/servo/rust-url | [954f335b8baf](#texte-954f335b8baf) [7a8093fb4a93](#texte-7a8093fb4a93) |
+| crate | url | 2.5.9 | MIT OR Apache-2.0 | https://github.com/servo/rust-url | [954f335b8baf](#texte-954f335b8baf) [7a8093fb4a93](#texte-7a8093fb4a93) |
 | crate | urlpattern | 0.6.0 | MIT | https://github.com/denoland/rust-urlpattern | [f2459c4b106b](#texte-f2459c4b106b) |
 | crate | utf_types | 1.0.0 | Apache-2.0 OR MIT | https://github.com/hsivonen/utf_types | [48fb3f740d15](#texte-48fb3f740d15) [283ea6cc2997](#texte-283ea6cc2997) [7dc2f6402447](#texte-7dc2f6402447) |
 | crate | utf8_iter | 1.1.0 | Apache-2.0 OR MIT | https://github.com/hsivonen/utf8_iter | [76c0e37c107d](#texte-76c0e37c107d) [283ea6cc2997](#texte-283ea6cc2997) [7dc2f6402447](#texte-7dc2f6402447) |
@@ -1917,7 +1917,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ### Texte 954f335b8baf
 <a id="texte-954f335b8baf"></a>
 
-Utilisé par : atomic-waker 1.1.2 (LICENSE-APACHE), base64 0.23.1 (LICENSE-APACHE), bitflags 1.3.2 (LICENSE-APACHE), bitflags 2.13.2 (LICENSE-APACHE), bs58 0.5.1 (LICENSE-APACHE), bstr 1.13.1 (LICENSE-APACHE), bumpalo 3.20.3 (LICENSE-APACHE), camino 1.2.6 (LICENSE-APACHE), cfg-if 1.0.5 (LICENSE-APACHE), core_detect 1.0.0 (LICENSE-APACHE), crossbeam-channel 0.5.17 (LICENSE-APACHE), crossbeam-deque 0.8.8 (LICENSE-APACHE), crossbeam-epoch 0.9.21 (LICENSE-APACHE), crossbeam-utils 0.8.23 (LICENSE-APACHE), displaydoc 0.2.7 (LICENSE-APACHE), either 1.19.0 (LICENSE-APACHE), equivalent 1.0.3 (LICENSE-APACHE), fastrand 2.5.0 (LICENSE-APACHE), flate2 1.1.11 (LICENSE-APACHE), fnv 1.0.7 (LICENSE-APACHE), form_urlencoded 1.2.2 (LICENSE-APACHE), glob 0.3.4 (LICENSE-APACHE), hashbrown 0.12.3 (LICENSE-APACHE), hashbrown 0.17.1 (LICENSE-APACHE), heck 0.5.0 (LICENSE-APACHE), html5ever 0.39.0 (LICENSE-APACHE), httparse 1.10.1 (LICENSE-APACHE), hyper-rustls 0.27.10 (LICENSE-APACHE), idna 1.1.0 (LICENSE-APACHE), idna_adapter 1.2.2 (LICENSE-APACHE), indexmap 1.9.3 (LICENSE-APACHE), indexmap 2.14.2 (LICENSE-APACHE), itertools 0.15.0 (LICENSE-APACHE), keyboard-types 0.8.3 (LICENSE-APACHE), lazy_static 1.5.1 (LICENSE-APACHE), lock_api 0.4.14 (LICENSE-APACHE), lock_api 0.5.0 (LICENSE-APACHE), log 0.4.35 (LICENSE-APACHE), markup5ever 0.39.0 (LICENSE-APACHE), mime 0.3.18 (LICENSE-APACHE), muda 0.20.0 (LICENSE-APACHE), num-traits 0.2.19 (LICENSE-APACHE), once_cell 1.21.4 (LICENSE-APACHE), parking_lot 0.12.5 (LICENSE-APACHE), parking_lot 0.13.0 (LICENSE-APACHE), parking_lot_core 0.10.0 (LICENSE-APACHE), parking_lot_core 0.9.12 (LICENSE-APACHE), percent-encoding 2.3.2 (LICENSE-APACHE), png 0.18.1 (LICENSE-APACHE), regex 1.13.1 (LICENSE-APACHE), regex-automata 0.4.18 (LICENSE-APACHE), regex-syntax 0.8.11 (LICENSE-APACHE), rustls 0.23.46 (LICENSE-APACHE), scopeguard 1.2.0 (LICENSE-APACHE), serde_with 3.24.0 (LICENSE-APACHE), serde_with_macros 3.24.0 (LICENSE-APACHE), servo_arc 0.4.3 (LICENSE-APACHE), smallvec 1.16.5 (LICENSE-APACHE), socket2 0.6.5 (LICENSE-APACHE), stable_deref_trait 1.2.1 (LICENSE-APACHE), string_cache 0.9.0 (LICENSE-APACHE), tendril 0.5.1 (LICENSE-APACHE), thread_local 1.1.10 (LICENSE-APACHE), tray-icon 0.25.1 (LICENSE-APACHE), unicode-segmentation 1.13.3 (LICENSE-APACHE), url 2.5.8 (LICENSE-APACHE), uuid 1.29.1 (LICENSE-APACHE), web_atoms 0.2.6 (LICENSE-APACHE), window-vibrancy 0.8.1 (LICENSE-APACHE), wry 0.57.1 (LICENSE-APACHE).
+Utilisé par : atomic-waker 1.1.2 (LICENSE-APACHE), base64 0.23.1 (LICENSE-APACHE), bitflags 1.3.2 (LICENSE-APACHE), bitflags 2.13.2 (LICENSE-APACHE), bs58 0.5.1 (LICENSE-APACHE), bstr 1.13.1 (LICENSE-APACHE), bumpalo 3.20.3 (LICENSE-APACHE), camino 1.2.6 (LICENSE-APACHE), cfg-if 1.0.5 (LICENSE-APACHE), core_detect 1.0.0 (LICENSE-APACHE), crossbeam-channel 0.5.17 (LICENSE-APACHE), crossbeam-deque 0.8.8 (LICENSE-APACHE), crossbeam-epoch 0.9.21 (LICENSE-APACHE), crossbeam-utils 0.8.23 (LICENSE-APACHE), displaydoc 0.2.7 (LICENSE-APACHE), either 1.19.0 (LICENSE-APACHE), equivalent 1.0.3 (LICENSE-APACHE), fastrand 2.5.0 (LICENSE-APACHE), flate2 1.1.11 (LICENSE-APACHE), fnv 1.0.7 (LICENSE-APACHE), form_urlencoded 1.2.3 (LICENSE-APACHE), glob 0.3.4 (LICENSE-APACHE), hashbrown 0.12.3 (LICENSE-APACHE), hashbrown 0.17.1 (LICENSE-APACHE), heck 0.5.0 (LICENSE-APACHE), html5ever 0.39.0 (LICENSE-APACHE), httparse 1.10.1 (LICENSE-APACHE), hyper-rustls 0.27.10 (LICENSE-APACHE), idna 1.1.0 (LICENSE-APACHE), idna_adapter 1.2.2 (LICENSE-APACHE), indexmap 1.9.3 (LICENSE-APACHE), indexmap 2.14.2 (LICENSE-APACHE), itertools 0.15.0 (LICENSE-APACHE), keyboard-types 0.8.3 (LICENSE-APACHE), lazy_static 1.5.1 (LICENSE-APACHE), lock_api 0.4.14 (LICENSE-APACHE), lock_api 0.5.0 (LICENSE-APACHE), log 0.4.35 (LICENSE-APACHE), markup5ever 0.39.0 (LICENSE-APACHE), mime 0.3.18 (LICENSE-APACHE), muda 0.20.0 (LICENSE-APACHE), num-traits 0.2.19 (LICENSE-APACHE), once_cell 1.21.4 (LICENSE-APACHE), parking_lot 0.12.5 (LICENSE-APACHE), parking_lot 0.13.0 (LICENSE-APACHE), parking_lot_core 0.10.0 (LICENSE-APACHE), parking_lot_core 0.9.12 (LICENSE-APACHE), percent-encoding 2.3.2 (LICENSE-APACHE), png 0.18.1 (LICENSE-APACHE), regex 1.13.1 (LICENSE-APACHE), regex-automata 0.4.18 (LICENSE-APACHE), regex-syntax 0.8.11 (LICENSE-APACHE), rustls 0.23.46 (LICENSE-APACHE), scopeguard 1.2.0 (LICENSE-APACHE), serde_with 3.24.0 (LICENSE-APACHE), serde_with_macros 3.24.0 (LICENSE-APACHE), servo_arc 0.4.3 (LICENSE-APACHE), smallvec 1.16.5 (LICENSE-APACHE), socket2 0.6.5 (LICENSE-APACHE), stable_deref_trait 1.2.1 (LICENSE-APACHE), string_cache 0.9.0 (LICENSE-APACHE), tendril 0.5.1 (LICENSE-APACHE), thread_local 1.1.10 (LICENSE-APACHE), tray-icon 0.25.1 (LICENSE-APACHE), unicode-segmentation 1.13.3 (LICENSE-APACHE), url 2.5.9 (LICENSE-APACHE), uuid 1.29.1 (LICENSE-APACHE), web_atoms 0.2.6 (LICENSE-APACHE), window-vibrancy 0.8.1 (LICENSE-APACHE), wry 0.57.1 (LICENSE-APACHE).
 
 ```text
 Apache License
@@ -4177,7 +4177,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ### Texte c859d211879e
 <a id="texte-c859d211879e"></a>
 
-Utilisé par : cookie 0.18.2 (LICENSE-APACHE).
+Utilisé par : cookie 0.18.3 (LICENSE-APACHE).
 
 ```text
 Apache License
@@ -4387,7 +4387,7 @@ limitations under the License.
 ### Texte 47c8d25246e6
 <a id="texte-47c8d25246e6"></a>
 
-Utilisé par : cookie 0.18.2 (LICENSE-MIT).
+Utilisé par : cookie 0.18.3 (LICENSE-MIT).
 
 ```text
 Copyright (c) 2017 Sergio Benitez
@@ -7332,7 +7332,7 @@ the following restrictions:
 ### Texte 33ed9a8ecf55
 <a id="texte-33ed9a8ecf55"></a>
 
-Utilisé par : form_urlencoded 1.2.2 (LICENSE-MIT).
+Utilisé par : form_urlencoded 1.2.3 (LICENSE-MIT).
 
 ```text
 Copyright (c) 2013-2016 The rust-url developers
@@ -8901,7 +8901,7 @@ SOFTWARE.
 ### Texte 7a8093fb4a93
 <a id="texte-7a8093fb4a93"></a>
 
-Utilisé par : idna 1.1.0 (LICENSE-MIT), percent-encoding 2.3.2 (LICENSE-MIT), url 2.5.8 (LICENSE-MIT).
+Utilisé par : idna 1.1.0 (LICENSE-MIT), percent-encoding 2.3.2 (LICENSE-MIT), url 2.5.9 (LICENSE-MIT).
 
 ```text
 Copyright (c) 2013-2025 The rust-url developers

@@ -14,7 +14,8 @@ Dépôt : <https://github.com/Furyoisivie/Cartouche_LaTeX>. Branches `main` et
 | Commit | Contenu |
 |---|---|
 | `64ccd20` | Palier 3 tranches E à I (Gemini) : agent performance, client Ollama N2, contradictions, vérification N3 en worktree, traces |
-| (ce commit) | 49 fiches `knowledge_base/dependencies/*.md`, une par dépendance directe. L'agent dépendances avec `--kb` ne signale plus que les 2 Info transitifs connus |
+| `52b8093` | 49 fiches `knowledge_base/dependencies/*.md`, une par dépendance directe. L'agent dépendances avec `--kb` ne signale plus que les 2 Info transitifs connus |
+| (ce commit) | Sécurité : `url` 2.5.9 (RUSTSEC-2026-0592) et `cookie` 0.18.3 (RUSTSEC-2026-0594), transitifs via `reqwest`/`tauri`, publiés après le dernier run vert ; ils faisaient échouer `cargo deny` sur `64ccd20`. NOTICES régénérées |
 
 ### Journal de la session du 2026-11-12 (matin)
 
